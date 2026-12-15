@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frances McNally</title>
+<meta name="description" content="Frances McNally: ENL Specialist and ELA Teacher, HCS AI Advisory Committee member, PEF STEM Fellow and AI Innovation Fellow in Chattanooga, TN. A field guide to one very capable duck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4EDDC; --paper-2:#ECE3CC; --card:#FAF6EC; --ink:#1E2420; --muted:#4A524C;
+  --hunter:#2F4A3A; --teal:#5E8C87; --teal-pale:#DCE6E0; --cran:#A8505F; --cran-pale:#F0DCDA;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"DM Sans","Segoe UI",system-ui,sans-serif; --latin:"Fraunces",Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;z-index:50;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--cran);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
+h1,h2,h3{font-family:var(--display);line-height:1;margin:0;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+h2{font-size:clamp(38px,5.4vw,60px);font-weight:800;color:var(--hunter)}
+h3{font-size:26px;font-weight:700}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cran);margin:0 0 10px}
+.lede{font-size:19px;color:var(--muted);max-width:62ch;margin:12px 0 0}
+.latin{font-family:var(--latin);font-style:italic;font-weight:400;text-transform:none;letter-spacing:0}
+.duck-note{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;max-width:66ch;padding:12px 16px;border:2px solid var(--hunter);border-radius:3px;background:var(--card);font-size:15.5px}
+.duck-note b{color:var(--hunter)}
+.duck-note img{width:38px;flex:none;margin-top:2px}
+
+/* nav */
+section[id],header[id]{scroll-margin-top:70px}
+nav.top{position:sticky;top:0;z-index:40;background:var(--hunter)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;flex-wrap:wrap}
+nav.top .name{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.03em;text-transform:uppercase;color:#F4EDDC;text-decoration:none}
+nav.top ul{display:flex;gap:6px 20px;list-style:none;margin:0;padding:6px 0;flex-wrap:wrap}
+nav.top ul a{color:#F4EDDC;text-decoration:none;font-size:15px;font-weight:500;opacity:.9}
+nav.top ul a:hover{opacity:1;text-decoration:underline}
+.border{height:44px;background-repeat:repeat-x;background-size:auto 100%;background-position:center;margin:0}
+.border.sm{height:30px}
+
+/* hero */
+.hero{padding:44px 0 36px}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center}
+@media (max-width:880px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(52px,8vw,96px);font-weight:800;color:var(--hunter);line-height:.92;margin:6px 0 14px}
+.hero h1 em{font-style:normal;color:var(--cran)}
+.hero .sub{font-size:20px;margin:0 0 14px;max-width:48ch}
+.hero p.bio{margin:0 0 22px;max-width:54ch;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border:2px solid var(--ink);border-radius:3px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn.solid{background:var(--cran);color:#FBF7EE}
+.hero-art{position:relative;padding-bottom:24%}
+.hero-art .mallard{width:100%}
+.duck-btn{display:block;width:100%;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px}
+.duck-btn:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+.duck-btn.waddle .mallard{animation:waddle .7s ease-in-out}
+@keyframes waddle{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg) translateY(-4px)}45%{transform:rotate(2.5deg)}70%{transform:rotate(-1.5deg) translateY(-2px)}}
+.quack{position:absolute;left:-2%;top:-9%;font-family:var(--display);font-weight:800;font-size:30px;text-transform:uppercase;color:var(--cran);background:var(--card);border:2px solid var(--ink);border-radius:3px;padding:2px 12px;box-shadow:3px 3px 0 var(--ink);opacity:0;transform:translateY(8px) rotate(-6deg);transition:opacity .2s,transform .2s;pointer-events:none}
+.quack.show{opacity:1;transform:translateY(0) rotate(-6deg)}
+@media (prefers-reduced-motion:reduce){.duck-btn.waddle .mallard{animation:none}.quack{transition:none}}
+.hero-art .photo{position:absolute;left:2%;bottom:0;width:27%;aspect-ratio:4/5;border:3px solid var(--ink);background:var(--teal-pale);border-radius:3px;overflow:hidden;box-shadow:6px 6px 0 var(--hunter)}
+.hero-art .photo img{width:100%;height:100%;object-fit:cover}
+.hero-art .photo span{display:grid;place-items:center;height:100%;font-size:13px;text-align:center;padding:8px;color:var(--muted)}
+.hero-art .tagline{position:absolute;right:0;bottom:2%;font-family:var(--latin);font-style:italic;font-size:15px;color:var(--muted);text-align:right}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);margin-top:34px}
+@media (max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{padding:14px 18px;border-right:1px dashed var(--ink)}
+.fact:last-child{border-right:0}
+@media (max-width:760px){.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px dashed var(--ink)}}
+.fact b{display:block;font-family:var(--display);font-size:32px;font-weight:800;text-transform:uppercase;color:var(--cran);line-height:1.05}
+.fact span{font-size:14px;color:var(--muted)}
+
+section.block{padding:64px 0 72px}
+section.tint{background:var(--paper-2)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:34px}
+.stamp{width:110px}
+@media (max-width:600px){.stamp{display:none}.head{grid-template-columns:minmax(0,1fr)}}
+
+/* field guide */
+.guide-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.guide-title .latin{font-size:24px;color:var(--teal)}
+.traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:900px){.traits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.traits{grid-template-columns:minmax(0,1fr)}}
+.trait{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:3px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 6px 0 var(--teal)}
+.trait:nth-child(3n+2){box-shadow:6px 6px 0 var(--cran)}
+.trait:nth-child(3n){box-shadow:6px 6px 0 var(--hunter)}
+.trait .no{position:absolute;top:-14px;right:14px;background:var(--paper);border:2px solid var(--ink);font-family:var(--display);font-weight:800;font-size:16px;padding:0 8px;border-radius:2px}
+.trait h3{color:var(--hunter);font-size:28px}
+.trait .fact-line{margin:0;font-size:15px;color:var(--muted);font-style:italic}
+.trait .work{margin:0;font-size:15.5px;padding-top:10px;border-top:1px dashed var(--ink)}
+.trait .work b{color:var(--cran);font-size:12px;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:2px}
+.trait a{font-weight:700;font-size:14.5px;margin-top:auto}
+
+/* evidence */
+.evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media (max-width:880px){.evidence{grid-template-columns:minmax(0,1fr)}}
+.ev{background:var(--card);border:3px solid var(--ink);border-radius:4px;box-shadow:8px 8px 0 var(--teal);display:flex;flex-direction:column;min-width:0}
+.ev .shot{border-bottom:3px solid var(--ink);aspect-ratio:16/8;overflow:hidden;background:var(--teal-pale)}
+.ev .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shot>span{display:grid;place-items:center;height:100%;text-align:center;padding:12px;font-size:14px;color:var(--muted)}
+.ev .body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border:1.5px solid var(--hunter);color:var(--hunter);border-radius:2px}
+.tag.duck{border-color:var(--cran);color:var(--cran)}
+.ev dl{margin:0;display:grid;gap:12px}
+.ev dt{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cran)}
+.ev dd{margin:2px 0 0}
+.ev ul{margin:4px 0 0;padding-left:20px}
+.ev li{margin:3px 0}
+.ph{background:var(--cran-pale);border-radius:2px;padding:0 4px;font-style:italic}
+.ev.wide{grid-column:1/-1;box-shadow:8px 8px 0 var(--hunter)}
+.ev.wide .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 32px}
+@media (max-width:880px){.ev.wide .body{grid-template-columns:minmax(0,1fr)}}
+.ev .stat{background:var(--hunter);color:#F4EDDC;border-radius:3px;padding:18px 20px}
+.ev .stat b{display:block;font-family:var(--display);font-size:40px;line-height:1;text-transform:uppercase;color:#F4EDDC}
+.ev .stat span{font-size:15px;color:#DCE6E0}
+.ev .links{display:flex;flex-wrap:wrap;gap:10px 18px;font-weight:700;font-size:15px;margin-top:auto}
+
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:900px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.projects{grid-template-columns:minmax(0,1fr)}}
+.pj{background:var(--card);border:2px solid var(--ink);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pj .shot{aspect-ratio:16/9;border-bottom:2px solid var(--ink);background:var(--teal-pale);overflow:hidden}
+.pj .shot img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.pj .shot.blank{display:grid;place-items:center;background:var(--paper-2)}
+.pj.wide{grid-column:1/-1;flex-direction:row}
+.pj.wide.big .shot{width:48%}
+.pj.wide.big .shot img{object-position:center}
+.pj.wide .shot{aspect-ratio:auto;width:30%;flex:none;border-bottom:0;border-right:2px solid var(--ink)}
+@media (max-width:600px){.pj.wide{flex-direction:column}.pj.wide .shot{width:auto;aspect-ratio:16/9;border-right:0;border-bottom:2px solid var(--ink)}}
+.pj .shot.blank img{width:auto;height:70%;object-fit:contain}
+.pj .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pj p{margin:0;font-size:15px;color:var(--muted)}
+.pj .tags{margin-top:auto;padding-top:6px}
+.ethic{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;background:var(--hunter);color:#F4EDDC;border-radius:4px;padding:30px 32px}
+@media (max-width:760px){.ethic{grid-template-columns:minmax(0,1fr)}}
+.ethic h3{font-size:34px;color:#F4EDDC}
+.ethic p.why{margin:10px 0 0;font-size:15px;color:#DCE6E0}
+.ethic ul{margin:0;padding-left:20px}
+.ethic li{margin:6px 0}
+.ethic .eyebrow{color:#E7B6BE}
+
+.feature{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;background:var(--card);border:3px solid var(--ink);border-radius:4px;box-shadow:8px 8px 0 var(--cran);padding:26px 28px;margin-bottom:40px}
+@media (max-width:880px){.feature{grid-template-columns:minmax(0,1fr)}}
+.feature h3{font-size:34px;color:var(--hunter);margin:4px 0 10px}
+.feature p{margin:0 0 12px}
+.feature blockquote{margin:0;padding:22px 24px;background:var(--hunter);color:#F4EDDC;border-radius:3px;font-family:var(--latin);font-style:italic;font-size:19px;line-height:1.55;position:relative}
+.feature blockquote::before{content:"\201C";position:absolute;top:-18px;left:16px;font-size:72px;color:#E7B6BE;font-style:normal}
+.feature cite{display:block;margin-top:14px;font-family:var(--body);font-style:normal;font-size:14px;color:#DCE6E0}
+/* community */
+.partners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:3px solid var(--ink)}
+@media (max-width:760px){.partners{grid-template-columns:minmax(0,1fr)}}
+.pt{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:22px 8px;border-bottom:1px dashed var(--ink)}
+.pt svg{width:48px;height:48px;color:var(--teal)}
+.pt img{width:56px}
+.pt h3{font-size:23px}
+.pt .role{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cran);margin:4px 0}
+.pt p{margin:0;font-size:15.5px;color:var(--muted)}
+
+/* PD */
+.pd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:880px){.pd{grid-template-columns:minmax(0,1fr)}}
+.pdc{border:2px solid var(--ink);border-top:6px solid var(--cran);background:var(--card);padding:20px 22px;border-radius:0 0 4px 4px}
+.pdc .when{font-size:13px;font-weight:700;color:var(--hunter);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.pdc h3{margin:8px 0;font-size:25px}
+.pdc p{margin:0;font-size:15.5px;color:var(--muted)}
+
+.systems-head{margin:48px 0 18px}
+.systems-head h3{font-size:30px;color:var(--hunter)}
+.systems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media (max-width:760px){.systems{grid-template-columns:minmax(0,1fr)}}
+.sys{background:var(--card);border:2px solid var(--ink);border-left:8px solid var(--teal);border-radius:3px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.sys:nth-child(2n){border-left-color:var(--hunter)}
+.sys h4{margin:0;font-family:var(--display);font-size:23px;text-transform:uppercase;line-height:1.05}
+.sys p{margin:0;font-size:15.5px;color:var(--muted)}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px}
+@media (max-width:880px){.about{grid-template-columns:minmax(0,1fr)}}
+.about p{margin:0 0 14px}
+.creds{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.creds li{padding:12px 0;border-bottom:1px dashed var(--ink);font-size:15.5px}
+.creds b{display:block;font-family:var(--display);font-size:22px;text-transform:uppercase;color:var(--hunter)}
+
+/* contact */
+.contact{text-align:center;padding:56px 0 30px}
+.contact h2{margin-bottom:6px}
+.contact .lede{margin:12px auto 0}
+.contact .btns{justify-content:center;margin-top:24px}
+.contact .reeds{width:min(420px,80%);margin:36px auto 0}
+footer{background:var(--hunter);color:#F4EDDC;font-size:14px}
+footer .credit{padding-top:0!important;font-size:12px;opacity:.75}
+footer .credit a{color:#F4EDDC}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:20px;padding-bottom:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+.photo:empty{display:none}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-seal" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><circle cx="24" cy="20" r="13"/><path d="M16 31l-4 13 8-4 4 6 4-6 8 4-4-13" stroke-width="2.5"/><path d="M18 20l4 4 8-8" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-globe" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c-6 6-6 32 0 38M24 5c6 6 6 32 0 38" stroke-width="2"/></g></symbol>
+    <symbol id="i-leaf" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40C8 20 20 8 42 6c-2 22-14 34-34 34z"/><path d="M8 40L30 18M18 30h-6M24 24v-7" stroke-width="2"/></g></symbol>
+    <symbol id="i-house" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M6 22L24 7l18 15"/><path d="M11 19v23h26V19"/><path d="M20 42V30h8v12" stroke-width="2"/></g></symbol>
+  </defs>
+</svg>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="name" href="#top">Frances McNally</a>
+    <ul>
+      <li><a href="#field-guide">Field guide</a></li>
+      <li><a href="#evidence">Evidence</a></li>
+      <li><a href="#ai">AI work</a></li>
+      <li><a href="#community">Community</a></li>
+      <li><a href="#pd">Professional learning</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="border" role="presentation" style="background-image:url('{{SRC:border-waves.png}}')"></div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="eyebrow">ENL Specialist and ELA Teacher · HCS AI Advisory Committee · PEF STEM Fellow · PEF AI Innovation Fellow</p>
+        <h1>Walk. Swim. <em>Fly.</em></h1>
+        <p class="sub">A mallard is at home on land, on water, and in the air. I'm at home in the classroom, in the district office, and in the code.</p>
+        <p class="bio">I'm Frances McNally, the English as a New Language specialist and an ELA teacher at Brainerd High School in Chattanooga, and I serve on the Hamilton County Schools AI Advisory Committee. For more than 16 years, 14 of them in Abu Dhabi, I've designed learning for multilingual students, adults, and the teachers who serve them. Today I build AI tools that give teachers time back, lead professional learning, and connect Brainerd families with the city around them.</p>
+        <div class="btns">
+          <a class="btn solid" href="#field-guide">Read the field guide</a>
+          <a class="btn" href="#evidence">See my evidence</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <button type="button" class="duck-btn" id="duckBtn" aria-label="Linocut print of a mallard drake beside cattails. Tap to hear a mallard call."><img class="mallard" src="{{SRC:hero-mallard.png}}" alt=""></button>
+        <span class="quack" id="quack" aria-hidden="true">Quack!</span>
+        <audio id="duckCall" preload="none" src="{{SRC:mallard-call.mp3}}"></audio>
+        <div class="photo">{{IMG:headshot.jpg|Your headshot goes here}}</div>
+        <p class="tagline">Anas platyrhynchos, Chattanooga variety</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>16+ years</b><span>in multilingual education</span></div>
+      <div class="fact"><b>14 years</b><span>teaching K-12 in Abu Dhabi</span></div>
+      <div class="fact"><b>M.A. TESOL</b><span>New York University</span></div>
+      <div class="fact"><b>Kindergarten to adult</b><span>K-12 in Abu Dhabi, high school ENL and adult ESOL here</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="block tint" id="field-guide">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow">Field guide</p>
+        <div class="guide-title"><h2>Six traits of a capable duck</h2><span class="latin">Anas platyrhynchos mcnally</span></div>
+        <p class="lede">Mallards are some of the most adaptable birds on earth. Here's what they do well, and where you can see the same trait in my work.</p>
+      </div>
+      <img class="stamp" src="{{SRC:art-ripple.png}}" alt="" style="width:180px">
+    </div>
+    <div class="traits">
+      <article class="trait"><span class="no">No. 1</span><h3>All-terrain</h3>
+        <p class="fact-line">Mallards thrive across North America, Europe, Asia, and North Africa, from city ponds to remote marshes, and settle into whatever water they land on.</p>
+        <p class="work"><b>In my work</b>In Abu Dhabi I taught every grade from kindergarten through 12th, working within a culture and traditions outside my own. I didn't speak Arabic, so I built trusted relationships with colleagues who read documents with me, interpreted conversations, and helped me understand what was happening in meetings. Those relationships made the work possible, and I build the same kind of network for my students and their families here.</p>
+        <a href="#about">How I got here</a></article>
+      <article class="trait"><span class="no">No. 2</span><h3>Calm surface, busy feet</h3>
+        <p class="fact-line">As the saying goes, a duck looks serene on top while it paddles hard underneath.</p>
+        <p class="work"><b>In my work</b>Families see a warm welcome on day one. Underneath: approvals, childcare, Uber cards, waivers, security, sign-in, and a call log.</p>
+        <a href="#evidence">See the paddling</a></article>
+      <article class="trait"><span class="no">No. 3</span><h3>Dabbler</h3>
+        <p class="fact-line">Mallards are dabbling ducks. They tip up in the shallows and try a little of everything until they find what's good.</p>
+        <p class="work"><b>In my work</b>I build in Claude, Gemini, ChatGPT, DreamBeans, Muse, and Google Apps Script, keep what saves teachers time, and drop the rest before anyone else has to sit through it.</p>
+        <a href="#ai">Tools I've built</a></article>
+      <article class="trait"><span class="no">No. 4</span><h3>One eye open</h3>
+        <p class="fact-line">Mallards can rest half their brain at a time, keeping one eye open toward possible danger.</p>
+        <p class="work"><b>In my work</b>I move fast with AI and keep watch on accuracy, student privacy, and FERPA the whole time.</p>
+        <a href="#ethic">How I use AI responsibly</a></article>
+      <article class="trait"><span class="no">No. 5</span><h3>Flies in formation</h3>
+        <p class="fact-line">Ducks often fly in a V or a line, and the lead position changes as the flock travels.</p>
+        <p class="work"><b>In my work</b>I lead when it helps and follow when someone else knows the way: with the AI Innovation Fellows, the ENL Teacher Leader Cadre, and partners across the city.</p>
+        <a href="#community">My flock</a></article>
+      <article class="trait"><span class="no">No. 6</span><h3>Built-in compass</h3>
+        <p class="fact-line">Migrating ducks find their way across continents using the sun, the stars, and the earth's magnetic field.</p>
+        <p class="work"><b>In my work</b>14 years in Abu Dhabi and 6,500 miles of American waterways taught me to find my bearings in any new system, and to help newcomers find theirs.</p>
+        <a href="#about">The long migration</a></article>
+    </div>
+  </div>
+</section>
+<div class="border sm" role="presentation" style="background-image:url('{{SRC:border-red.png}}')"></div>
+
+<section class="block" id="evidence">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">Evidence portfolio · Calm surface, busy feet</p><h2>Three projects, start to finish</h2>
+      <p class="lede">What people see is the smooth part. Each example shows the challenge, the paddling underneath, and what came of it.</p></div>
+      <img class="stamp" src="{{SRC:stamp-book.png}}" alt="">
+    </div>
+    <div class="evidence">
+
+      <article class="ev">
+        <div class="shot">{{IMG:family-website.jpg|Family English Classes website landing page}}</div>
+        <div class="body">
+          <div class="tags"><span class="tag duck">Built-in compass</span><span class="tag">Program design</span><span class="tag">Partnerships</span><span class="tag">Apps Script</span></div>
+          <h3>Family English and Engagement Pilot</h3>
+          <dl>
+            <div><dt>The challenge</dt><dd>Brainerd ENL families want to support their students, but school messages, PowerSchool, ParentSquare, and parent conferences all happen in English. Since the pandemic, those family partnerships have been harder to build.</dd></div>
+            <div><dt>My contribution</dt><dd>
+              <ul>
+                <li>Wrote the proposal and earned approval from Dr. Sorrells and district ENL leadership</li>
+                <li>Designed an eleven-session curriculum: practical English plus a weekly connection to Brainerd's people, systems, and spaces</li>
+                <li>Brought partners together: a bilingual co-instructor and translator, NHS childcare volunteers, Culinary Arts, campus security, and admin guests</li>
+                <li>Removed barriers with free childcare and Uber gift cards for transportation</li>
+                <li>Secured funding for attendance incentives, including a Chromebook for perfect attendance</li>
+                <li>Built the family website and a two-tap touchscreen sign-in that logs attendance to a Google Sheet</li>
+                <li>Gave the program one cohesive bilingual brand across the website, sign-in, and flyers, so families recognize it everywhere and see that real people at Brainerd are invested in their experience, which makes them more likely to engage</li>
+              </ul></dd></div>
+            <div><dt>Results and impact</dt><dd>School approval in October 2026 and final district approval on December 11, 2026. Classes begin January 7, 2027. Impact is measured with an anonymous pre and post family engagement survey, attendance across all eleven sessions, and families attending Brainerd events afterward. Built to last: the curriculum, sign-in, website, and incentive funding are designed so the program can keep running without me. <b>Early result:</b> three families confirmed after only eight phone calls. A landing page let families see the program for themselves and trust it would be a real learning experience, and the barriers were already removed before I called.</dd></div>
+          </dl>
+          <div class="links"><a href="{{LINK:familySite}}" target="_blank" rel="noopener">Family English website</a><a href="{{LINK:signIn}}" target="_blank" rel="noopener">Touchscreen sign-in</a><a href="{{LINK:proposal}}" target="_blank" rel="noopener">Read the proposal</a></div>
+        </div>
+      </article>
+
+      <article class="ev">
+        <div class="shot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
+        <div class="body">
+          <div class="tags"><span class="tag duck">Dabbler</span><span class="tag">Professional learning</span><span class="tag">AI practice</span><span class="tag">Facilitation</span></div>
+          <h3>One Prompt Shop: AI teachers use the next day</h3>
+          <dl>
+            <div><dt>The challenge</dt><dd>Brainerd teachers were curious about AI but short on time, and most PD on the topic ended in a demo with nothing to take back to class.</dd></div>
+            <div><dt>My contribution</dt><dd>
+              <ul>
+                <li>Proposed a teacher-choice in-service model to Dr. Sorrells with the PEF AI Innovation Fellows team, plus a non-AI option</li>
+                <li>Designed a hands-on session where each teacher builds a Claude or Gemini skill, connects Google Drive, and adds their own standards, branding, and student needs</li>
+                <li>Built Canvas Studio, a tool that turns a standard into a sub plan, group station, or credit recovery module with a paper version</li>
+                <li>Required no prep from teachers: everything happened in the room</li>
+              </ul></dd></div>
+            <div><dt>Results and impact</dt><dd>Teachers left with a working skill for plans, decks, handouts, and Canvas modules. On the exit survey, average confidence using AI to build class materials rose from 3.7 to 4.3 out of 5, and no one's confidence dropped. One science teacher built a skill, connected Drive, added standards, and finished a lesson plan, slide deck, and student packet in a single session. Respondents ranged from science teachers to the Community Forward Coordinator, and their top requests (subject-specific example prompts and a follow-up work session) shape what I build next.</dd></div>
+          </dl>
+          <div class="links"><a href="#pd">More professional learning</a></div>
+        </div>
+      </article>
+
+      <article class="ev wide">
+        <div class="body">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="tags"><span class="tag duck">Dabbler</span><span class="tag">Data</span><span class="tag">Federal accountability</span><span class="tag">Policy research</span><span class="tag">Scheduling</span></div>
+            <h3>Every student counts: fixing the English II data gap</h3>
+            <div class="stat"><b>Every Brainerd student</b><span>now counts in the English II federal accountability data set.</span></div>
+            <p style="margin:0;font-size:15px;color:var(--muted)"><b style="color:var(--hunter)">Why a duck?</b> A dabbling mallard tips under the surface to find what's really there. I looked below the numbers, all the way to the federal footnote.</p>
+          </div>
+          <dl>
+            <div><dt>The challenge</dt><dd>Brainerd was back in Priority status even though our metrics were trending up. A data meeting suggested that English learners who were never tested were counting against the school, and the explanation shifted depending on who you asked. Next year's master schedule was about to be built on that premise.</dd></div>
+            <div><dt>My contribution</dt><dd>
+              <ul>
+                <li>Questioned the premise before it shaped scheduling, and asked which report and data source the claim came from</li>
+                <li>Read the Tennessee Federal Accountability Protocol myself and found the rule that decides the recently arrived exemption: fewer than 731 days in U.S. schools, counted to the last day of the spring testing window (Section 2.4.1.2, footnote 47)</li>
+                <li>Worked with the district ENL team and leadership to pin down when students count against a school: enrolled in an end-of-course tested class without testing, or graduating without taking at least one tested ELA end-of-course exam</li>
+                <li>Wrote a scheduling model with my ENL colleague: recently arrived learners in ENL courses, and every other English learner in English I or II with ENL support</li>
+                <li>Earned ELA certification, alongside my ENL colleague, so our sheltered classes carry English I through IV course codes and still count as ENL service</li>
+              </ul></dd></div>
+            <div><dt>Results and impact</dt><dd>Brainerd changed how it schedules English learners. Every student now counts in the English II accountability data set, only a small number of recently arrived students qualify for the exemption, and English learners take grade-level English with teachers certified in both ENL and ELA. The same question turned out to affect other high-ENL schools across the district.</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<div class="border sm" role="presentation" style="background-image:url('{{SRC:border-leaves.png}}')"></div>
+
+<section class="block tint" id="ai">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">AI innovation · Dabbler</p><h2>Tools I've designed and built</h2>
+      <p class="lede">A dabbling duck tries a little of everything in the shallows and keeps what's worth eating. Each of these started with a real problem in my building and runs on tools teachers already have.</p></div>
+      <img class="stamp" src="{{SRC:stamp-bulb.png}}" alt="">
+    </div>
+    <div class="projects">
+      <article class="pj">
+        <div class="shot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
+        <div class="in"><h3>Canvas Studio</h3><p>Pick a course, standard, and purpose; get a Canvas module with leveled versions, ENL supports, a quiz, and a sub-ready paper packet.</p><div class="tags"><span class="tag">Claude</span><span class="tag">Canvas</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot">{{IMG:family-signin.jpg|Touchscreen sign-in}}</div>
+        <div class="in"><h3>Family class sign-in</h3><p>A two-tap touchscreen sign-in for adult learners that feeds an attendance and summary Sheet for district reporting.</p><a href="{{LINK:signIn}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Try the sign-in</a><div class="tags"><span class="tag">Apps Script</span><span class="tag">Sheets</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot">{{IMG:ctrl-alt-create.jpg|Ctrl + Alt + Create}}</div>
+        <div class="in"><h3>Ctrl + Alt + Create Maker Profile</h3><p>A ten-question game for my STEM club that builds each student's maker profile and a group board that picks the next club project.</p><div class="tags"><span class="tag">HTML</span><span class="tag">Student voice</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot">{{IMG:compliance-tracker.jpg|ILP Compliance Tracker}}</div>
+        <div class="in"><h3>ILP Compliance Tracker</h3><p>Keeps quarterly Individual Learning Plan monitoring on schedule across Brainerd's ENL roster.</p><div class="tags"><span class="tag">Sheets</span><span class="tag">Compliance</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot blank"><img src="{{SRC:stamp-bulb.png}}" alt=""></div>
+        <div class="in"><h3>Privacy-first classroom tracker</h3><p>A concept for logging observations against standards with AI writing feedback, designed so student names never leave the teacher's device.</p><div class="tags"><span class="tag">In design</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot blank"><img src="{{SRC:art-river.png}}" alt=""></div>
+        <div class="in"><h3>Spanish learning companion</h3><p>A chatbot planned for my Fund for Teachers fellowship that turns field recordings into vocabulary, grammar, and conversation practice.</p><div class="tags"><span class="tag">In design</span></div></div>
+      </article>
+      <article class="pj wide">
+        <div class="shot blank"><img src="{{SRC:stamp-bulb.png}}" alt=""></div>
+        <div class="in"><h3>Privacy-first AI planning systems</h3><p>Custom Gemini Gems and Claude skills for English I, English II Beginning, and English II Advanced. Each one encodes my guardrails (no student names or proficiency labels on anything students see, no student AI accounts, copyright-safe sources) along with bell schedules, BHS APP goals, the district's content-based instruction model, TN ELA and ELPA21 standards, and my own routines. One request produces a week of plans, slide decks, packets, and Canvas quizzes and rubrics.</p><div class="tags"><span class="tag duck">One eye open</span><span class="tag">Gemini</span><span class="tag">Claude</span><span class="tag">Google Workspace</span><span class="tag">Canvas</span></div></div>
+      </article>
+      <article class="pj wide big">
+        <div class="shot">{{IMG:poem-visuals.jpg|Poem picture storyboards}}</div>
+        <div class="in"><h3>Poem picture storyboards</h3><p>Poetry is dense with imagery that English learners can't picture yet. I used ChatGPT image generation to turn a poem's key lines into scenes, like the six panels for Czesław Miłosz's "A Song on the End of the World," a salmon pushing upstream, and a kitchen at dawn. Students can see the imagery and the metaphors while they read, instead of getting stuck on words they have never pictured.</p><div class="tags"><span class="tag duck">Dabbler</span><span class="tag">ChatGPT</span><span class="tag">Visual scaffolds</span><span class="tag">Poetry</span></div></div>
+      </article>
+      <article class="pj wide big">
+        <div class="shot">{{IMG:four-freedoms.jpg|The Four Freedoms game, Zone 3: Freedom from Want}}</div>
+        <div class="in"><h3>The Four Freedoms game</h3><p>Roosevelt's 1941 Four Freedoms speech opens English II Unit 3, and it is a hard first read for beginning English learners. After seeing Anthony Neely, a middle school teacher, demo a way to present difficult text at an AI Summit, I adapted the idea into an explorable, Minecraft-style 1941 town with one zone for each freedom. In each zone, a radio plays Roosevelt's real voice with Original, In Other Words, and Summary tabs, read-aloud voices, a slow option, and partner sentence frames. Students earn stars by talking with townspeople in sixteen buildings and answering comprehension and discussion questions drawn from the unit's essential question. Real Library of Congress photos and public domain audio keep it grounded in history.</p><a href="mailto:quack@francesmcnally.com?subject=Four%20Freedoms%20game%20demo" style="font-weight:700;font-size:14.5px">Ask me for a live demo</a><div class="tags"><span class="tag">Claude</span><span class="tag">HTML game</span><span class="tag">Public domain sources</span><span class="tag">English II</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot blank"><img src="{{SRC:stamp-book.png}}" alt=""></div>
+        <div class="in"><h3>Lee Conmigo and My Field Guide</h3><p>A bilingual reading app and a self-paced literacy app for a newcomer learning to read in English and Spanish: side-by-side translation with Central American Spanish, sentence-by-sentence read-aloud, human-recorded letter sounds, and a teacher shelf of each week's class packet.</p><div class="tags"><span class="tag">Claude</span><span class="tag">Accommodations</span><span class="tag">Bilingual</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot blank"><img src="{{SRC:stamp-seal.png}}" alt=""></div>
+        <div class="in"><h3>ELPA21 practice in Canvas</h3><p>Student practice modules that mirror the real ELPA21 tasks and score scales, plus a Teacher Experience module where teachers take the test tasks, write in character from leveled cards, and score each other with the real rubric.</p><div class="tags"><span class="tag">Canvas</span><span class="tag">Assessment</span></div></div>
+      </article>
+      <article class="pj">
+        <div class="shot blank"><img src="{{SRC:stamp-rail.png}}" alt=""></div>
+        <div class="in"><h3>STEM club challenge games</h3><p>Hands-on Ctrl + Alt + Create challenges with matching browser games, like a tissue paper bridge builder where students spend a point budget, predict strength, and watch a penny-loading test. Built to run on student Chromebooks without any AI account.</p><div class="tags"><span class="tag">HTML</span><span class="tag">Engineering</span></div></div>
+      </article>
+      <article class="pj wide">
+        <div class="shot blank"><img src="{{SRC:stamp-hands.png}}" alt=""></div>
+        <div class="in"><h3>Real rosters, real learners</h3><p>Worked with Dr. Sorrells and district IT to get approval for PowerSchool admin tools, so I can track ENL student performance, report accurately to TNPulse, and show each teacher exactly which English learners are in their classes. Teachers plan for the students in front of them instead of working from assumptions.</p><div class="tags"><span class="tag duck">Built-in compass</span><span class="tag">PowerSchool</span><span class="tag">TNPulse</span><span class="tag">Data</span></div></div>
+      </article>
+    </div>
+
+    <div class="ethic" id="ethic">
+      <div><p class="eyebrow">How I work with AI · One eye open</p><h3>Fast tools, human judgment</h3>
+        <p class="why">A resting mallard keeps one eye on the water. I keep one on every tool.</p></div>
+      <ul>
+        <li>Student names and records stay out of AI tools. Canvas Studio keeps rosters on the page and never sends them.</li>
+        <li>I check AI output for accuracy against my sources and label anything original.</li>
+        <li>A teacher stays in charge of every decision a tool supports.</li>
+        <li>I bring classroom realities to the Hamilton County Schools AI Advisory Committee, alongside PEF and local business partners.</li>
+        <li>On the committee, I proposed a three-tier review path so teacher-built tools can be shared safely, and pushed the district to address AI detector bias and translation risk for English learners and their families.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<div class="border sm" role="presentation" style="background-image:url('{{SRC:border-waves.png}}')"></div>
+
+<section class="block" id="community">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">Chattanooga relationships · Flies in formation</p><h2>My flock across the city</h2>
+      <p class="lede">I landed in Chattanooga in 2024 because of its welcoming community. Ducks go farther together, so I joined the flock.</p></div>
+      <img class="stamp" src="{{SRC:stamp-hands.png}}" alt="">
+    </div>
+    <div class="partners-wrap">
+    <article class="feature">
+      <div>
+        <div class="tags"><span class="tag duck">Warm down</span><span class="tag">Culture building</span><span class="tag">Canva</span><span class="tag">Claude</span><span class="tag">Gemini</span><span class="tag">Apps Script</span></div>
+        <h3>Holmes for the Holidays</h3>
+        <p>After Brainerd lost Dr. Holmes, our AP Computer Science teacher, in November 2026, I led a school-wide holiday door challenge in her honor. Homerooms turned their doors into holiday movie and TV classics and named a value they admired in her. The winning door earned a Holmes Heart Ribbon.</p>
+        <p>It took buy-in from students, teachers, administrators, the cafeteria, and the bookkeeper. I built the flyers in Canva, the QR-code voting ballot with Apps Script and Google Workspace, and value ribbons that each class keeps on its door all year, with Claude and Gemini helping on every step.</p>
+        <p class="duck-line" style="font-size:15px;color:var(--muted);margin:0"><b style="color:var(--hunter)">Why a duck?</b> A layer of down keeps a mallard warm in icy water. Culture building does the same thing for a school in a hard season.</p>
+      </div>
+      <blockquote>This whole thing has been amazing. You add so much to the school experience for all of us with your culture-building efforts throughout the year. This challenge wore us out, but the kids really bonded through it. They gave up lunches and recesses and literally begged to stay after school. Thank you for pushing us to be warm and connected even when things are hard!<cite>A Brainerd High School teacher, December 2026</cite></blockquote>
+    </article>
+    </div>
+    <div class="partners">
+      <div class="pt"><img src="{{SRC:stamp-rail.png}}" alt=""><div><h3>Incline Railway STEM project</h3><p class="role">PEF STEM Fellow</p><p>My Ctrl + Alt + Create STEM club studies the Lookout Mountain Incline Railway for my STEM Fellows project, presenting at the May 2027 poster session. As a STEM Fellow, I also saw FabFolio in action at STEM School Chattanooga: students explained the badges they had earned, how they were progressing, and which skills they wanted to tackle next. Teachers described how badges make partner and team work easy to set up, because a credible system shows when an expert student can help a novice.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-bulb.png}}" alt=""><div><h3>PEF AI Innovation Fellows</h3><p class="role">Fellow, Brainerd team</p><p>I work with Brainerd's fellows team to test tools and lead AI professional learning for our faculty.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-hands.png}}" alt=""><div><h3>HCS AI Advisory Committee</h3><p class="role">Committee member</p><p>District, PEF, and business partners shaping how Hamilton County Schools adopts AI.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-family.png}}" alt=""><div><h3>Family English Classes</h3><p class="role">Program lead</p><p>Brainerd staff, NHS volunteers, Culinary Arts, and district ENL working together to welcome families.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-seal.png}}" alt=""><div><h3>Volunteer State Seal of Biliteracy</h3><p class="role">Sponsor</p><p>I run Seal of Biliteracy testing so Brainerd's multilingual students earn credit for their home languages.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-book.png}}" alt=""><div><h3>District ENL Teacher Leader Cadre</h3><p class="role">Member since 2024</p><p>Co-facilitating the district's ELPA21 Prep session for middle and high school teachers on January 5, 2027.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-heritage.png}}" alt=""><div><h3>Hispanic Heritage Month at Brainerd</h3><p class="role">Sponsor and emcee</p><p>A door contest and fashion show that brought a record number of families into the school.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-rain.png}}" alt=""><div><h3>City of Chattanooga RainSmart grant</h3><p class="role">Grant writer, Hill City</p><p>Wrote an approved grant proposal for a rain garden, a little wetland of my own, and stay active in the Hill City Neighborhood Association.</p></div></div>
+      <div class="pt"><img src="{{SRC:art-river.png}}" alt="" style="width:56px;object-fit:contain"><div><h3>Fund for Teachers, student-designed</h3><p class="role">2027 fellowship applicant</p><p>My English learners vote on my summer fellowship plan in Guatemala, choosing the experiences I take on and what comes back to our classroom. A PEF reviewer said he had never seen student choice built into a proposal before.</p></div></div>
+      <div class="pt"><img src="{{SRC:stamp-book.png}}" alt=""><div><h3>Adult ESOL at TCAT Athens</h3><p class="role">Adult ESOL teacher</p><p>Analyzed a fall survey of nearly 100 adult learners and turned it into talking points for our teaching team on speaking practice, class schedules, and career pathways.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block tint" id="pd">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">Professional learning I lead · Imprinting</p><h2>First impressions stick</h2>
+      <p class="lede">Ducklings imprint on the first thing that cares for them. Teachers do too: the first hour with a new tool decides whether they use it again. So participants do the work in the session and leave with something they'll use next week.</p></div>
+      <img class="stamp" src="{{SRC:stamp-book.png}}" alt="">
+    </div>
+    <div class="pd">
+      <div class="pdc"><p class="when">Nov 2026 · Brainerd in-service</p><h3>One Prompt Shop</h3><p>Teachers build a reusable AI skill for plans, decks, handouts, and Canvas modules, with extensions for sub plans and grade recovery. Includes a field guide comparing Claude, Gemini, and ChatGPT, an exit survey, and a shared showcase folder.</p></div>
+      <div class="pdc"><p class="when">Jan 2027 · District PD day</p><h3>ELPA21 Prep with Curriculum Resources</h3><p>Co-facilitated with Ginger Stickney for middle and high school teachers: they take the test tasks in a Canvas sandbox I built, peer score with ELPA21 rubrics, and link question types to myPerspectives.</p></div>
+      <div class="pdc"><p class="when">Oct 2026 · Quality Circle</p><h3>The ILP Process</h3><p>A walkthrough of Individual Learning Plans so every Brainerd teacher knows which English learners they serve and how.</p></div>
+    </div>
+    <div class="systems-head"><p class="eyebrow">Classroom systems · All-terrain</p><h3>Designs that run without me at the front of the room</h3></div>
+    <div class="systems">
+      <article class="sys"><div class="tags"><span class="tag duck">All-terrain</span><span class="tag">Differentiation</span></div><h4>CANE: one standard, two tracks</h4><p>A tiering system I named Cultivate, Accelerate, Navigate, Elevate, so versions never rank or label students. Every learner reads the same grade-level text, with access through visuals, cognates, oral rehearsal, and sentence frames that fade over time. It serves students who speak Spanish, Dinka, and Mayan languages, including some who don't yet read in their home language.</p></article>
+      <article class="sys"><div class="tags"><span class="tag duck">Calm surface, busy feet</span><span class="tag">Co-teaching</span></div><h4>A/B co-teaching and self-running stations</h4><p>A rotating co-teaching plan with my Exceptional Education partner (station, parallel, and alternative teaching, plus data rounds) and a weekly planning hand-off. Self-checking station kits with Must Do and May Do menus, role cards, and visual task cards let small groups work on their own, which made the school's daily 30-minute group time possible.</p></article>
+      <article class="sys"><div class="tags"><span class="tag duck">Flies in formation</span><span class="tag">Student-led</span></div><h4>Poetry Passport</h4><p>A four-day, student-run poetry unit with rotating Reader, Timekeeper, and Reporter roles, a shared stanza-writing doc, daily Canvas checks, and a group podcast with music and sound effects. Rigor and collaboration held up on teacher-led and substitute days alike.</p></article>
+      <article class="sys"><div class="tags"><span class="tag duck">Built-in compass</span><span class="tag">Life skills</span></div><h4>Senior WIN block: life after Brainerd</h4><p>Bilingual 30-minute modules for graduating seniors on paychecks, budgets, leases, job interviews, trade and college paths, and finding resources in Chattanooga. Built for paper and pencil, with optional pair research on shared Chromebooks.</p></article>
+    </div>
+  </div>
+</section>
+<div class="border sm" role="presentation" style="background-image:url('{{SRC:border-red.png}}')"></div>
+
+<section class="block" id="about">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">About · Built-in compass</p><h2>The long migration</h2></div>
+      <img class="stamp" src="{{SRC:art-river.png}}" alt="" style="width:200px">
+    </div>
+    <div class="about">
+      <div>
+        <p>I came to teaching through art history, and I still think like a designer: start with the people using the thing, then make it clear and beautiful.</p>
+        <p>After 14 years teaching kindergarten through 12th grade in Abu Dhabi, my husband and I traveled 6,500 miles of American waterways by boat, a migration any mallard would respect, and chose Chattanooga as home. I'm now in my second year at Brainerd High School, where I teach sheltered English for grades 9 through 12, lead the ENL program's compliance and family outreach, and sponsor a STEM club. Two days a week I teach adult ESOL at TCAT Athens.</p>
+        <p>What ties my work together is trust. Families, students, and teachers say yes to new things when they feel welcome and when the details are taken care of.</p>
+        <div class="duck-note"><img src="{{SRC:stamp-bulb.png}}" alt=""><span><b>Why a duck?</b> I teach students who navigate new languages, new schools, and new countries. The mallard is the most adaptable bird I know, and it is a good reminder that the best ideas often come from an unexpected angle.</span></div>
+      </div>
+      <ul class="creds">
+        <li><b>M.A. TESOL</b>New York University</li>
+        <li><b>Tennessee Professional License</b>ESL PreK-12 and ELA 6-12</li>
+        <li><b>Specialties</b>SIOP, ELPA21, CASAS</li>
+        <li><b>Fellowships</b>PEF STEM Fellow and PEF AI Innovation Fellow, 2026-27</li>
+        <li><b>District service</b>Hamilton County Schools AI Advisory Committee</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2>Let's get our ducks in a row</h2>
+    <p class="lede">I'd be glad to talk about professional learning, AI in schools, or family engagement.</p>
+    <div class="btns">
+      <a class="btn solid" href="mailto:quack@francesmcnally.com" target="_blank" rel="noopener">Email me</a>
+      <a class="btn" href="{{LINK:proposal}}" target="_blank" rel="noopener">Read my Family English proposal</a>
+      <a class="btn" href="{{LINK:resume}}" target="_blank" rel="noopener">Download resume</a>
+    </div>
+    <img class="reeds" src="{{SRC:art-reeds.png}}" alt="">
+  </div>
+</section>
+<div class="border sm" role="presentation" style="background-image:url('{{SRC:border-waves.png}}')"></div>
+<footer>
+  <div class="wrap"><span>Frances McNally · Chattanooga, Tennessee</span><span>ENL Specialist and ELA Teacher, Brainerd High School · Hamilton County Schools</span></div>
+  <div class="wrap credit">Mallard call: Jonathon Jongsma, <a href="https://xeno-canto.org/62258" target="_blank" rel="noopener">xeno-canto XC62258</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, trimmed</div>
+</footer>
+<script>
+/* Apps Script shows this page inside a frame, so "#section" links must scroll with JavaScript */
+document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    var id = a.getAttribute('href').slice(1);
+    var el = id ? document.getElementById(id) : document.body;
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+/* Easter egg: tap the mallard */
+(function () {
+  var btn = document.getElementById('duckBtn'), call = document.getElementById('duckCall'), bubble = document.getElementById('quack'), t;
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    try { call.currentTime = 0; var p = call.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    btn.classList.remove('waddle'); void btn.offsetWidth; btn.classList.add('waddle');
+    bubble.classList.add('show'); clearTimeout(t);
+    t = setTimeout(function () { bubble.classList.remove('show'); }, 1400);
+  });
+})();
+/* Hide any button whose link has not been added yet */
+document.querySelectorAll('a[href=""]').forEach(function (a) { a.style.display = 'none'; });
+</script>
+</body>
+</html>
