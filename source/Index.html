@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frances McNally</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://francesmcnally.com/">
+<meta property="og:title" content="Frances McNally: Walk. Swim. Fly.">
+<meta property="og:description" content="ENL Specialist and ELA Teacher, program builder, and AI innovation educator in Chattanooga, TN.">
+<meta property="og:image" content="https://francesmcnally.com/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{SRC:stamp-bulb.png}}">
 <meta name="description" content="Frances McNally: ENL Specialist and ELA Teacher, HCS AI Advisory Committee member, PEF STEM Fellow and AI Innovation Fellow in Chattanooga, TN. A field guide to one very capable duck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -203,6 +210,12 @@ footer .credit a{color:#F4EDDC}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:20px;padding-bottom:20px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 .photo:empty{display:none}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center;position:relative;z-index:1}
+@media (max-width:760px){.contact-grid{grid-template-columns:minmax(0,1fr)}}
+.wild{margin:0;justify-self:center;max-width:320px;width:100%}
+.wild img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border:3px solid var(--ink);border-radius:3px;box-shadow:6px 6px 0 var(--cran);transform:rotate(1.5deg)}
+.wild figcaption{font-size:14px;margin-top:12px;text-align:center;font-style:italic}
+.wild:empty{display:none}
 </style>
 </head>
 <body>
@@ -224,7 +237,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <li><a href="#evidence">Evidence</a></li>
       <li><a href="#ai">AI work</a></li>
       <li><a href="#community">Community</a></li>
-      <li><a href="#pd">Professional learning</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -248,15 +260,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
         <button type="button" class="duck-btn" id="duckBtn" aria-label="Linocut print of a mallard drake beside cattails. Tap to hear a mallard call."><img class="mallard" src="{{SRC:hero-mallard.png}}" alt=""></button>
         <span class="quack" id="quack" aria-hidden="true">Quack!</span>
         <audio id="duckCall" preload="none" src="{{SRC:mallard-call.mp3}}"></audio>
-        <div class="photo">{{IMG:headshot.jpg|Your headshot goes here}}</div>
+        <div class="photo">{{IMG:headshot.jpg|Frances McNally}}</div>
         <p class="tagline">Anas platyrhynchos, Chattanooga variety</p>
       </div>
     </div>
     <div class="facts">
       <div class="fact"><b>16+ years</b><span>in multilingual education</span></div>
-      <div class="fact"><b>14 years</b><span>teaching K-12 in Abu Dhabi</span></div>
-      <div class="fact"><b>M.A. TESOL</b><span>New York University</span></div>
-      <div class="fact"><b>Kindergarten to adult</b><span>K-12 in Abu Dhabi, high school ENL and adult ESOL here</span></div>
+      <div class="fact"><b>3 of 8</b><span>families confirmed from the first Family English calls</span></div>
+      <div class="fact"><b>3.7 to 4.3</b><span>teacher confidence building with AI after One Prompt Shop</span></div>
+      <div class="fact"><b>Every student</b><span>now counts in Brainerd's English II accountability data</span></div>
     </div>
   </div>
 </header>
@@ -524,6 +536,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <div>
         <p>I came to teaching through art history, and I still think like a designer: start with the people using the thing, then make it clear and beautiful.</p>
         <p>After 14 years teaching kindergarten through 12th grade in Abu Dhabi, my husband and I traveled 6,500 miles of American waterways by boat, a migration any mallard would respect, and chose Chattanooga as home. I'm now in my second year at Brainerd High School, where I teach sheltered English for grades 9 through 12, lead the ENL program's compliance and family outreach, and sponsor a STEM club. Two days a week I teach adult ESOL at TCAT Athens.</p>
+        <p>I grew up in restaurant families: my grandfather's Mario's Theater Restaurant in Troy, New York, and today The Daily Catch in Boston, where my brother is the executive chef. I waited tables myself, and that is where I learned that welcome is a skill.</p>
         <p>What ties my work together is trust. Families, students, and teachers say yes to new things when they feel welcome and when the details are taken care of.</p>
         <div class="duck-note"><img src="{{SRC:stamp-bulb.png}}" alt=""><span><b>Why a duck?</b> I teach students who navigate new languages, new schools, and new countries. The mallard is the most adaptable bird I know, and it is a good reminder that the best ideas often come from an unexpected angle.</span></div>
       </div>
@@ -540,6 +553,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 
 <section class="contact" id="contact">
   <div class="wrap">
+    <div class="contact-grid">
+    <div>
     <p class="eyebrow">Contact</p>
     <h2>Let's get our ducks in a row</h2>
     <p class="lede">I'd be glad to talk about professional learning, AI in schools, or family engagement.</p>
@@ -547,6 +562,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <a class="btn solid" href="mailto:quack@francesmcnally.com" target="_blank" rel="noopener">Email me</a>
       <a class="btn" href="{{LINK:proposal}}" target="_blank" rel="noopener">Read my Family English proposal</a>
       <a class="btn" href="{{LINK:resume}}" target="_blank" rel="noopener">Download resume</a>
+    </div>
+    </div>
+    <figure class="wild">{{IMG:woods.jpg|Frances McNally at a canyon overlook near Chattanooga}}<figcaption>Off duty: this mallard in her natural habitat, the woods around Chattanooga.</figcaption></figure>
     </div>
     <img class="reeds" src="{{SRC:art-reeds.png}}" alt="">
   </div>
