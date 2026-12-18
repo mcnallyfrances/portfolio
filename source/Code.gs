@@ -24,6 +24,10 @@ var CONFIG = {
     signIn: 'demos/family-sign-in/',
     proposal: 'Family-English-Proposal.pdf',
     fourFreedoms: 'games/four-freedoms/',
+    onePromptShop: 'demos/one-prompt-shop/',
+    ctrlAltCreate: 'games/ctrl-alt-create/',
+    bridgeLab: 'games/ctrl-alt-create/#bridge',
+    flightLab: 'games/ctrl-alt-create/#plane',
     resume: 'Frances-McNally-CV.pdf'
   }
 };

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ctrl + Alt + Create</title>
+<meta name="description" content="Ctrl + Alt + Create, Frances McNally's STEM club at Brainerd High School: take the Maker Profile quiz, then try the Bridge Lab and Flight Lab challenges.">
+<meta property="og:title" content="Ctrl + Alt + Create: Maker Profile and STEM challenges">
+<meta property="og:image" content="https://francesmcnally.com/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1F3A; --panel:#112A4D; --panel-hi:#173560; --line:#2A4A75;
+  --fg:#EAF1F8; --muted:#A3B6CB; --green:#19C37D; --amber:#FFB400; --red:#FF6B5A; --key:#F2F5F9; --key-shadow:#6B7C93; --ink:#0B1F3A;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,'Courier New',monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.5;padding:0 16px 48px;
+  background-image:radial-gradient(circle at 1px 1px,#16355E 1px,transparent 0);background-size:26px 26px}
+.demo{margin:0 -16px 20px;background:#081629;border-bottom:1px solid var(--line);text-align:center;font-size:14px;padding:8px 16px;color:var(--muted)}
+.demo a{color:var(--green);font-weight:700}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.key{display:inline-block;background:var(--key);color:var(--ink);font-family:var(--mono);font-weight:700;border-radius:9px;box-shadow:0 4px 0 var(--key-shadow);padding:.3em .85em;font-size:1.05rem;line-height:1.2}
+.plus{font-family:var(--mono);font-weight:700;color:var(--green);font-size:1.2rem}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--line);border-radius:999px;padding:.35em 1em;font-size:.9rem;color:var(--muted)}
+.tab[aria-current="true"]{background:var(--green);border-color:var(--green);color:var(--ink);font-weight:700}
+.tab:hover:not([aria-current="true"]){border-color:var(--green);color:var(--fg)}
+.term{font-family:var(--mono);font-size:.88rem;color:var(--green);margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,7vw,4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:800}
+h3{font-size:1.3rem;font-weight:800}
+.lede{color:var(--muted);max-width:62ch;margin:0}
+.label{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin:0}
+.btn{background:var(--green);color:var(--ink);border:0;border-radius:10px;padding:.7em 1.3em;font-weight:700;box-shadow:0 4px 0 #0E8A57;transition:transform .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0E8A57}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--green)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.boot{display:flex;flex-direction:column;gap:22px}
+.log{display:flex;flex-direction:column;gap:2px}
+.log p{animation:in .35s ease-out backwards}
+.log p:nth-child(2){animation-delay:.25s}.log p:nth-child(3){animation-delay:.5s}.log p:nth-child(4){animation-delay:.75s}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.ok{color:var(--amber)}
+.field{display:flex;flex-direction:column;gap:8px;max-width:520px}
+.field input{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:.65em .9em;font-family:var(--mono);font-size:1.1rem;width:100%}
+.field input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px #19C37D44}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+.meter{display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:6px;flex:1}
+.dot{height:8px;flex:1;border-radius:99px;background:var(--line);transition:background .2s}
+.dot.done{background:var(--green)}.dot.now{background:var(--amber)}
+.q{font-family:var(--display);font-weight:600;font-size:clamp(1.4rem,4vw,2rem);line-height:1.2;margin:0;text-wrap:balance}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{position:relative;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:8px;min-height:190px;transition:transform .12s,border-color .12s,background .12s}
+.card:hover{transform:translateY(-3px);border-color:var(--green);background:var(--panel-hi)}
+.card .kbd{align-self:flex-start;font-family:var(--mono);font-weight:700;font-size:.85rem;background:var(--key);color:var(--ink);border-radius:6px;box-shadow:0 3px 0 var(--key-shadow);padding:.1em .6em}
+.card .t{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.15;margin-top:6px}
+.card .s{color:var(--muted);font-size:.95rem}
+.card .gain{position:absolute;right:16px;top:16px;font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--ink);background:var(--green);border-radius:99px;padding:.15em .7em;opacity:0}
+.card.picked{border-color:var(--green);background:#143F4F}
+.card.picked .gain{opacity:1}
+.card.faded{opacity:.45}
+.result{display:flex;flex-direction:column;gap:24px}
+.title-big{font-size:clamp(2.2rem,7vw,3.6rem);color:var(--green)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:84px 1fr 34px;gap:12px;align-items:center;font-family:var(--mono);font-size:.9rem}
+.track{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--green);border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fill.top{background:var(--amber)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+ul.plain{margin:8px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.code{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.code code{font-family:var(--mono);font-weight:700;background:var(--bg);border:1px dashed var(--green);border-radius:8px;padding:.4em .8em;color:var(--green);overflow-wrap:anywhere;user-select:all}
+.board{display:flex;flex-direction:column;gap:24px}
+.add{display:flex;gap:10px;flex-wrap:wrap}
+.add input{flex:1;min-width:200px;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:.6em .9em;font-family:var(--mono);font-size:1rem}
+.add input:focus{border-color:var(--green);outline:none}
+.msg{min-height:1.4em;font-size:.9rem;color:var(--amber);margin:0}
+.players{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.chip b{font-family:var(--display);font-size:1.05rem}
+.chip span{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:24px;color:var(--muted)}
+
+/* challenges */
+.missions{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mission{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;transition:transform .12s,border-color .12s}
+.mission:hover{transform:translateY(-3px);border-color:var(--amber)}
+.mission .t{font-family:var(--display);font-weight:800;font-size:1.5rem}
+.mission .s{color:var(--muted);font-size:.95rem}
+.mission svg{width:100%;height:auto;max-height:120px}
+.lab{display:flex;flex-direction:column;gap:20px}
+.stage{background:#081629;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.ctl .opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:.4em .75em;font-size:.9rem;color:var(--fg)}
+.opt small{color:var(--muted);font-family:var(--mono);font-size:.75rem;margin-left:4px}
+.opt[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--ink);font-weight:700}
+.opt[aria-pressed="true"] small{color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--green)}
+input[type=number]{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:.45em .7em;font-family:var(--mono);width:120px}
+.budget{font-family:var(--mono);font-size:.95rem}
+.budget b{color:var(--green)}.budget.over b{color:var(--red)}
+.readout{font-family:var(--mono);font-size:.95rem;min-height:1.5em;margin:0;color:var(--amber)}
+.vlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:.82rem}
+.vlog li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.vlog li b{color:var(--green)}
+.note{font-size:.82rem;color:var(--muted);margin:0}
+@media (max-width:640px){
+  .choices,.two,.missions,.controls{grid-template-columns:1fr}
+  .card{min-height:0}
+  .bar{grid-template-columns:70px 1fr 28px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo">Built by Frances McNally for her Brainerd High School STEM club. Students play it on Chromebooks with no AI account. <a href="/">Back to the portfolio</a></div>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-label="Ctrl + Alt + Create">
+      <span class="key">Ctrl</span><span class="plus">+</span><span class="key">Alt</span><span class="plus">+</span><span class="key">Create</span>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <button class="tab" id="tab-play" aria-current="true">Maker Profile</button>
+      <button class="tab" id="tab-labs" aria-current="false">Challenges</button>
+      <button class="tab" id="tab-board" aria-current="false">Club board</button>
+    </nav>
+  </header>
+
+  <!-- BOOT -->
+  <main id="s-boot" class="boot">
+    <div class="log">
+      <p class="term">&gt; booting Ctrl + Alt + Create ... <span class="ok">ok</span></p>
+      <p class="term">&gt; loading snacks ... <span class="ok">ok</span></p>
+      <p class="term">&gt; checking for wrong answers ... <span class="ok">none found</span></p>
+      <p class="term">&gt; new player detected_</p>
+    </div>
+    <h1>Welcome to the club.</h1>
+    <p class="lede">Ten quick questions. No right answers and nobody is grading this. Your picks build a Maker Profile, and we use what the group likes to plan what the club makes next. Then pick a challenge: build a tissue paper bridge or design a paper airplane.</p>
+    <div class="field">
+      <label class="label" for="sign">Your call sign</label>
+      <input id="sign" type="text" maxlength="20" autocomplete="off" placeholder="A first name or something silly">
+      <p class="hint">Pick a first name or let the computer invent one. Last names stay off the board.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="start">Start</button>
+      <button class="btn ghost" id="rand">Surprise me</button>
+      <button class="btn ghost" id="skip">Skip to the challenges</button>
+    </div>
+  </main>
+
+  <!-- PLAY -->
+  <main id="s-play" hidden>
+    <div class="board" style="gap:22px">
+      <div class="meter">
+        <span class="term" id="round-label">Round 1 / 10</span>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+      <p class="q" id="q" aria-live="polite"></p>
+      <div class="choices" id="choices"></div>
+      <p class="hint">Click a card, or press 1 or 2 on your keyboard.</p>
+    </div>
+  </main>
+
+  <!-- RESULT -->
+  <main id="s-result" class="result" hidden>
+    <p class="term">&gt; profile loaded</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <p class="label" id="r-sign"></p>
+      <h1 class="title-big" id="r-title"></h1>
+      <p class="lede" id="r-desc" style="font-size:1.1rem;color:var(--fg)"></p>
+    </div>
+    <div class="two">
+      <section class="panel">
+        <p class="label">Your stats</p>
+        <div class="bars" id="r-bars" style="margin-top:12px"></div>
+      </section>
+      <section class="panel">
+        <p class="label">Try next time</p>
+        <p id="r-next" style="margin:8px 0 0"></p>
+        <p class="label" style="margin-top:18px">Say it out loud</p>
+        <ul class="plain">
+          <li>Which pick was hardest to make?</li>
+          <li>What is something you built, fixed, or figured out that you liked?</li>
+          <li>What do you wish someone would invent?</li>
+        </ul>
+      </section>
+    </div>
+    <section class="panel">
+      <p class="label">Your code</p>
+      <p class="hint" style="margin:6px 0 12px">Type this on the Club board and it joins the group map.</p>
+      <div class="code"><code id="r-code"></code><button class="btn ghost" id="copy">Copy</button></div>
+      <p class="msg" id="copy-msg" aria-live="polite"></p>
+    </section>
+    <div class="row">
+      <button class="btn" id="to-labs">Pick a challenge</button>
+      <button class="btn ghost" id="to-board">Add me to the Club board</button>
+      <button class="btn ghost" id="again">Play again</button>
+    </div>
+  </main>
+
+  <!-- CHALLENGE MENU -->
+  <main id="s-labs" class="lab" hidden>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <p class="term">&gt; challenges.exe</p>
+      <h2>Pick your challenge</h2>
+      <p class="lede">Each challenge matches a real club day. Test ideas here first, then build the real thing and see if the game was right.</p>
+    </div>
+    <div class="missions">
+      <button class="mission" id="go-bridge">
+        <svg viewBox="0 0 240 110" aria-hidden="true"><rect x="0" y="60" width="60" height="50" rx="4" fill="#2A4A75"/><rect x="180" y="60" width="60" height="50" rx="4" fill="#2A4A75"/><path d="M52 60 Q120 78 188 60" stroke="#19C37D" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="108" y="74" width="24" height="22" rx="3" fill="#F2F5F9"/><circle cx="114" cy="72" r="4" fill="#FFB400"/><circle cx="124" cy="70" r="4" fill="#FFB400"/></svg>
+        <span class="label">Challenge 02</span>
+        <span class="t">Bridge Lab</span>
+        <span class="s">Weak material, strong design. Spend a 12-point budget on a tissue paper bridge, guess how many pennies it holds, then load it until it breaks.</span>
+      </button>
+      <button class="mission" id="go-plane">
+        <svg viewBox="0 0 240 110" aria-hidden="true"><circle cx="205" cy="55" r="34" fill="none" stroke="#2A4A75" stroke-width="8"/><circle cx="205" cy="55" r="20" fill="none" stroke="#FFB400" stroke-width="7"/><circle cx="205" cy="55" r="7" fill="#FF6B5A"/><path d="M10 80 Q80 30 160 52" stroke="#A3B6CB" stroke-width="2" stroke-dasharray="5 6" fill="none"/><path d="M128 40 L168 52 L128 58 L136 50 Z" fill="#F2F5F9"/></svg>
+        <span class="label">Challenge 01</span>
+        <span class="t">Flight Lab</span>
+        <span class="s">Design a paper airplane: pick the fold, wings, nose weight, and throw. Fly it across a 25 foot room and hit the bull's eye on the far wall.</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- BRIDGE -->
+  <main id="s-bridge" class="lab" hidden>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <p class="term">&gt; challenge_02: tissue_bridge.exe</p>
+      <h2>Bridge Lab</h2>
+      <p class="lede">Span the gap between two stacks of books with tissue paper. A cup in the middle fills with pennies until the bridge gives up.</p>
+    </div>
+    <div class="stage"><canvas id="bCanvas" width="860" height="360" aria-label="Bridge test animation"></canvas></div>
+    <p class="readout" id="bRead" aria-live="polite">Build a bridge, make a guess, then run the test.</p>
+    <div class="controls">
+      <div class="ctl"><span class="label">Shape</span><div class="opts" id="bShape"></div></div>
+      <div class="ctl"><span class="label">Layers of tissue</span><div class="opts" id="bLayers"></div></div>
+      <div class="ctl"><span class="label">Tape</span><div class="opts" id="bTape"></div></div>
+      <div class="ctl"><span class="label">Gap between the books</span><div class="opts" id="bGap"></div></div>
+    </div>
+    <div class="row">
+      <span class="budget" id="bBudget"></span>
+      <label class="hint" for="bGuess">My guess (pennies)</label>
+      <input type="number" id="bGuess" min="0" max="999" value="40">
+      <button class="btn" id="bRun">Run the test</button>
+    </div>
+    <div class="two">
+      <section class="panel"><p class="label">Version log</p><ul class="vlog" id="bLog" style="margin-top:10px"><li>No tests yet. v1 is waiting.</li></ul></section>
+      <section class="panel"><p class="label">Engineer note</p><p style="margin:8px 0 0">A thin sheet is easy to bend flat. Fold it, roll it, or turn it into a triangle and it fights back. Engineers use the same idea in corrugated roofs, cardboard boxes, and steel beams.</p><p class="note" style="margin-top:10px">The numbers come from a simple model with a little randomness, not lab data. Build the real bridge and see how close the game gets.</p></section>
+    </div>
+    <div class="row"><button class="btn ghost" data-labs>Back to challenges</button></div>
+  </main>
+
+  <!-- PLANE -->
+  <main id="s-plane" class="lab" hidden>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <p class="term">&gt; challenge_01: paper_airplane.exe</p>
+      <h2>Flight Lab</h2>
+      <p class="lede">Launch from one side of a 25 foot room and hit the bull's eye on the far wall. Watch the ceiling: planes that climb too steep stall out.</p>
+    </div>
+    <div class="stage"><canvas id="pCanvas" width="860" height="360" aria-label="Paper airplane flight animation"></canvas></div>
+    <p class="readout" id="pRead" aria-live="polite">Design your plane, set the launch angle, then throw.</p>
+    <div class="controls">
+      <div class="ctl"><span class="label">Fold</span><div class="opts" id="pFold"></div></div>
+      <div class="ctl"><span class="label">Wing size</span><div class="opts" id="pWing"></div></div>
+      <div class="ctl"><span class="label">Nose weight</span><div class="opts" id="pNose"></div></div>
+      <div class="ctl"><span class="label">Throw</span><div class="opts" id="pThrow"></div></div>
+      <div class="ctl" style="grid-column:1/-1"><label class="label" for="pAngle">Launch angle: <span id="pAngleV">10</span>°</label><input type="range" id="pAngle" min="-10" max="35" value="10"></div>
+    </div>
+    <div class="row"><button class="btn" id="pRun">Throw it</button><span class="budget" id="pBest"></span></div>
+    <div class="two">
+      <section class="panel"><p class="label">Flight log</p><ul class="vlog" id="pLog" style="margin-top:10px"><li>No flights yet.</li></ul></section>
+      <section class="panel"><p class="label">Scoring</p><ul class="plain"><li><b>Bull's eye:</b> 10 points</li><li><b>Middle ring:</b> 5 points</li><li><b>Outer ring:</b> 1 point</li><li>Hit the floor first? Your distance goes in the log.</li></ul><p class="note" style="margin-top:10px">A simple flight model, not a wind tunnel. Fold the real plane and test the game's best design.</p></section>
+    </div>
+    <div class="row"><button class="btn ghost" data-labs>Back to challenges</button></div>
+  </main>
+
+  <!-- BOARD -->
+  <main id="s-board" class="board" hidden>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <p class="term">&gt; club_board.exe</p>
+      <h2>What the group likes</h2>
+      <p class="lede">Add each player's code to see the whole club at once. This board saves on this computer only.</p>
+    </div>
+    <div>
+      <div class="add">
+        <input id="code-in" type="text" autocomplete="off" aria-label="Player code" placeholder="Paste a code, like Nova-41221">
+        <button class="btn" id="add">Add player</button>
+      </div>
+      <p class="msg" id="add-msg" aria-live="polite"></p>
+    </div>
+    <div id="b-empty" class="empty">No players yet. Have each student finish the Maker Profile, then enter their codes here. The bars and the idea for your next meeting appear as soon as the first code goes in.</div>
+    <div id="b-full" hidden style="display:flex;flex-direction:column;gap:24px">
+      <section class="panel"><p class="label">Club totals</p><div class="bars" id="b-bars" style="margin-top:12px"></div></section>
+      <section class="panel"><p class="label">Idea for the next meeting</p><p id="b-idea" style="margin:8px 0 0;font-size:1.1rem"></p></section>
+      <section><p class="label" style="margin-bottom:10px">Players</p><div class="players" id="b-players"></div></section>
+      <div class="row"><button class="btn ghost" id="clear">Clear board</button><span class="hint" id="clear-hint" hidden>Press again to remove everyone.</span></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var CATS=['B','C','S','D','E'];
+  var NAME={B:'Build',C:'Code',S:'Science',D:'Design',E:'Explore'};
+  var ROUNDS=[
+    {q:'You get a free Saturday and a box of random parts. Which sounds better?',a:['B','Build a machine that does something silly','Motors, cardboard, tape, zero instructions'],b:['E','Learn to find constellations and name them','A dark sky and a star map']},
+    {q:'The club has one hour. Which job do you grab?',a:['C','Make a game with rules you invent','Levels, points, maybe a boss'],b:['D','Design the logo and style for a new band','Colors, fonts, a cool look']},
+    {q:'Something stops working. Which part do you want?',a:['S','Figure out why it stopped','Test ideas, find the cause'],b:['B','Fix it with your hands','Open it up, swap a part']},
+    {q:'It is a snow day. Which sounds better?',a:['C','Invent a secret code with a friend','Messages only you two can read'],b:['E','Go outside and search for tiny creatures','Under logs, in puddles, on bark']},
+    {q:'Pick a station.',a:['S','Mix things and watch what happens','Bubbles, color changes, surprises'],b:['D','Sketch a poster for the science fair','Layout, color, a big headline']},
+    {q:'Dream project time.',a:['B','A robot that handles one boring chore','Sensors, wheels, a tiny arm'],b:['C','An app that answers one question you have','Type something in, get something useful back']},
+    {q:'Choose your expedition.',a:['E','Camp somewhere with no city lights','Fire, stars, strange night sounds'],b:['S','Test which snack bag survives the longest drop','Drop it, measure it, compare']},
+    {q:'Sneakers.',a:['D','Design a pair no one has seen before','Shape, colors, the whole look'],b:['S','Learn how sneakers get made','Materials, factories, cushioning']},
+    {q:'Your team needs a plan. Which role do you take?',a:['D','Draw the plan','Sketches, labels, arrows'],b:['B','Build from the plan','Tape, scissors, steady hands']},
+    {q:'Last one. A game has a hidden level.',a:['E','Wander every corner until you find it','Explore the whole map'],b:['C','Figure out the trick that unlocks it','Patterns, logic, a sneaky code']}
+  ];
+  var PROFILES={
+    BC:['Robot Whisperer','You like making things move and telling them what to do.','Wire a small circuit or program a toy robot to react to something, like a light or a clap.'],
+    BS:['Garage Scientist','You build things to find out how the world works.','Build a ramp and test what makes a toy car roll the farthest.'],
+    BD:['Prototype Artist','You make things that work and also look great.','Design and build a desk organizer out of cardboard, then decorate it.'],
+    BE:['Trail Tinkerer','You build gear for the great outdoors.','Build a rain gauge or a bird feeder and test it outside.'],
+    CS:['Data Detective','You like patterns, evidence, and clean answers.','Collect numbers from the club, like shoe size or hours of sleep, and graph them.'],
+    CD:['Pixel Architect','You like code that looks good.','Make an animated logo or a tiny game using your own artwork.'],
+    CE:['Map Hacker','You like exploring and decoding things.','Create a scavenger hunt around the school with coded clues.'],
+    SD:['Experiment Stylist','You make experiments clear, bold, and fun to watch.','Design a color-changing experiment and film a 30 second trailer for it.'],
+    SE:['Field Researcher','You ask questions about the world around you.','Pick a spot outside, observe it for ten minutes, and report what you found.'],
+    DE:['World Builder','You imagine places, then draw them.','Design a map of an imaginary island, then build a model of one landmark.']
+  };
+  var IDEAS={
+    B:'Cardboard marble run. Each student builds one section, then the group links them into one track.',
+    C:'Code a mini game in a browser, or invent a cipher and trade secret messages.',
+    S:'Egg drop or snack bag drop. Design a package, predict, drop, and compare.',
+    D:'Design a club sticker or a poster for the next challenge, then vote on a winner.',
+    E:'Scavenger hunt around the school with clues the students write for each other.'
+  };
+  var ADJ=['Turbo','Quantum','Pixel','Binary','Cosmic','Neon','Captain','Rocket','Sneaky','Electric','Mighty','Glitchy','Solar','Velvet','Atomic'];
+  var NOUN=['Waffle','Otter','Badger','Comet','Pickle','Circuit','Falcon','Noodle','Robot','Penguin','Gizmo','Taco','Llama','Wrench','Nebula'];
+
+  var $=function(id){return document.getElementById(id)};
+  var screens={boot:$('s-boot'),play:$('s-play'),result:$('s-result'),labs:$('s-labs'),bridge:$('s-bridge'),plane:$('s-plane'),board:$('s-board')};
+  var state={sign:'',i:0,score:{B:0,C:0,S:0,D:0,E:0},last:{},locked:false,code:'',scores:null};
+
+  function show(name){
+    Object.keys(screens).forEach(function(k){screens[k].hidden=(k!==name)});
+    var lab=['labs','bridge','plane'].indexOf(name)>-1;
+    $('tab-board').setAttribute('aria-current',name==='board'?'true':'false');
+    $('tab-labs').setAttribute('aria-current',lab?'true':'false');
+    $('tab-play').setAttribute('aria-current',(!lab&&name!=='board')?'true':'false');
+    window.scrollTo(0,0);
+    if(name==='bridge')drawBridge(0,0,false);
+    if(name==='plane')drawRoom(null);
+  }
+  function rand(a){return a[Math.floor(Math.random()*a.length)]}
+  function cleanSign(s){return s.replace(/[^A-Za-z0-9 _]/g,'').trim().replace(/\s+/g,'_').slice(0,20)}
+
+  $('rand').addEventListener('click',function(){$('sign').value=rand(ADJ)+' '+rand(NOUN);$('sign').focus()});
+  $('start').addEventListener('click',start);
+  $('skip').addEventListener('click',function(){show('labs')});
+  $('sign').addEventListener('keydown',function(e){if(e.key==='Enter')start()});
+  function start(){
+    var s=cleanSign($('sign').value)||cleanSign(rand(ADJ)+' '+rand(NOUN));
+    state.sign=s;state.i=0;state.score={B:0,C:0,S:0,D:0,E:0};state.last={};state.locked=false;
+    buildDots();show('play');renderRound();
+  }
+  function buildDots(){var d=$('dots');d.innerHTML='';for(var k=0;k<ROUNDS.length;k++){var x=document.createElement('span');x.className='dot';d.appendChild(x)}}
+  function renderRound(){
+    var r=ROUNDS[state.i];
+    $('round-label').textContent='Round '+(state.i+1)+' / '+ROUNDS.length;
+    var dots=$('dots').children;
+    for(var k=0;k<dots.length;k++){dots[k].className='dot'+(k<state.i?' done':k===state.i?' now':'')}
+    $('q').textContent=r.q;
+    var opts=Math.random()<.5?[r.b,r.a]:[r.a,r.b];
+    var box=$('choices');box.innerHTML='';
+    opts.forEach(function(o,idx){
+      var b=document.createElement('button');
+      b.className='card';b.type='button';b.dataset.cat=o[0];
+      b.innerHTML='<span class="gain"></span><span class="kbd">'+(idx+1)+'</span><span class="t"></span><span class="s"></span>';
+      b.querySelector('.t').textContent=o[1];b.querySelector('.s').textContent=o[2];
+      b.querySelector('.gain').textContent='+1 '+NAME[o[0]];
+      b.addEventListener('click',function(){pick(b)});
+      box.appendChild(b);
+    });
+    state.locked=false;
+  }
+  function pick(card){
+    if(state.locked)return;state.locked=true;
+    var c=card.dataset.cat;state.score[c]++;state.last[c]=state.i;
+    Array.prototype.forEach.call($('choices').children,function(n){n.classList.add(n===card?'picked':'faded')});
+    setTimeout(function(){state.i++;if(state.i>=ROUNDS.length)finish();else renderRound()},650);
+  }
+  document.addEventListener('keydown',function(e){
+    if(screens.play.hidden||state.locked)return;
+    if(e.target&&e.target.tagName==='INPUT')return;
+    if(e.key==='1'||e.key==='2'){var n=$('choices').children[Number(e.key)-1];if(n)pick(n)}
+  });
+  function ranked(score,last){return CATS.slice().sort(function(a,b){if(score[b]!==score[a])return score[b]-score[a];return((last&&last[b])||0)-((last&&last[a])||0)})}
+  function pairKey(top){return CATS.filter(function(c){return c===top[0]||c===top[1]}).join('')}
+  function drawBars(el,score,max,topSet){
+    el.innerHTML='';
+    CATS.forEach(function(c){
+      var row=document.createElement('div');row.className='bar';
+      row.innerHTML='<span></span><div class="track"><div class="fill"></div></div><span style="text-align:right"></span>';
+      row.children[0].textContent=NAME[c];row.children[2].textContent=score[c];
+      var f=row.querySelector('.fill');if(topSet.indexOf(c)>-1)f.classList.add('top');
+      f.style.width='0%';el.appendChild(row);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){f.style.width=(max?score[c]/max*100:0)+'%'})});
+    });
+  }
+  function finish(){
+    var order=ranked(state.score,state.last),top=order.slice(0,2),p=PROFILES[pairKey(top)];
+    state.scores=CATS.map(function(c){return state.score[c]});
+    state.code=state.sign+'-'+state.scores.join('');
+    $('r-sign').textContent='Player: '+state.sign.replace(/_/g,' ');
+    $('r-title').textContent=p[0];
+    $('r-desc').textContent=p[1]+' Your top two are '+NAME[top[0]]+' and '+NAME[top[1]]+'.';
+    $('r-next').textContent=p[2];$('r-code').textContent=state.code;$('copy-msg').textContent='';
+    show('result');drawBars($('r-bars'),state.score,4,top);
+  }
+  $('copy').addEventListener('click',function(){
+    var m=$('copy-msg');
+    function fallback(){var r=document.createRange();r.selectNodeContents($('r-code'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);m.textContent='Code selected. Press Ctrl + C to copy it.'}
+    try{navigator.clipboard.writeText(state.code).then(function(){m.textContent='Copied.'},fallback)}catch(err){fallback()}
+  });
+  $('again').addEventListener('click',function(){$('sign').value=state.sign.replace(/_/g,' ');show('boot')});
+  $('to-board').addEventListener('click',function(){addPlayer(state.sign,state.scores);show('board');renderBoard()});
+  $('to-labs').addEventListener('click',function(){show('labs')});
+  $('go-bridge').addEventListener('click',function(){show('bridge')});
+  $('go-plane').addEventListener('click',function(){show('plane')});
+  document.querySelectorAll('[data-labs]').forEach(function(b){b.addEventListener('click',function(){show('labs')})});
+
+  /* ---------- option pickers ---------- */
+  function picker(el,items,initial,onChange){
+    var cur=initial;el.innerHTML='';
+    items.forEach(function(it){
+      var b=document.createElement('button');b.type='button';b.className='opt';
+      b.innerHTML='<span></span>'+(it.cost!=null?'<small></small>':'');
+      b.children[0].textContent=it.label;if(it.cost!=null)b.children[1].textContent=it.cost+' pt';
+      b.setAttribute('aria-pressed',it.id===cur?'true':'false');
+      b.addEventListener('click',function(){cur=it.id;Array.prototype.forEach.call(el.children,function(n,i){n.setAttribute('aria-pressed',items[i].id===cur?'true':'false')});onChange&&onChange()});
+      el.appendChild(b);
+    });
+    return function(){return items.filter(function(i){return i.id===cur})[0]};
+  }
+
+  /* ---------- BRIDGE LAB ---------- */
+  var SHAPES=[{id:'flat',label:'Flat strip',cost:1,base:4},{id:'accordion',label:'Accordion fold',cost:3,base:20},{id:'tube',label:'Rolled tube',cost:2,base:14},{id:'triangle',label:'Triangle tube',cost:4,base:26},{id:'layer',label:'Stacked layers',cost:2,base:9}];
+  var LAYERS=[{id:1,label:'1 sheet',cost:1,m:1},{id:2,label:'2 sheets',cost:2,m:1.8},{id:3,label:'3 sheets',cost:3,m:2.5},{id:4,label:'4 sheets',cost:4,m:3.1}];
+  var TAPE=[{id:'none',label:'None',cost:0,m:.75},{id:'ends',label:'Ends only',cost:1,m:1},{id:'wrap',label:'Wrapped',cost:3,m:1.3}];
+  var GAPS=[{id:6,label:'6 in',target:40},{id:8,label:'8 in',target:30},{id:10,label:'10 in',target:20}];
+  var BUDGET=12,bVer=0,bBusy=false;
+  var gShape=picker($('bShape'),SHAPES,'tube',updBudget),gLayers=picker($('bLayers'),LAYERS,2,updBudget),gTape=picker($('bTape'),TAPE,'ends',updBudget),gGap=picker($('bGap'),GAPS,8,function(){updBudget();drawBridge(0,0,false)});
+  function cost(){return gShape().cost+gLayers().cost+gTape().cost}
+  function updBudget(){var c=cost(),el=$('bBudget');el.className='budget'+(c>BUDGET?' over':'');el.innerHTML='Budget: <b>'+c+'</b> / '+BUDGET+' points'+(c>BUDGET?' (over budget)':'');$('bRun').disabled=c>BUDGET||bBusy}
+  updBudget();
+  var bc=$('bCanvas'),bx=bc.getContext('2d');
+  function drawBridge(pennies,sag,broken){
+    var W=bc.width,H=bc.height,gap=gGap().id,span=gap*42,cx=W/2,left=cx-span/2,right=cx+span/2,top=170;
+    bx.fillStyle='#081629';bx.fillRect(0,0,W,H);
+    bx.fillStyle='#0F2645';bx.fillRect(0,300,W,60);
+    function books(x0,x1){var cols=['#2A4A75','#1E5A8C','#3A3F7A','#245C6B'];for(var i=0;i<5;i++){bx.fillStyle=cols[i%4];bx.fillRect(x0,top+i*26,x1-x0,24);bx.fillStyle='rgba(255,255,255,.12)';bx.fillRect(x0+8,top+i*26+9,x1-x0-16,4)}}
+    books(left-170,left);books(right,right+170);
+    bx.fillStyle='#A3B6CB';bx.font='600 15px JetBrains Mono, monospace';bx.textAlign='center';bx.fillText(gap+' inch gap',cx,top-24);
+    var shp=gShape().id,thick=shp==='flat'?4:shp==='layer'?7:12,mid=top+sag;
+    if(broken){
+      bx.strokeStyle='#19C37D';bx.lineWidth=thick;bx.lineCap='round';
+      bx.beginPath();bx.moveTo(left-20,top);bx.lineTo(cx-14,top+110);bx.stroke();
+      bx.beginPath();bx.moveTo(right+20,top);bx.lineTo(cx+14,top+110);bx.stroke();
+      cup(cx,288,pennies,true);
+    }else{
+      bx.strokeStyle='#19C37D';bx.lineWidth=thick;bx.lineCap='round';
+      bx.beginPath();bx.moveTo(left-20,top);bx.quadraticCurveTo(cx,top+sag*2,right+20,top);bx.stroke();
+      if(shp==='accordion'||shp==='triangle'){bx.strokeStyle='#0E8A57';bx.lineWidth=2;for(var i=1;i<12;i++){var t=i/12,x=left-20+(span+40)*t,y=(1-t)*(1-t)*top+2*(1-t)*t*(top+sag*2)+t*t*top;bx.beginPath();bx.moveTo(x-5,y-5);bx.lineTo(x+5,y+5);bx.stroke()}}
+      cup(cx,mid+thick/2,pennies,false);
+    }
+  }
+  function cup(x,y,n,spill){
+    bx.save();
+    if(spill){bx.translate(x,y);bx.rotate(.5);bx.translate(-x,-y)}
+    bx.fillStyle='#F2F5F9';bx.beginPath();bx.moveTo(x-22,y);bx.lineTo(x+22,y);bx.lineTo(x+17,y+44);bx.lineTo(x-17,y+44);bx.closePath();bx.fill();
+    bx.fillStyle='#FFB400';var h=Math.min(38,n*.35);bx.fillRect(x-18+ (1-h/44)*2,y+44-h,36-(1-h/44)*4,h);
+    bx.restore();
+    if(spill){bx.fillStyle='#FFB400';for(var i=0;i<Math.min(n,60);i++){var px=x-90+((i*37)%180),py=300+((i*13)%10);bx.beginPath();bx.ellipse(px,py,6,2.5,0,0,7);bx.fill()}}
+    bx.fillStyle='#EAF1F8';bx.font='700 22px JetBrains Mono, monospace';bx.textAlign='left';bx.fillText(n+' pennies',18,40);
+  }
+  $('bRun').addEventListener('click',function(){
+    if(bBusy||cost()>BUDGET)return;bBusy=true;updBudget();
+    var s=gShape(),l=gLayers(),t=gTape(),g=gGap();
+    var cap=s.base*l.m*t.m*Math.pow(8/g.id,2)*(0.85+Math.random()*0.3);cap=Math.max(1,Math.round(cap));
+    var guess=Math.max(0,parseInt($('bGuess').value,10)||0),n=0,maxSag=Math.min(46,10+cap*.15);
+    $('bRead').textContent='Loading pennies...';
+    var timer=setInterval(function(){
+      n++;var frac=n/cap;drawBridge(n,Math.min(maxSag,maxSag*frac*frac+frac*6),false);
+      if(n>=cap){clearInterval(timer);
+        setTimeout(function(){drawBridge(n,0,true);
+          bVer++;var diff=Math.abs(n-guess),hit=n>=g.target;
+          var msg='Held '+n+' pennies. Your guess was '+guess+' ('+(diff===0?'exact!':'off by '+diff)+'). '+(hit?'You beat the '+g.target+' penny target for the '+g.id+' inch gap.':'The target for the '+g.id+' inch gap is '+g.target+'. Patch it and try v'+(bVer+1)+'.');
+          $('bRead').textContent=msg;
+          var li=document.createElement('li');li.innerHTML='<b>v'+bVer+'</b> ';li.appendChild(document.createTextNode(s.label+', '+l.id+' layer'+(l.id>1?'s':'')+', tape: '+t.label.toLowerCase()+', '+g.id+' in gap. Guess '+guess+', held '+n+(hit?'. Target met.':'.')));
+          var log=$('bLog');if(bVer===1)log.innerHTML='';log.insertBefore(li,log.firstChild);
+          bBusy=false;updBudget();
+        },250);
+      }
+    },Math.max(25,1400/cap));
+  });
+
+  /* ---------- FLIGHT LAB ---------- */
+  var FOLDS=[{id:'dart',label:'Classic dart',kl:.045,kd:.0055,drift:.6},{id:'glider',label:'Wide glider',kl:.068,kd:.0075,drift:1},{id:'stunt',label:'Stunt plane',kl:.08,kd:.011,drift:1.5}];
+  var WINGS=[{id:'small',label:'Small',m:.85,dm:.9},{id:'medium',label:'Medium',m:1,dm:1},{id:'large',label:'Large',m:1.18,dm:1.15}];
+  var NOSE=[{id:0,label:'None'},{id:1,label:'1 paper clip'},{id:2,label:'2 paper clips'}];
+  var THROW=[{id:'soft',label:'Soft',v:18},{id:'medium',label:'Medium',v:26},{id:'hard',label:'Hard',v:34}];
+  var pF=picker($('pFold'),FOLDS,'dart'),pW=picker($('pWing'),WINGS,'medium'),pN=picker($('pNose'),NOSE,0),pT=picker($('pThrow'),THROW,'medium');
+  $('pAngle').addEventListener('input',function(){$('pAngleV').textContent=this.value});
+  var pc=$('pCanvas'),px=pc.getContext('2d'),ROOM=25,CEIL=9,TGT=4.5,pVer=0,pBest=0,pBusy=false;
+  var SX=function(x){return 40+x*(pc.width-100)/ROOM},SY=function(y){return 320-y*(280/CEIL)};
+  function drawRoom(path,landing){
+    var W=pc.width,H=pc.height;px.fillStyle='#081629';px.fillRect(0,0,W,H);
+    px.fillStyle='#0F2645';px.fillRect(0,SY(0),W,H-SY(0));px.fillRect(0,0,W,SY(CEIL));
+    px.fillStyle='#A3B6CB';px.font='600 13px JetBrains Mono, monospace';px.textAlign='left';px.fillText('ceiling',46,SY(CEIL)-6);
+    for(var f=5;f<ROOM;f+=5){px.fillText(f+' ft',SX(f)-14,SY(0)+18)}
+    px.fillStyle='#16355E';px.fillRect(SX(ROOM),SY(CEIL),W-SX(ROOM),SY(0)-SY(CEIL));
+    var r=[[2,'#2A4A75'],[1.2,'#FFB400'],[.5,'#FF6B5A']],ty=SY(TGT),ps=280/CEIL;
+    r.forEach(function(q){px.fillStyle=q[1];px.fillRect(SX(ROOM)-4,ty-q[0]*ps,10,q[0]*2*ps)});
+    px.fillStyle='#F2F5F9';px.fillRect(SX(0)-14,SY(5.5)-4,14,8);
+    if(path&&path.length){px.strokeStyle='rgba(234,241,248,.5)';px.setLineDash([5,6]);px.lineWidth=2;px.beginPath();path.forEach(function(p,i){i?px.lineTo(SX(p[0]),SY(p[1])):px.moveTo(SX(p[0]),SY(p[1]))});px.stroke();px.setLineDash([]);
+      var p=path[path.length-1],q=path[Math.max(0,path.length-4)],ang=Math.atan2(-(p[1]-q[1]),p[0]-q[0]||.01);
+      px.save();px.translate(SX(p[0]),SY(p[1]));px.rotate(ang);px.fillStyle='#F2F5F9';px.beginPath();px.moveTo(14,0);px.lineTo(-14,-8);px.lineTo(-8,0);px.lineTo(-14,6);px.closePath();px.fill();px.restore()}
+    // target face inset
+    var cx=W-70,cy=60;px.fillStyle='rgba(8,22,41,.9)';px.fillRect(cx-58,cy-52,116,104);
+    [[48,'#2A4A75'],[29,'#FFB400'],[12,'#FF6B5A']].forEach(function(q){px.fillStyle=q[1];px.beginPath();px.arc(cx,cy,q[0]*.95,0,7);px.fill()});
+    if(landing){px.fillStyle='#19C37D';px.strokeStyle='#081629';px.lineWidth=2;px.beginPath();px.arc(cx+landing[0]*24,cy-landing[1]*24,6,0,7);px.fill();px.stroke()}
+    px.fillStyle='#A3B6CB';px.font='600 11px JetBrains Mono, monospace';px.textAlign='center';px.fillText('far wall',cx,cy+64);
+  }
+  function gauss(){return (Math.random()+Math.random()+Math.random()-1.5)/1.5}
+  $('pRun').addEventListener('click',function(){
+    if(pBusy)return;pBusy=true;$('pRun').disabled=true;
+    var f=pF(),w=pW(),n=pN(),t=pT(),a=+$('pAngle').value*Math.PI/180;
+    var kl=f.kl*w.m,kd=f.kd*w.dm,m=1+.18*n.id,vst=Math.sqrt(32/kl)*.62;
+    var x=0,y=5.5,vx=t.v*Math.cos(a),vy=t.v*Math.sin(a),dt=.01,path=[[x,y]],stalled=false,hitCeil=false,k=0;
+    while(x<ROOM&&y>0&&k<900){
+      var v=Math.hypot(vx,vy),lf=kl*v*v;if((v<vst&&n.id===0)||stalled)lf*=.35;
+      var df=kd*v*v,ax=(-df*vx/v-lf*vy/v)/m,ay=(-df*vy/v+lf*vx/v)/m-32;
+      vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;k++;
+      if(y>=CEIL){y=CEIL;vy=-Math.abs(vy)*.2;vx*=.45;stalled=true;hitCeil=true}
+      if(k%3===0)path.push([x,Math.max(0,y)]);
+    }
+    path.push([Math.min(x,ROOM),Math.max(0,y)]);
+    var side=gauss()*f.drift*(1-.28*n.id)*(t.id==='hard'?1.25:1),reached=x>=ROOM&&y>0;
+    var dy=y-TGT,rad=Math.hypot(dy,side),pts=!reached?0:rad<=.5?10:rad<=1.2?5:rad<=2?1:0;
+    var i=1;(function step(){i+=3;drawRoom(path.slice(0,i));if(i<path.length)requestAnimationFrame(step);else done()})();
+    function done(){
+      drawRoom(path,reached?[side/2,dy/2]:null);pVer++;
+      var msg;
+      if(!reached)msg=(hitCeil?'Bonk! It hit the ceiling and stalled. ':'')+'It landed on the floor at '+Math.max(0,x).toFixed(1)+' feet. '+(x<ROOM*.7?'Try a harder throw or bigger wings.':'So close. A little more angle or speed.');
+      else if(pts===10)msg='Bull\'s eye! 10 points.';
+      else if(pts>0)msg='Hit the wall '+(dy>0?'high':'low')+(Math.abs(side)>.6?' and to the '+(side>0?'right':'left'):'')+'. '+pts+' point'+(pts>1?'s':'')+'.';
+      else msg='Hit the wall but missed the target ('+(dy>0?'too high':'too low')+(Math.abs(side)>1?', drifted '+(side>0?'right':'left'):'')+'). 0 points.';
+      $('pRead').textContent=msg;pBest=Math.max(pBest,pts);$('pBest').innerHTML='Best score: <b>'+pBest+'</b>';
+      var li=document.createElement('li');li.innerHTML='<b>Flight '+pVer+'</b> ';li.appendChild(document.createTextNode(f.label+', '+w.label.toLowerCase()+' wings, '+n.label.toLowerCase()+' on the nose, '+t.label.toLowerCase()+' throw at '+$('pAngle').value+'°. '+(reached?pts+' point'+(pts===1?'':'s')+'.':'Landed at '+Math.max(0,x).toFixed(1)+' ft.')));
+      var log=$('pLog');if(pVer===1)log.innerHTML='';log.insertBefore(li,log.firstChild);
+      pBusy=false;$('pRun').disabled=false;
+    }
+  });
+
+  /* ---------- board ---------- */
+  var KEY='caa-club-board',players=load();
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(players))}catch(e){}}
+  function addPlayer(sign,scores){var sig=sign+'-'+scores.join('');for(var k=0;k<players.length;k++){if(players[k].sig===sig)return false}players.push({sign:sign,scores:scores,sig:sig});save();return true}
+  $('add').addEventListener('click',addFromInput);
+  $('code-in').addEventListener('keydown',function(e){if(e.key==='Enter')addFromInput()});
+  function addFromInput(){
+    var raw=$('code-in').value.trim(),msg=$('add-msg'),m=/^(.+)-([0-4]{5})$/.exec(raw);
+    if(!m){msg.textContent='That code does not look right. It should end with a dash and five digits, like Nova-41221.';return}
+    var sc=m[2].split('').map(Number),sum=sc.reduce(function(a,b){return a+b},0);
+    if(sum!==ROUNDS.length){msg.textContent='The digits should add up to '+ROUNDS.length+'. Check the code with the player.';return}
+    var added=addPlayer(m[1],sc);msg.textContent=added?'Added '+m[1].replace(/_/g,' ')+'.':'That player is already on the board.';
+    $('code-in').value='';renderBoard();$('code-in').focus();
+  }
+  function renderBoard(){
+    var has=players.length>0;$('b-empty').hidden=has;$('b-full').hidden=!has;if(!has)return;
+    var tot={B:0,C:0,S:0,D:0,E:0};players.forEach(function(p){CATS.forEach(function(c,i){tot[c]+=p.scores[i]})});
+    var order=ranked(tot,null);drawBars($('b-bars'),tot,tot[order[0]],[order[0]]);
+    $('b-idea').textContent=NAME[order[0]]+' leads with '+tot[order[0]]+' points. '+IDEAS[order[0]];
+    var box=$('b-players');box.innerHTML='';
+    players.forEach(function(p){var sc={};CATS.forEach(function(c,i){sc[c]=p.scores[i]});var o=ranked(sc,null);var chip=document.createElement('div');chip.className='chip';chip.innerHTML='<b></b><span></span>';chip.children[0].textContent=p.sign.replace(/_/g,' ');chip.children[1].textContent=NAME[o[0]]+' + '+NAME[o[1]];box.appendChild(chip)});
+    resetClear();
+  }
+  var armed=false;
+  function resetClear(){armed=false;$('clear').textContent='Clear board';$('clear-hint').hidden=true}
+  $('clear').addEventListener('click',function(){if(!armed){armed=true;$('clear').textContent='Yes, clear it';$('clear-hint').hidden=false;return}players=[];save();renderBoard();$('add-msg').textContent='Board cleared.'});
+
+  $('tab-play').addEventListener('click',function(){if(!screens.play.hidden||!screens.result.hidden)return;show('boot')});
+  $('tab-labs').addEventListener('click',function(){show('labs')});
+  $('tab-board').addEventListener('click',function(){show('board');renderBoard()});
+  if(location.hash==='#bridge')show('bridge');else if(location.hash==='#plane')show('plane');else if(location.hash==='#challenges')show('labs');
+})();
+</script>
+</body>
+</html>

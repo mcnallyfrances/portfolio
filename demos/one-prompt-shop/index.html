@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Prompt Shop</title>
+<meta name="description" content="One Prompt Shop: Frances McNally's hands-on PD where Brainerd High School teachers build an AI skill that knows their class and leave with one real product for the week. Try the interactive demo.">
+<meta property="og:title" content="One Prompt Shop: build an AI skill that knows your class">
+<meta property="og:image" content="https://francesmcnally.com/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#f6f4ee;--card:#fff;--ink:#1d241f;--muted:#5b665e;--line:#d9ded6;--forest:#2f5d46;--forest-d:#214434;--forest-t:#e4ede7;--clay:#b4643f;--clay-t:#f6e7de;
+--display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--body)}
+.demo{background:var(--forest-d);color:#fff;text-align:center;font-size:14px;padding:8px 16px}
+.demo a{color:#fff;font-weight:700}
+.wrap{width:min(1080px,100% - 32px);margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin:0 0 10px}
+header.hero{padding:56px 0 36px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:center}
+header.hero h1{font-size:clamp(46px,7.5vw,88px);font-weight:800;color:var(--forest)}
+header.hero h1 span{color:var(--clay)}
+header.hero p.lede{font-size:clamp(18px,2.2vw,21px);color:var(--muted);margin:16px 0 0}
+.stats{display:grid;gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--forest);border-radius:12px;padding:14px 18px}
+.stat:nth-child(2){border-left-color:var(--clay)}
+.stat b{display:block;font-family:var(--display);font-size:32px;line-height:1.1;color:var(--forest)}
+.stat:nth-child(2) b{color:var(--clay)}
+.stat span{font-size:15px;color:var(--muted)}
+@media (max-width:820px){header.hero{grid-template-columns:1fr;gap:24px;padding-top:36px}}
+section{padding:36px 0}
+section>h2{font-size:clamp(30px,4.5vw,44px);color:var(--forest)}
+section>p.lede{color:var(--muted);max-width:680px;margin:10px 0 0}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.layer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;border-top:6px solid var(--forest)}
+.layer:nth-child(2){border-top-color:var(--clay)}.layer:nth-child(3){border-top-color:var(--ink)}
+.layer h3{font-size:26px}.layer .what{font-family:var(--mono);font-size:13px;color:var(--clay);margin:6px 0 8px}
+.layer p{margin:0;font-size:15.5px;color:var(--muted)}
+@media (max-width:760px){.layers{grid-template-columns:1fr}}
+
+/* interview */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+@media (max-width:900px){.studio{grid-template-columns:1fr}}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:460px}
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog{display:flex;gap:4px}.prog i{width:28px;height:6px;border-radius:9px;background:var(--line)}.prog i.on{background:var(--forest)}
+.bubble{max-width:92%;border-radius:14px;padding:10px 14px;font-size:15.5px}
+.bubble.ai{background:var(--forest-t);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.me{background:var(--clay-t);align-self:flex-end;border-bottom-right-radius:4px}
+.bubble b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--forest);margin-bottom:2px}
+.bubble.me b{color:var(--clay)}
+.choices{display:grid;gap:8px}
+.choice{text-align:left;font:inherit;font-size:15px;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.choice:hover{border-color:var(--forest)}
+.choice .sug{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--forest);border-radius:4px;padding:1px 6px;vertical-align:1px}
+.choice small{display:block;color:var(--muted);font-size:13px}
+.log{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:4px}
+.skill{background:#1f2622;color:#e9eee9;border-radius:16px;padding:18px 20px;font-family:var(--mono);font-size:13px;line-height:1.55;min-height:460px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.skill .k{color:#e39a74}.skill .h{color:#7fbf9b;font-weight:700}.skill .dim{color:#8b958e}
+.skill .tagline{position:absolute;right:14px;top:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8b958e}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:10px;padding:10px 16px;cursor:pointer;border:2px solid var(--forest);background:var(--forest);color:#fff}
+.btn.alt{background:transparent;color:var(--forest)}
+.btn.clay{background:var(--clay);border-color:var(--clay)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{font-size:14px;color:var(--forest);min-height:1.4em;margin:0}
+
+/* recipes + handout */
+.recipes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+@media (max-width:900px){.recipes{grid-template-columns:1fr}}
+.rlist{display:grid;gap:8px}
+.rtog{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.rtog .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);grid-row:span 2;margin-top:2px;display:grid;place-items:center}
+.rtog[aria-pressed="true"]{border-color:var(--forest);background:var(--forest-t)}
+.rtog[aria-pressed="true"] .box{background:var(--forest);border-color:var(--forest)}
+.rtog[aria-pressed="true"] .box::after{content:"";width:10px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.rtog q{font-style:italic;font-size:15px}.rtog q::before,.rtog q::after{content:""}
+.rtog small{color:var(--muted);font-size:13.5px}
+.sheet{background:#fff;border-radius:6px;box-shadow:0 2px 0 var(--line),0 14px 34px rgba(29,36,31,.12);padding:22px 24px;aspect-ratio:8.5/11;font-family:Arial,Verdana,sans-serif;font-size:11.5px;color:#222;overflow:hidden;display:flex;flex-direction:column;gap:9px;transition:filter .3s}
+.sheet.bw{filter:grayscale(1)}
+.sh-band{border-radius:6px;padding:10px 12px;color:#fff;background:#2f5d46;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh-band.plain{background:none;color:#222;border-bottom:2px solid #222;border-radius:0;padding:4px 0}
+.sh-band b{font-size:15px}.sh-band span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.sh-ver{font-size:10px;font-weight:700;background:#b4643f;color:#fff;border-radius:3px;padding:2px 6px}
+.sh-name{display:flex;gap:16px;font-size:10.5px}.sh-name i{flex:1;border-bottom:1px solid #999;font-style:normal}
+.sh-box{border:1.5px solid #c9cfc6;border-radius:6px;padding:7px 9px}
+.sh-box h4{margin:0 0 3px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#2f5d46}
+.sh-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh-lines i{display:block;height:15px;border-bottom:1px solid #bbb}
+.sh-lines.tight i{height:9px}
+.sh-steps{margin:0;padding-left:16px}.sh-steps li{margin:1px 0}
+.sh-photo{height:62px;border-radius:4px;background:repeating-linear-gradient(45deg,#e4ede7,#e4ede7 6px,#d4e0d8 6px,#d4e0d8 12px);display:grid;place-items:center;font-size:9.5px;color:#2f5d46;letter-spacing:.06em;text-transform:uppercase}
+.sh-bank{display:flex;flex-wrap:wrap;gap:4px}.sh-bank span{border:1px solid #c9cfc6;border-radius:3px;padding:1px 5px;font-size:10px}
+.sh-frame{font-weight:700;border-left:3px solid #2f5d46;padding-left:6px;font-size:10.5px}
+.sh-check{font-size:10.5px}.sh-check div::before{content:"\25A1  "}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
+
+/* test drive + loop */
+.drive{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+@media (max-width:900px){.drive{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.drive{grid-template-columns:1fr}}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dcard .lab{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}
+.dcard p{margin:6px 0 0;font-family:var(--mono);font-size:13.5px}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:22px;counter-reset:s}
+.loop div{background:var(--card);border:1px solid var(--line);padding:16px;position:relative}
+.loop div:first-child{border-radius:14px 0 0 14px}.loop div:last-child{border-radius:0 14px 14px 0;background:var(--forest);color:#fff;border-color:var(--forest)}
+.loop b{display:block;font-family:var(--display);font-size:22px}
+.loop span{font-size:14px;color:var(--muted)}.loop div:last-child span{color:#dbe7df}
+@media (max-width:700px){.loop{grid-template-columns:1fr 1fr}.loop div{border-radius:0!important}}
+.magic{margin-top:16px;background:var(--clay-t);border-radius:12px;padding:14px 18px;font-size:18px}
+.magic b{color:var(--clay)}
+.guard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+@media (max-width:700px){.guard{grid-template-columns:1fr}}
+.guard div{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--clay);border-radius:12px;padding:14px 18px}
+.guard b{display:block;font-family:var(--display);font-size:20px;color:var(--ink)}
+.guard span{font-size:15px;color:var(--muted)}
+details.prompt{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+details.prompt summary{cursor:pointer;font-weight:700;color:var(--forest)}
+details.prompt pre{white-space:pre-wrap;font-family:var(--mono);font-size:13px;background:var(--paper);border-radius:10px;padding:14px;max-height:340px;overflow:auto;margin:12px 0}
+footer{text-align:center;padding:30px 16px 46px;color:var(--muted);font-size:15px}
+footer a{color:var(--forest);font-weight:700}
+</style>
+</head>
+<body>
+<div class="demo">Interactive tour of a professional learning session. No AI runs on this page. <a href="/">Back to the portfolio</a></div>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Brainerd High School in-service · November 30, 2026</p>
+      <h1>One Prompt <span>Shop</span></h1>
+      <p class="lede">A hands-on session where teachers build an AI skill that knows their class, connect their own curriculum, and walk out with one real product for this week: a lesson plan, slide deck, handout packet, or Canvas module.</p>
+      <div class="row" style="margin-top:22px"><a class="btn" href="#interview" style="text-decoration:none">Try the interview</a><a class="btn alt" href="#recipes" style="text-decoration:none">Play with design recipes</a></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>3.7 to 4.3</b><span>average teacher confidence building with AI, before and after (out of 5)</span></div>
+      <div class="stat"><b>One product</b><span>every teacher leaves with something real to use in class that week</span></div>
+      <div class="stat"><b>Claude, Gemini, or ChatGPT</b><span>the same skill works in any of them, with a field guide comparing what each does well</span></div>
+    </div>
+  </header>
+
+  <section>
+    <p class="eyebrow">The big idea</p>
+    <h2>Three layers, one prompt</h2>
+    <p class="lede">Most teachers retype the same instructions into every chat. A skill holds those instructions once, so every request after that can be a single line.</p>
+    <div class="layers">
+      <div class="layer"><h3>Skill</h3><p class="what">how you teach</p><p>Your class model, your students' general needs, your version names, your handout style, and a "never do" list. Built once through a ten-question interview.</p></div>
+      <div class="layer"><h3>Connector</h3><p class="what">what you teach</p><p>Google Drive holds your curriculum, pacing guide, Tennessee standards, and the BHS APP Learning Walk Tool. The skill reads them there first.</p></div>
+      <div class="layer"><h3>Chat</h3><p class="what">what you need today</p><p>"Make Tuesday's lesson plan for Unit 4, with stations." One line, because the skill and the connector already know the rest.</p></div>
+    </div>
+  </section>
+
+  <section id="interview">
+    <p class="eyebrow">Step 1 · 15 minutes in the session</p>
+    <h2>The interview builds the skill</h2>
+    <p class="lede">Teachers paste one prompt into a new chat, and the AI interviews them one question at a time, with a suggested answer for each. Try a short version below and watch a skill take shape on the right.</p>
+    <div class="studio">
+      <div class="chat">
+        <div class="chat-top"><span>Interview demo</span><span class="prog" id="prog"></span></div>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+        <div class="row" id="restartRow" hidden><button class="btn alt" id="restart">Start over</button></div>
+      </div>
+      <div class="skill" id="skill" aria-label="Skill preview"></div>
+    </div>
+  </section>
+
+  <section id="recipes">
+    <p class="eyebrow">Step 2 · Make it look like your room</p>
+    <h2>Design prompt recipes</h2>
+    <p class="lede">Students read a handout's layout before they read its words. Teachers add any of these lines to their skill once, and every handout follows it. Tap a recipe to see it change the page.</p>
+    <div class="recipes">
+      <div class="rlist" id="rlist"></div>
+      <div>
+        <div class="sheet" id="sheet"></div>
+        <p class="cap">Sample layout only. Real handouts use the teacher's own curriculum.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Step 3 · 15 minutes</p>
+    <h2>Test drive: one line, one real product</h2>
+    <p class="lede">Teachers open a new chat and ask for something they need this week.</p>
+    <div class="drive">
+      <div class="dcard"><span class="lab">Lesson plan</span><p>"Make Tuesday's lesson plan for Unit 4, with stations."</p></div>
+      <div class="dcard"><span class="lab">Slide deck</span><p>"Make a deck for my bell ringer and mini lesson, with presenter notes."</p></div>
+      <div class="dcard"><span class="lab">Handout packet</span><p>"Make next week's student handout packet for Unit 5."</p></div>
+      <div class="dcard"><span class="lab">Canvas module</span><p>"Make a Canvas module for this week's reading."</p></div>
+    </div>
+    <div class="loop">
+      <div><b>Generate</b><span>Ask for the product.</span></div>
+      <div><b>Review</b><span>Read it as the teacher of record.</span></div>
+      <div><b>Name the gap</b><span>Say exactly what to fix.</span></div>
+      <div><b>Update the skill</b><span>So the fix sticks for every future request.</span></div>
+    </div>
+    <p class="magic">The magic sentence: <b>"Update my skill so it always does this."</b></p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Built in from the start</p>
+    <h2>Guardrails</h2>
+    <div class="guard">
+      <div><b>Describe the need, never the kid</b><span>No student names, IDs, IEPs, scores, health, or discipline details. Say "several students are new to English and need picture support."</span></div>
+      <div><b>Teachers only, for now</b><span>No student AI use until the district AI Advisory Committee decides. Students get the finished paper and Canvas materials.</span></div>
+      <div><b>Use your own materials</b><span>Your curriculum or public-domain texts, following district guidance as it comes.</span></div>
+      <div><b>You are the editor</b><span>AI can sound confident and still be wrong. Check every fact, quote, date, and answer key.</span></div>
+    </div>
+    <details class="prompt">
+      <summary>Read the full interview prompt teachers used</summary>
+      <pre id="fullPrompt"></pre>
+      <div class="row"><button class="btn alt" id="copyPrompt">Copy the prompt</button><span class="status" id="copyMsg" aria-live="polite"></span></div>
+    </details>
+  </section>
+</div>
+<footer>Designed and led by Frances McNally, ENL Specialist and ELA Teacher, Brainerd High School, and PEF AI Innovation Fellow. <a href="/">See the full portfolio</a></footer>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var Q=[
+ {key:'course',ask:"Hi! I'll build your skill one question at a time. First: which course and grade will you use it for most?",opts:[["English II, grade 10","",1],["Biology, grade 9-10",""],["Algebra I, grade 9",""],["U.S. History, grade 11",""]]},
+ {key:'needs',ask:"Thanks. In general terms, what do your students need most? (No names, IEP details, or scores.)",opts:[["Several are new to English and need picture and language support","Builds Cultivate to Elevate versions",1],["A wide range of reading levels in one room",""],["Students who need more practice before new content",""],["Students ready for more challenge",""]]},
+ {key:'flow',ask:"How do you run class?",opts:[["Bell ringer, 30 minutes of stations, exit ticket","The BHS class model, with a teacher table break",1],["Mini lesson, then independent work",""],["Mostly group projects",""]]},
+ {key:'look',ask:"How should student handouts look?",opts:[["Black and white for the copier, gray tints, bold headers","Stays sharp off the copier",1],["My school colors with a header band",""],["Clean and simple, lots of white space",""]]},
+ {key:'product',ask:"Last one. What do you want to make first, in your test drive?",opts:[["A handout packet for next week","Saves the most prep time",1],["Tomorrow's lesson plan with stations",""],["A slide deck with presenter notes",""],["A Canvas module",""]]}
+];
+var ans={},step=0;
+function prog(){var p=$('prog');p.innerHTML='';Q.forEach(function(_,i){var s=document.createElement('i');if(i<step)s.className='on';p.appendChild(s)})}
+function bubble(who,txt){var b=document.createElement('div');b.className='bubble '+who;b.innerHTML='<b>'+(who==='ai'?'AI':'Teacher')+'</b>';b.appendChild(document.createTextNode(txt));$('log').appendChild(b);$('log').scrollTop=$('log').scrollHeight}
+function ask(){
+  prog();var box=$('choices');box.innerHTML='';
+  if(step>=Q.length){
+    bubble('ai',"Here's a summary of what I learned. Correct anything that's off, then I'll package your skill. To test it, open a new chat and type one line: \""+testLine()+"\"");
+    $('restartRow').hidden=false;render();return;
+  }
+  var q=Q[step];bubble('ai',q.ask);
+  q.opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='choice';b.appendChild(document.createTextNode(o[0]));
+    if(o[2]){var s=document.createElement('span');s.className='sug';s.textContent='Suggested';b.appendChild(s)}
+    if(o[1]){var sm=document.createElement('small');sm.textContent=o[1];b.appendChild(sm)}
+    b.onclick=function(){ans[q.key]=o[0];bubble('me',o[0]);step++;render();ask()};box.appendChild(b)});
+  var o=document.createElement('button');o.type='button';o.className='choice';o.innerHTML='Other: type your own answer <small>(the real interview always offers this)</small>';o.disabled=true;o.style.opacity=.55;box.appendChild(o);
+}
+function testLine(){var p=ans.product||'';return p.indexOf('packet')>-1?'Make next week\u2019s student handout packet for Unit 5.':p.indexOf('lesson')>-1?'Make Tuesday\u2019s lesson plan for Unit 4, with stations.':p.indexOf('deck')>-1?'Make a deck for my bell ringer and mini lesson, with presenter notes.':'Make a Canvas module for this week\u2019s reading.'}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function render(){
+  var c=ans.course?esc(ans.course):'<span class="dim">waiting for your answer...</span>';
+  var L=[];
+  L.push('<span class="tagline">skill preview</span><span class="k">---</span>');
+  L.push('<span class="k">name:</span> '+(ans.course?esc(ans.course.split(',')[0].toLowerCase().replace(/[^a-z0-9]+/g,'-'))+'-materials':'my-class-materials'));
+  L.push('<span class="k">description:</span> Use for any lesson plan, deck, handout, or Canvas module for '+c+'.');
+  L.push('<span class="k">---</span>\n');
+  L.push('<span class="h"># My class</span>');
+  L.push('- Course: '+c);
+  L.push('- Students: '+(ans.needs?esc(ans.needs):'<span class="dim">...</span>'));
+  L.push('- Class flow: '+(ans.flow?esc(ans.flow):'<span class="dim">...</span>'));
+  L.push('\n<span class="h"># Curriculum</span>');
+  L.push('- Look in my Google Drive curriculum folder first.');
+  L.push('- Tennessee standards for this course are saved as a reference file.');
+  L.push('- Build the BHS APP Focus Four into every lesson plan.');
+  if(ans.needs){L.push('\n<span class="h"># Versions</span>');L.push('- Cultivate, Accelerate, Navigate, Elevate.');L.push('- Same grade-level task. Versions change the supports, never the thinking.')}
+  if(ans.flow&&ans.flow.indexOf('stations')>-1){L.push('\n<span class="h"># Stations</span>');L.push('- Directions students follow on their own.');L.push('- Teacher table task has a natural break so I can circulate.')}
+  if(ans.look){L.push('\n<span class="h"># Design</span>');L.push('- '+esc(ans.look)+'.');L.push('- Slides: body text 28 pt or larger, nothing under 16 pt.')}
+  L.push('\n<span class="h"># Never do</span>');
+  L.push('- Never use student names, IEP details, or test scores.');
+  L.push('- Never invent quotes or sources.');
+  L.push('- Check every answer key.');
+  L.push('- Materials are for teachers to give students.');
+  if(step>=Q.length){L.push('\n<span class="dim"># Test it in a new chat:</span>');L.push('<span class="k">&gt;</span> '+esc(testLine()))}
+  $('skill').innerHTML=L.join('\n');
+}
+$('restart').onclick=function(){ans={};step=0;$('log').innerHTML='';$('restartRow').hidden=true;render();ask()};
+render();ask();
+
+/* recipes */
+var R=[
+ {id:'one',say:'Put the learning target, bell ringer, and task on one page, each in its own box.',get:'One clear place to start every day',on:true},
+ {id:'lines',say:'Give two writing lines for every sentence I expect.',get:'Room to write, and a signal of how much to write',on:true},
+ {id:'bank',say:'Add a word bank with short meanings and a sentence frame.',get:'Vocabulary and language support right where they need it',on:false},
+ {id:'steps',say:'Number every step and bold the key words.',get:'Directions they can follow without asking',on:false},
+ {id:'band',say:'Use my colors with a bold header band.',get:'Handouts that look like they came from your room',on:true},
+ {id:'bw',say:'I print in black and white. Use gray tints and bold, not color.',get:'Copies that still look sharp off the copier',on:false},
+ {id:'photo',say:'Use real public-domain photos, no clip art.',get:'Visuals that teach',on:false},
+ {id:'check',say:'End every handout with a two-item self-check.',get:'A habit of checking their own work',on:false},
+ {id:'ver',say:'Label versions Cultivate, Accelerate, Navigate, and Elevate in the header.',get:'The right version in the right hands, fast',on:false}
+];
+var st={};R.forEach(function(r){st[r.id]=r.on});
+R.forEach(function(r){var b=document.createElement('button');b.type='button';b.className='rtog';b.setAttribute('aria-pressed',r.on);
+  b.innerHTML='<span class="box"></span><q></q><small></small>';b.querySelector('q').textContent='"'+r.say+'"';b.querySelector('small').textContent='Students get: '+r.get;
+  b.onclick=function(){st[r.id]=!st[r.id];b.setAttribute('aria-pressed',st[r.id]);sheet()};$('rlist').appendChild(b)});
+function lines(n,tight){return '<div class="sh-lines'+(tight?' tight':'')+'">'+new Array(n+1).join('<i></i>')+'</div>'}
+function sheet(){
+  var s=$('sheet'),h='';s.className='sheet'+(st.bw?' bw':'');
+  h+='<div class="sh-band'+(st.band?'':' plain')+'"><div><span>Unit 4 · Tuesday</span><br><b>Weekly Handout</b></div>'+(st.ver?'<span class="sh-ver">Navigate</span>':'')+'</div>';
+  h+='<div class="sh-name">Name <i></i> Date <i style="flex:.5"></i></div>';
+  var lt='<div class="sh-box"><h4>Learning target</h4>I can explain a central idea using evidence from the text.</div>';
+  var br='<div class="sh-box"><h4>Bell ringer</h4>What makes a good leader? Write one sentence.'+lines(st.lines?2:1,!st.lines)+'</div>';
+  if(st.one)h+=lt+br;else h+='<div>I can explain a central idea using evidence from the text. Bell ringer: what makes a good leader?</div>'+lines(1,true);
+  if(st.photo)h+='<div class="sh-photo">Public-domain photo from the text</div>';
+  var steps=st.steps?'<ol class="sh-steps"><li><b>Read</b> paragraphs 1 to 3.</li><li><b>Underline</b> the central idea.</li><li><b>Write</b> two sentences with evidence.</li></ol>':'<div>Read paragraphs 1 to 3, underline the central idea, and write about it with evidence.</div>';
+  var task='<div class="sh-box"><h4>Task</h4>'+steps+(st.bank?'<div class="sh-frame">The central idea is ___ because the text says ___.</div>':'')+lines(st.lines?4:2,!st.lines)+'</div>';
+  if(st.bank)h+='<div class="sh-row">'+task+'<div class="sh-box"><h4>Word bank</h4><div class="sh-bank"><span>central idea: main point</span><span>evidence: proof</span><span>claim: what you think</span><span>cite: show where</span></div></div></div>';
+  else h+=task;
+  if(st.check)h+='<div class="sh-box sh-check"><h4>Self-check</h4><div>I used evidence from the text.</div><div>I wrote in complete sentences.</div></div>';
+  s.innerHTML=h;
+}
+sheet();
+
+/* full prompt (from the session's Teacher Field Guide) */
+var P="I'm a teacher, and I want to build a skill that helps me make materials for my classes. Please interview me to build it.\n\nHow to interview me:\n- Ask one question at a time and wait for my answer. Ask no more than 10 questions total.\n- Give every question 3-5 multiple choice options (A, B, C...) based on what most teachers choose, and mark one as \"Suggested\" with a few words on why. Always end with \"Other: type your own answer.\" I can pick more than one option or add to an option.\n- Use my earlier answers to shape the options for later questions.\n- Ask about my course and grade, my students' general needs (never names, IEP details, or scores), my class length and schedule, and how I like each of these: lesson plans, slide decks, student handouts, and Canvas modules.\n- Early on, invite me to upload a sample of my best work (a handout, plan, or deck). If I do, use it as the model for style and format, and skip any question the sample already answers.\n- Ask how I want student handouts to look: colors, fonts, visuals, and whether I print in black and white.\n\nStandards and curriculum:\n- Ask which course I teach. Find the current Tennessee standards for that course on tn.gov, show me the link, and after I confirm, save them in the skill as a reference file.\n- Ask which Google Drive folders hold my curriculum, pacing guide, and my copy of the BHS APP Learning Walk Tool. Add a note to the skill to look there first when I ask for materials, and to build the APP Focus Four into every lesson plan.\n\nClass flow:\n- My school uses this class model: bell ringer, then 30 minutes of small group stations (teacher table, collaborative station, independent station), then an exit ticket. Ask how I run each part, and build it into every lesson plan and deck.\n- Station directions must let students work on their own, so my time goes to the teacher table. Give the teacher table task a natural break (a short independent write or partner check) so I can get up, circulate, take questions, and keep groups on task. Ask if I use a different station model.\n\nDifferentiation:\n- When I ask for versions, use these names: Cultivate (the most support: newcomers to English or anyone far below grade level), Accelerate (strong support: beginning English or students who need a reteach), Navigate (some support: intermediate English or on-grade-level students), Elevate (stretch: advanced English or high achievers ready for a challenge). ExEd accommodations can be added to any version (fewer words per page, one step at a time, a worked example, key words in bold).\n- Every version does the same grade-level task. Versions change the supports, never the thinking.\n\nWriting the skill:\n- Before you write it, give me a short summary of what you learned and let me correct it.\n- Write the skill with a clear description of when to use it, a section for each product (lesson plans, slide decks, student handouts, Canvas modules), a design section for how my materials look, and a \"never do\" list. The list must include: never use student names, IEP details, or test scores; never invent quotes or sources; check every answer key; all materials are for teachers to give students, since students do not use AI tools.\n- Slides are shown on a classroom TV with students 12 to 20 feet away: body text 28 pt or larger, nothing under 16 pt.\n- Package it so I can save it as a skill. Then tell me how to test it with a one-line request.";
+$('fullPrompt').textContent=P;
+$('copyPrompt').onclick=function(){try{navigator.clipboard.writeText(P).then(function(){$('copyMsg').textContent='Copied.'},function(){$('copyMsg').textContent='Select the text above and copy it.'})}catch(e){$('copyMsg').textContent='Select the text above and copy it.'}};
+})();
+</script>
+</body>
+</html>
