@@ -156,6 +156,19 @@ section.tint{background:var(--paper-2)}
 .ethic ul{margin:0;padding-left:20px}
 .ethic li{margin:6px 0}
 .ethic .eyebrow{color:#E7B6BE}
+.now{padding:30px 0 34px;background:var(--hunter);color:#F4EDDC}
+.now .eyebrow{color:#E7B6BE}
+.now-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.now h2{color:#F4EDDC!important;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(28px,4vw,38px);line-height:1;margin:0}
+.now-upd{font-size:13px;opacity:.8}
+.now-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.now-list li{background:rgba(244,237,220,.08);border:1px solid rgba(244,237,220,.22);border-radius:3px;padding:14px 16px}
+.now-list b{display:block;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E7B6BE}
+.now-list strong{display:block;font-size:17px;margin:2px 0 4px}
+.now-list span{font-size:14.5px;opacity:.88}
+@media (max-width:860px){.now-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.now-list{grid-template-columns:minmax(0,1fr)}}
+
 
 .feature{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;background:var(--card);border:3px solid var(--ink);border-radius:4px;box-shadow:8px 8px 0 var(--cran);padding:26px 28px;margin-bottom:40px}
 @media (max-width:880px){.feature{grid-template-columns:minmax(0,1fr)}}
@@ -272,6 +285,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     </div>
   </div>
 </header>
+
+<section class="now" id="now" aria-labelledby="now-h">
+  <div class="wrap">
+    <div class="now-head"><div><p class="eyebrow">Now</p><h2 id="now-h">What I'm working on this month</h2></div><span class="now-upd">Updated December 2026</span></div>
+    <ul class="now-list">
+      <li><b>Jan 5</b><strong>ELPA21 Prep PD</strong><span>Co-facilitating the district's ELPA21 Prep session for ENL teachers.</span></li>
+      <li><b>Jan 7</b><strong>Family English launch</strong><span>First class for Brainerd's English learner families, with childcare and ride support.</span></li>
+      <li><b>Jan 8</b><strong>Incline Railway STEM project</strong><span>Planning the next phase of my Ctrl + Alt + Create club's Incline Railway study.</span></li>
+      <li><b>May 2027</b><strong>STEM Fellows poster</strong><span>Presenting the club's Incline Railway project at the PEF STEM Fellows poster session.</span></li>
+    </ul>
+  </div>
+</section>
 
 <section class="block tint" id="field-guide">
   <div class="wrap">
