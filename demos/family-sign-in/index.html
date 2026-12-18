@@ -3,83 +3,260 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family Sign-In Demo</title>
-<meta name="description" content="A demo of the two-tap touchscreen sign-in Frances McNally built for Brainerd High School's Family English classes. Sample names only; nothing is saved.">
+<title>Family English Program Tour</title>
+<meta name="description" content="Explore Brainerd High School's Family English and Engagement Pilot, built by Frances McNally: try a demo of the family sign-in, meet the partners, and see why it matters for Chattanooga.">
+<meta property="og:title" content="Family English and Engagement Pilot">
+<meta property="og:description" content="A free English program that brings Brainerd families into the school as partners. Try the sign-in demo and explore the program.">
+<meta property="og:image" content="https://francesmcnally.com/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#2350b6;--navy:#0b2f85;--pink:#ec4c9a;--cream:#f7efe6;--card:#fbf9f6;--ink:#2b2f45;--muted:#555a70}
+:root{--blue:#2350b6;--navy:#0b2f85;--pink:#ec4c9a;--pink-pale:#fbe3ef;--blue-pale:#e2e9f8;--cream:#f7efe6;--card:#fbf9f6;--ink:#2b2f45;--muted:#555a70}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:var(--cream);color:var(--ink);font-family:Montserrat,Verdana,sans-serif;display:flex;flex-direction:column;min-height:100vh}
-.demo{background:var(--navy);color:#fff;text-align:center;font-size:14px;padding:8px 16px}
-.demo a{color:#fff}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center}
-h1{font-family:Oswald,Verdana,sans-serif;font-weight:700;font-size:clamp(36px,6vw,68px);line-height:1;margin:0;color:var(--blue);text-transform:uppercase}
-h1 span{color:var(--navy)}
-.sub{color:var(--muted);font-size:clamp(15px,1.8vw,20px);margin:8px 0 0}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:28px;margin-top:40px}
-@media (max-width:620px){.cards{grid-template-columns:minmax(0,320px)}}
-.card{background:var(--card);border:0;border-radius:24px;padding:28px 20px;cursor:pointer;font:inherit;color:inherit;box-shadow:8px 8px 0 var(--blue);border-top:12px solid var(--pink);transition:transform .1s}
-.card.alt{box-shadow:8px 8px 0 var(--pink);border-top-color:var(--blue)}
-.card:active{transform:translate(4px,4px);box-shadow:4px 4px 0 var(--blue)}
-.card img{width:140px;height:auto;display:block;margin:0 auto 12px}
-.card b{display:block;font-family:Oswald,Verdana,sans-serif;font-size:34px;text-transform:uppercase;color:var(--blue);line-height:1.1}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 Montserrat,Verdana,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(rgba(35,80,182,.10) 1px,transparent 1.2px);background-size:6px 6px;z-index:0}
+.wrap{width:min(1080px,100% - 32px);margin:0 auto;position:relative;z-index:1}
+.demo{background:var(--navy);color:#fff;text-align:center;font-size:14px;padding:8px 16px;position:relative;z-index:2}
+.demo a{color:#fff;font-weight:600}
+h1,h2,h3{font-family:Oswald,Verdana,sans-serif;text-transform:uppercase;line-height:1.02;margin:0}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin:0 0 10px}
+header.intro{padding:56px 0 24px;text-align:center}
+header.intro h1{font-size:clamp(42px,7vw,78px);color:var(--blue)}
+header.intro h1 span{color:var(--pink)}
+header.intro p.lede{max-width:720px;margin:16px auto 0;font-size:clamp(17px,2vw,20px);color:var(--muted)}
+.jump{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.pill{display:inline-block;padding:12px 22px;border-radius:999px;border:3px solid var(--blue);font-weight:700;color:var(--navy);text-decoration:none;background:var(--card)}
+.pill.solid{background:var(--blue);color:#fff}
+
+/* kiosk */
+.kiosk-wrap{padding:24px 0 56px}
+.tablet{background:#1f2433;border-radius:34px;padding:18px;box-shadow:14px 14px 0 var(--pink);max-width:960px;margin:0 auto}
+.kiosk{background:var(--cream);border-radius:20px;min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+.kiosk main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;text-align:center}
+.kiosk h2{font-size:clamp(30px,5vw,54px);color:var(--blue)}
+.kiosk h2 span{color:var(--navy)}
+.kiosk .sub{color:var(--muted);font-size:clamp(14px,1.7vw,18px);margin:6px 0 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:24px;margin-top:30px}
+@media (max-width:620px){.cards{grid-template-columns:minmax(0,280px)}}
+.card{background:var(--card);border:0;border-radius:22px;padding:22px 16px;cursor:pointer;font:inherit;color:inherit;box-shadow:7px 7px 0 var(--blue);border-top:11px solid var(--pink);transition:transform .1s}
+.card.alt{box-shadow:7px 7px 0 var(--pink);border-top-color:var(--blue)}
+.card:active{transform:translate(4px,4px)}
+.card img{width:120px;height:auto;display:block;margin:0 auto 10px;mix-blend-mode:multiply}
+.card b{display:block;font-family:Oswald,Verdana,sans-serif;font-size:30px;text-transform:uppercase;color:var(--blue);line-height:1.1}
 .card.alt b{color:var(--pink)}
-.card span{font-size:18px;color:var(--muted)}
-.names{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:14px;margin-top:28px}
-@media (max-width:620px){.names{grid-template-columns:minmax(0,300px)}}
-.names button,.btn{font:600 20px Montserrat,Verdana,sans-serif;padding:18px;border-radius:16px;border:3px solid var(--blue);background:var(--card);color:var(--navy);cursor:pointer}
+.card span{font-size:17px;color:var(--muted)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,240px));gap:12px;margin-top:24px}
+@media (max-width:620px){.names{grid-template-columns:minmax(0,280px)}}
+.names button,.btn{font:600 19px Montserrat,Verdana,sans-serif;padding:16px;border-radius:16px;border:3px solid var(--blue);background:var(--card);color:var(--navy);cursor:pointer}
 .btn.solid{background:var(--blue);color:#fff}
-.back{margin-top:28px;background:none;border:0;color:var(--blue);font:600 17px Montserrat,Verdana,sans-serif;cursor:pointer;text-decoration:underline}
-form{display:grid;gap:14px;width:min(420px,100%);margin-top:24px;text-align:left}
-label{font-weight:600;font-size:16px}
-input,select{font:18px Montserrat,Verdana,sans-serif;padding:14px;border-radius:12px;border:2px solid #b9c0d6;width:100%;background:#fff}
-.done{font-family:Oswald,Verdana,sans-serif;font-size:clamp(34px,5vw,56px);color:var(--pink);text-transform:uppercase;line-height:1.05;margin:0}
-.check{width:96px;height:96px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin:0 auto 20px}
-footer{text-align:center;color:var(--muted);font-size:15px;padding:16px}
+.back{margin-top:22px;background:none;border:0;color:var(--blue);font:600 16px Montserrat,Verdana,sans-serif;cursor:pointer;text-decoration:underline}
+.kiosk form{display:grid;gap:12px;width:min(400px,100%);margin-top:20px;text-align:left}
+.kiosk label{font-weight:600;font-size:15px}
+.kiosk input,.kiosk select{font:17px Montserrat,Verdana,sans-serif;padding:12px;border-radius:12px;border:2px solid #b9c0d6;width:100%;background:#fff}
+.done{font-family:Oswald,Verdana,sans-serif;font-size:clamp(30px,5vw,50px);color:var(--pink);text-transform:uppercase;line-height:1.05;margin:0}
+.check{width:88px;height:88px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin:0 auto 18px}
+.kiosk footer{text-align:center;color:var(--muted);font-size:14px;padding:12px}
+.caption{text-align:center;color:var(--muted);font-size:15px;margin:22px auto 0;max-width:640px}
+
+/* explore */
+section.explore{padding:24px 0 64px}
+section.explore h2{font-size:clamp(36px,5.6vw,60px);color:var(--navy);text-align:center}
+section.explore .lede{text-align:center;color:var(--muted);max-width:640px;margin:10px auto 0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:36px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--card);border:3px solid var(--navy);border-radius:20px;padding:22px 22px 20px;box-shadow:7px 7px 0 var(--blue);display:flex;flex-direction:column;gap:8px;min-height:190px;transition:transform .12s, box-shadow .12s;position:relative;overflow:hidden}
+.tile:nth-child(even){box-shadow:7px 7px 0 var(--pink)}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .num{font-family:Oswald,Verdana,sans-serif;font-size:15px;letter-spacing:.12em;color:var(--pink);font-weight:600}
+.tile h3{font-size:27px;color:var(--blue)}
+.tile p{margin:0;color:var(--muted);font-size:15.5px}
+.tile .go{margin-top:auto;font-weight:700;color:var(--navy);font-size:15px}
+.tile::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--pink-pale);z-index:-1}
+.tile:nth-child(even)::after{background:var(--blue-pale)}
+.tile{z-index:0}
+
+/* panel */
+dialog{border:0;padding:0;width:min(760px,100% - 24px);max-height:calc(100% - 32px);border-radius:24px;background:var(--card);color:var(--ink);box-shadow:12px 12px 0 var(--blue)}
+dialog::backdrop{background:rgba(11,47,133,.55)}
+.panel{padding:clamp(22px,4vw,40px);position:relative}
+.panel h3{font-size:clamp(32px,4.6vw,46px);color:var(--blue);padding-right:48px}
+.panel .kicker{font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin:0 0 8px}
+.panel p{margin:14px 0 0}
+.close{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:3px solid var(--navy);background:#fff;font:700 20px Montserrat,Verdana,sans-serif;color:var(--navy);cursor:pointer}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media (max-width:560px){.who{grid-template-columns:minmax(0,1fr)}}
+.who div{background:#fff;border-radius:16px;padding:14px 16px;border-left:6px solid var(--pink)}
+.who div:nth-child(even){border-left-color:var(--blue)}
+.who b{display:block;color:var(--navy);font-size:16px}
+.who span{font-size:15px;color:var(--muted)}
+.list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.list li{background:#fff;border-radius:14px;padding:12px 16px;font-size:16px}
+.list li b{color:var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.stats div{background:var(--blue);color:#fff;border-radius:18px;padding:18px}
+.stats div:nth-child(even){background:var(--pink)}
+.stats b{display:block;font-family:Oswald,Verdana,sans-serif;font-size:44px;line-height:1}
+.stats span{font-size:15px}
+blockquote{margin:18px 0 0;padding:18px 22px;background:var(--pink-pale);border-radius:16px;font-size:19px;line-height:1.55;color:var(--navy)}
+.sig{font-family:Oswald,Verdana,sans-serif;font-size:22px;color:var(--pink);margin-top:16px;text-transform:uppercase}
+footer.site{text-align:center;padding:28px 16px 40px;color:var(--muted);font-size:15px;position:relative;z-index:1}
+footer.site a{color:var(--blue);font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="demo">Demo version with sample names. Nothing is saved. The real sign-in logs attendance to a private school Google Sheet. <a href="/">Back to the portfolio</a></div>
-<main>
-  <section id="home">
-    <h1>Welcome! <span>¡Bienvenidos!</span></h1>
-    <p class="sub">Free English Classes for Families · Brainerd High School</p>
-    <div class="cards">
-      <button class="card" id="goSign"><img src="icon-signin.png" alt=""><b>Sign in</b><span>Registrarse</span></button>
-      <button class="card alt" id="goNew"><img src="icon-new.png" alt=""><b>New student</b><span>Estudiante nuevo</span></button>
+<div class="demo">Program tour with a working demo. Sample names only, and nothing is saved. <a href="/">Back to the portfolio</a></div>
+
+<header class="intro">
+  <div class="wrap">
+    <p class="eyebrow">Brainerd High School · Hamilton County Schools</p>
+    <h1>Family English <span>and Engagement</span></h1>
+    <p class="lede">A free English program that brings the families of Brainerd's English learners into the school as partners, so parents can read the messages that come home, talk with teachers, and help their students graduate and move forward.</p>
+    <div class="jump"><a class="pill solid" href="#try">Try the sign-in</a><a class="pill" href="#explore">Explore the program</a></div>
+  </div>
+</header>
+
+<section class="kiosk-wrap" id="try">
+  <div class="wrap">
+    <div class="tablet">
+      <div class="kiosk">
+        <main>
+          <div id="home">
+            <h2>Welcome! <span>¡Bienvenidos!</span></h2>
+            <p class="sub">Free English Classes for Families · Brainerd High School</p>
+            <div class="cards">
+              <button class="card" id="goSign"><img src="icon-signin.png" alt=""><b>Sign in</b><span>Registrarse</span></button>
+              <button class="card alt" id="goNew"><img src="icon-new.png" alt=""><b>New student</b><span>Estudiante nuevo</span></button>
+            </div>
+          </div>
+          <div id="sign" hidden>
+            <h2>Tap your name</h2>
+            <p class="sub">Toque su nombre</p>
+            <div class="names" id="names"></div>
+            <button class="back" data-home>Back · Regresar</button>
+          </div>
+          <div id="new" hidden>
+            <h2>New student</h2>
+            <p class="sub">Estudiante nuevo</p>
+            <form id="newForm">
+              <label for="fn">First name · Nombre</label><input id="fn" required autocomplete="off">
+              <label for="ln">Last name · Apellido</label><input id="ln" required autocomplete="off">
+              <label for="lang">Language · Idioma</label>
+              <select id="lang"><option>Spanish · Español</option><option>Arabic · العربية</option><option>Other · Otro</option></select>
+              <button class="btn solid" type="submit">Save · Guardar</button>
+            </form>
+            <button class="back" data-home>Back · Regresar</button>
+          </div>
+          <div id="thanks" hidden>
+            <div class="check"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+            <p class="done" id="thanksMsg">Welcome!</p>
+            <p class="sub" id="thanksSub">¡Bienvenido!</p>
+          </div>
+        </main>
+        <footer>We are so glad you are here. · Estamos muy felices de verle.</footer>
+      </div>
     </div>
-  </section>
+    <p class="caption">Two taps to sign in, in English and Spanish, on a classroom touchscreen. The real version saves each sign-in to a private school Google Sheet, which builds the attendance record the district asked for.</p>
+  </div>
+</section>
 
-  <section id="sign" hidden>
-    <h1>Tap your name</h1>
-    <p class="sub">Toque su nombre</p>
-    <div class="names" id="names"></div>
-    <button class="back" data-home>Back · Regresar</button>
-  </section>
+<section class="explore" id="explore">
+  <div class="wrap">
+    <p class="eyebrow" style="text-align:center">Explore the program</p>
+    <h2>Every detail is an invitation</h2>
+    <p class="lede">Tap a card to look inside the program: who makes it work, why it matters beyond one school, and the values behind it.</p>
+    <div class="tiles">
+      <button class="tile" data-open="p-who"><span class="num">01</span><h3>Who makes it work</h3><p>Families, a bilingual team, students, staff, and district leaders, each with a clear role.</p><span class="go">Meet the partners</span></button>
+      <button class="tile" data-open="p-design"><span class="num">02</span><h3>How it's designed</h3><p>Adult learning, learning by doing, and hospitality built into every session.</p><span class="go">See the design</span></button>
+      <button class="tile" data-open="p-community"><span class="num">03</span><h3>Why it matters for Chattanooga</h3><p>What changes for students, schools, and the city when families become partners.</p><span class="go">See the wider impact</span></button>
+      <button class="tile" data-open="p-results"><span class="num">04</span><h3>Early results</h3><p>What the first phone calls showed, and how the program will measure success.</p><span class="go">See the numbers</span></button>
+      <button class="tile" data-open="p-last"><span class="num">05</span><h3>Built to last</h3><p>Designed so the program keeps running long after the first group of families.</p><span class="go">See what stays</span></button>
+      <button class="tile" data-open="p-why"><span class="num">06</span><h3>Why I built it</h3><p>A note from Frances McNally on welcome, trust, and community.</p><span class="go">Read my note</span></button>
+    </div>
+  </div>
+</section>
 
-  <section id="new" hidden>
-    <h1>New student</h1>
-    <p class="sub">Estudiante nuevo</p>
-    <form id="newForm">
-      <label for="fn">First name · Nombre</label><input id="fn" required autocomplete="off">
-      <label for="ln">Last name · Apellido</label><input id="ln" required autocomplete="off">
-      <label for="lang">Language · Idioma</label>
-      <select id="lang"><option>Spanish · Español</option><option>Arabic · العربية</option><option>K'iche'</option><option>Other · Otro</option></select>
-      <button class="btn solid" type="submit">Save · Guardar</button>
-    </form>
-    <button class="back" data-home>Back · Regresar</button>
-  </section>
+<dialog id="p-who"><div class="panel">
+  <button class="close" data-close aria-label="Close">&#10005;</button>
+  <p class="kicker">01 · Stakeholders</p><h3>Who makes it work</h3>
+  <p>No one person could run this alone. Every partner brings something the program needs, and every partner gets something back.</p>
+  <div class="who">
+    <div><b>Families</b><span>Practical English, confidence with school systems, and a seat at the table in their students' education.</span></div>
+    <div><b>Students</b><span>Parents who can read their grades, talk with their teachers, and help plan what comes after graduation.</span></div>
+    <div><b>The ENL team</b><span>A lead teacher, a bilingual co-instructor, and a translator. Families hear about the program through personal phone calls.</span></div>
+    <div><b>School and district leaders</b><span>Approval, ride support for families, a childcare stipend, and instructor pay. In return, a stronger family partnership the district can measure.</span></div>
+    <div><b>Culinary Arts</b><span>A warm, welcoming space for class, and a chance to show families a Brainerd career pathway.</span></div>
+    <div><b>National Honor Society volunteers</b><span>Free childcare for younger siblings, and real service hours for students who lead.</span></div>
+    <div><b>Brainerd staff</b><span>Counselors, the registrar, teachers, career advisors, and school safety staff meet families face to face.</span></div>
+    <div><b>The wider community</b><span>Connections to free home internet, family resources, and adult education pathways.</span></div>
+  </div>
+</div></dialog>
 
-  <section id="thanks" hidden>
-    <div class="check"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
-    <p class="done" id="thanksMsg">Welcome!</p>
-    <p class="sub" id="thanksSub">¡Bienvenido!</p>
-  </section>
-</main>
-<footer>We are so glad you are here. · Estamos muy felices de verle.</footer>
+<dialog id="p-design"><div class="panel">
+  <button class="close" data-close aria-label="Close">&#10005;</button>
+  <p class="kicker">02 · Design principles</p><h3>How it's designed</h3>
+  <ul class="list">
+    <li><b>Adult learning: useful right away.</b> Families learn ParentSquare and PowerSchool, the tools the school uses to reach them. Every lesson ends with something they can use at home.</li>
+    <li><b>Learning by doing.</b> Families practice with the real tools and real situations they will meet, like parent-teacher conferences, and meet the people behind each office.</li>
+    <li><b>Unreasonable hospitality.</b> Free childcare, ride support, a bilingual welcome, and Brainerd staff meeting families at 3:30 before class begins. The details tell families they belong here.</li>
+    <li><b>Language plus connection.</b> Each session pairs a 90-minute English lesson with 30 minutes of connection to the school: its people, its systems, and its building.</li>
+    <li><b>Trust first.</b> Outreach happens through personal phone calls inside the school community, so families feel safe saying yes.</li>
+  </ul>
+</div></dialog>
+
+<dialog id="p-community"><div class="panel">
+  <button class="close" data-close aria-label="Close">&#10005;</button>
+  <p class="kicker">03 · Wider implications</p><h3>Why it matters for Chattanooga</h3>
+  <p>When a parent can read a message from school, a student is less alone. Multiply that across a school, and the whole community changes.</p>
+  <ul class="list">
+    <li><b>Families become partners.</b> Parents who use PowerSchool and ParentSquare can help their students stay on track toward graduation.</li>
+    <li><b>Doors open at home.</b> Families learn about free home internet through HCS EdConnect, the school pantry, counseling, and other community school supports.</li>
+    <li><b>Students see a future.</b> Parents learn about career and technical pathways, college options, and adult education for themselves.</li>
+    <li><b>A model other schools can copy.</b> The program runs on resources most schools already have: a classroom, student volunteers, staff who care, and a simple sign-in. Any Chattanooga school with multilingual families could start one.</li>
+    <li><b>District priorities in action.</b> It supports Hamilton County Schools' Opportunity 2030 goals of Every Community Served and Every Student Belongs, and rebuilds family partnerships that have been harder to sustain since the pandemic.</li>
+  </ul>
+</div></dialog>
+
+<dialog id="p-results"><div class="panel">
+  <button class="close" data-close aria-label="Close">&#10005;</button>
+  <p class="kicker">04 · Early results</p><h3>Early results</h3>
+  <p>Before the first class, the team began calling every English learner family personally, with a bilingual landing page families could explore before deciding.</p>
+  <div class="stats">
+    <div><b>10 of 15</b><span>families reached said yes</span></div>
+    <div><b>10</b><span>interested families from the first 26 calls</span></div>
+    <div><b>11</b><span>sessions in the pilot</span></div>
+    <div><b>20 hours</b><span>goal for every adult learner</span></div>
+  </div>
+  <p><b>How success will be measured:</b> an anonymous survey at the first and last session on community involvement, comfort with school systems and staff, and awareness of school supports; attendance across all sessions; and the number of families who come to a Brainerd event or conference afterward.</p>
+</div></dialog>
+
+<dialog id="p-last"><div class="panel">
+  <button class="close" data-close aria-label="Close">&#10005;</button>
+  <p class="kicker">05 · Sustainability</p><h3>Built to last</h3>
+  <p>A program that depends on one teacher's energy ends when that teacher moves on. This one is designed to keep running.</p>
+  <ul class="list">
+    <li><b>A complete curriculum.</b> Eleven Thursday sessions, each pairing English with a school connection, written down and ready for the next instructor.</li>
+    <li><b>Simple, shared tools.</b> The sign-in, the attendance record, and the family call log live in school Google accounts any team member can use.</li>
+    <li><b>Clear roles.</b> Childcare supervisors alternate, a backup is named, and volunteers come through an existing student organization.</li>
+    <li><b>Funding in place.</b> Ride support, a childcare stipend, and attendance incentives, including a Chromebook for perfect attendance.</li>
+    <li><b>Evidence for the future.</b> Before-and-after survey data and attendance records give leaders what they need to continue and expand it.</li>
+  </ul>
+</div></dialog>
+
+<dialog id="p-why"><div class="panel">
+  <button class="close" data-close aria-label="Close">&#10005;</button>
+  <p class="kicker">06 · Personal statement</p><h3>Why I built it</h3>
+  <blockquote>I grew up in restaurant families. My grandfather owned Mario's Theater Restaurant in Troy, New York, and today my brother is the executive chef at our family's restaurant, The Daily Catch, in Boston. I waited tables myself, and that is where I learned that welcome is a skill. People remember how you made them feel.</blockquote>
+  <p>For fourteen years I taught in Abu Dhabi without speaking Arabic. I got through every document, conversation, and meeting because colleagues I trusted stood beside me. That experience taught me what the families in this program already know: when you are learning a new language, relationships carry you.</p>
+  <p>Brainerd's families want to be part of their children's education. What they needed was a door that felt open. So we removed every barrier we could find, from childcare to rides, and built a program where the details say "you belong here."</p>
+  <p>That is the work I want to keep doing: building programs where people feel welcome, where the coffee is hot and the details are taken care of, and where what we build together lasts.</p>
+  <p class="sig">Frances McNally</p>
+</div></dialog>
+
+<footer class="site">Built by Frances McNally, ENL Specialist and ELA Teacher, Brainerd High School. <a href="/">See the full portfolio</a></footer>
+
 <script>
 var people=['Ana López','Samir Haddad','María Chávez','Thanh Nguyen','José Ramírez','Fatima Noor'];
 var $=function(id){return document.getElementById(id)};
@@ -89,14 +266,17 @@ function thanks(name,isNew){
   $('thanksSub').textContent=isNew?'¡Bienvenido a la clase!':'¡Qué bueno verle otra vez!';
   show('thanks');setTimeout(function(){show('home')},3500);
 }
-function renderNames(){
-  var box=$('names');box.innerHTML='';
-  people.slice().sort().forEach(function(n){var b=document.createElement('button');b.textContent=n;b.onclick=function(){thanks(n.split(' ')[0],false)};box.appendChild(b)});
-}
+function renderNames(){var box=$('names');box.innerHTML='';people.slice().sort().forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=function(){thanks(n.split(' ')[0],false)};box.appendChild(b)})}
 $('goSign').onclick=function(){renderNames();show('sign')};
-$('goNew').onclick=function(){$('newForm').reset();show('new');$('fn').focus()};
+$('goNew').onclick=function(){$('newForm').reset();show('new');$('fn').focus({preventScroll:true})};
 document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){show('home')}});
 $('newForm').onsubmit=function(e){e.preventDefault();var f=$('fn').value.trim(),l=$('ln').value.trim();if(!f||!l)return;people.push(f+' '+l);thanks(f,true)};
+/* program panels */
+document.querySelectorAll('[data-open]').forEach(function(t){t.onclick=function(){var d=$(t.getAttribute('data-open'));if(d.showModal)d.showModal();else d.setAttribute('open','')}});
+document.querySelectorAll('dialog').forEach(function(d){
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});
+  d.querySelector('[data-close]').onclick=function(){d.close()};
+});
 </script>
 </body>
 </html>
