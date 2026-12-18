@@ -156,6 +156,23 @@ section.tint{background:var(--paper-2)}
 .ethic ul{margin:0;padding-left:20px}
 .ethic li{margin:6px 0}
 .ethic .eyebrow{color:#E7B6BE}
+.feat{padding:44px 0 46px}
+.feat-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.feat-head h2{margin:0}
+.feat-head p{margin:0;max-width:520px;color:var(--muted)}
+.feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.fc{background:var(--card);border:2px solid var(--ink);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;min-width:0;box-shadow:6px 6px 0 var(--cran-pale)}
+.fc:nth-child(even){box-shadow:6px 6px 0 var(--teal-pale)}
+.fc .shot{aspect-ratio:16/9;border-bottom:2px solid var(--ink);background:var(--teal-pale);overflow:hidden}
+.fc .shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.fc .in{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.fc .kick{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cran);margin:0}
+.fc h3{margin:0}
+.fc p.d{margin:0;font-size:15.5px;color:var(--muted)}
+.fc .go{margin-top:auto;padding-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.fc .go a{font-weight:700}
+@media (max-width:760px){.feat-grid{grid-template-columns:minmax(0,1fr)}}
+
 .now{padding:30px 0 34px;background:var(--hunter);color:#F4EDDC}
 .now .eyebrow{color:#E7B6BE}
 .now-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -246,10 +263,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="wrap">
     <a class="name" href="#top">Frances McNally</a>
     <ul>
+      <li><a href="#work">Work</a></li>
       <li><a href="#field-guide">Field guide</a></li>
       <li><a href="#evidence">Evidence</a></li>
       <li><a href="#ai">AI work</a></li>
-      <li><a href="#community">Community</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -265,8 +282,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
         <p class="sub">A mallard is at home on land, on water, and in the air. I'm at home in the classroom, in the district office, and in the code.</p>
         <p class="bio">I'm Frances McNally, the English as a New Language specialist and an ELA teacher at Brainerd High School in Chattanooga, and I serve on the Hamilton County Schools AI Advisory Committee. For more than 16 years, 14 of them in Abu Dhabi, I've designed learning for multilingual students, adults, and the teachers who serve them. Today I build AI tools that give teachers time back, lead professional learning, and connect Brainerd families with the city around them.</p>
         <div class="btns">
-          <a class="btn solid" href="#field-guide">Read the field guide</a>
-          <a class="btn" href="#evidence">See my evidence</a>
+          <a class="btn solid" href="#work">Try my work</a>
+          <a class="btn" href="#field-guide">Read the field guide</a>
         </div>
       </div>
       <div class="hero-art">
@@ -285,6 +302,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     </div>
   </div>
 </header>
+
+<section class="feat" id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="feat-head"><div><p class="eyebrow">Start here</p><h2 id="work-h">Work you can try right now</h2></div><p>Four things I built that are live on this site. Open any of them; no account needed.</p></div>
+    <div class="feat-grid">
+      <article class="fc"><div class="shot"><img src="img/family-website.jpg" alt="Family English Classes website" loading="lazy"></div><div class="in"><p class="kick">Program design · Partnerships</p><h3>Family English and Engagement</h3><p class="d">A free English program that brings Brainerd's English learner families into the school as partners. Ten of the 15 families we reached said yes.</p><div class="go"><a href="demos/family-sign-in/" target="_blank" rel="noopener">Take the program tour</a><a href="#evidence">Read the case</a></div></div></article>
+      <article class="fc"><div class="shot"><img src="img/four-freedoms.jpg" alt="The Four Freedoms game" loading="lazy"></div><div class="in"><p class="kick">AI-built learning game · English II</p><h3>The Four Freedoms game</h3><p class="d">Roosevelt's 1941 speech as an explorable town for beginning English learners, with his real voice, read-aloud supports, and partner sentence frames.</p><div class="go"><a href="games/four-freedoms/" target="_blank" rel="noopener">Play the game</a></div></div></article>
+      <article class="fc"><div class="shot"><img src="img/one-prompt-shop.jpg" alt="One Prompt Shop session tour" loading="lazy"></div><div class="in"><p class="kick">Professional learning · AI practice</p><h3>One Prompt Shop</h3><p class="d">Hands-on PD where teachers build an AI skill that knows their class and leave with one real product. Confidence rose from 3.7 to 4.3 out of 5.</p><div class="go"><a href="demos/one-prompt-shop/" target="_blank" rel="noopener">Try the session tour</a></div></div></article>
+      <article class="fc"><div class="shot"><img src="img/lee-conmigo.jpg" alt="Lee Conmigo bilingual reading app" loading="lazy"></div><div class="in"><p class="kick">Accessibility · Newcomer literacy</p><h3>Lee Conmigo</h3><p class="d">A bilingual reading app for a newcomer student: English and Spanish side by side, read aloud with word highlighting, tap any word for its meaning, and speaking practice.</p><div class="go"><a href="demos/lee-conmigo/" target="_blank" rel="noopener">Read a sample story</a></div></div></article>
+    </div>
+  </div>
+</section>
 
 <section class="now" id="now" aria-labelledby="now-h">
   <div class="wrap">

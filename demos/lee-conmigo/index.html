@@ -1,0 +1,1423 @@
+<!doctype html><html lang="es"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Lee Conmigo, a bilingual English and Spanish reading app built by Frances McNally for a newcomer English learner. Demo with a sample story."><meta property="og:title" content="Lee Conmigo: read with me in English and Spanish"><meta property="og:image" content="https://francesmcnally.com/og-image.jpg"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lee Conmigo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-screen reading app. Top bar of big icon buttons, a tab strip of open documents,
+   then English (teal, left) and Spanish (coral, right) side by side, paragraph rows aligned. */
+:root{
+  /* Snake camouflage look, shared with My Field Guide: deep jungle ground, venom green for English, gold for Spanish. */
+  --bg:#0D1510; --surface:#17251B; --ink:#ECF2E4; --muted:#A6BA9F; --line:#36533D;
+  --en:#B9E85A; --en-tint:#1D3020; --es:#F1C34D; --es-tint:#2F2914;
+  --en-band:rgba(185,232,90,.2); --es-band:rgba(241,195,77,.22);
+  --hl:#B9E85A; --hl-ink:#0D1510; --ok:#8FD36A; --ok-tint:#22462C; --shadow:0 6px 0 #050806;
+  --font:"Lexend","Segoe UI",system-ui,sans-serif; --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --read:"Andika","Lexend","Segoe UI",sans-serif;
+  --step-1:.85rem; --step0:1rem; --step1:1.2rem; --step2:1.45rem; --step3:1.85rem;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 50% 0,transparent 55%,rgba(185,232,90,.045) 57%,transparent 64%),radial-gradient(circle at 50% 0,transparent 55%,rgba(185,232,90,.045) 57%,transparent 64%);background-size:34px 20px;background-position:0 0,17px 10px;color:var(--ink);font-family:var(--font);font-size:var(--step0);line-height:1.5;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--en);outline-offset:2px}
+svg{display:block}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(13,21,16,.94);border-bottom:1px solid var(--line);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand .mark{width:38px;height:24px;border-radius:50%;flex:none;background:radial-gradient(ellipse 18% 70% at 50% 50%,#0D1510 60%,transparent 64%),var(--es);box-shadow:0 0 0 2px var(--en)}
+.brand .mark i{display:none}
+.brand b{font-family:var(--display);font-size:var(--step2);font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;padding:8px 10px;border-radius:14px;border:2px solid var(--line);background:#1E3124;line-height:1.15;box-shadow:0 4px 0 #050806}
+.tile svg{width:30px;height:30px}
+.tile .es-l{font-weight:600;font-size:var(--step-1)}
+.tile .en-l{font-size:.7rem;color:var(--muted)}
+.tile[aria-pressed="true"]{border-color:var(--en);color:var(--en);background:var(--en-tint)}
+.tile:hover{border-color:var(--en)}
+.speed{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;border:2px solid var(--line)}
+.speed svg{width:26px;height:26px;color:var(--muted)}
+.speed input{width:110px;accent-color:var(--en)}
+.stopbig{background:#E7633F;color:#0D1510;border-color:#E7633F}
+.stopbig:hover{border-color:#E7633F}
+.stopbig:disabled{opacity:.3;cursor:default}
+.stopfloat{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;border:0;border-radius:40px;padding:8px 22px 8px 8px;background:var(--ink);color:var(--surface);font-weight:600;font-size:var(--step1);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.stopfloat .c{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#E7633F;color:#0D1510}
+.stopfloat .c svg{width:26px;height:26px}
+.stopfloat small{display:block;font-weight:400;font-size:.72rem;opacity:.8}
+.playing{box-shadow:0 0 0 4px var(--hl)}
+.demo-bar{background:#050806;color:var(--muted);text-align:center;font-size:13px;padding:7px 16px;border-bottom:1px solid var(--line)}
+.demo-bar a{color:var(--en);font-weight:600}
+
+/* tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);
+  padding-block:8px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabs:empty{display:none}
+.tab{display:flex;align-items:center;gap:6px;max-width:240px;flex:none;border:1px solid var(--line);border-bottom:none;border-radius:12px 12px 0 0;background:var(--surface);padding:6px 6px 6px 12px;opacity:.75}
+.tab[aria-selected="true"]{opacity:1;box-shadow:inset 0 3px 0 var(--en)}
+.tab .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;background:none;border:0;padding:0}
+.tab .x{border:0;background:none;padding:4px;border-radius:8px;color:var(--muted)}
+.tab .x:hover{background:var(--bg)}
+.tab .x svg{width:18px;height:18px}
+
+main{flex:1;overflow:auto;min-height:0;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.view{max-width:1200px;margin:0 auto}
+h1,h2{text-wrap:balance;line-height:1.1;margin:0;font-family:var(--display);letter-spacing:-.01em}
+h1{font-size:var(--step3);font-weight:800}
+h2{font-size:var(--step1);font-weight:600}
+.sub{color:var(--muted);margin:4px 0 0}
+.label-en{color:var(--muted);font-size:var(--step-1);font-weight:400}
+
+/* shelf */
+.shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.card:hover{border-color:var(--en)}
+.card .doc-ico{width:54px;height:66px;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:2px solid var(--line)}
+.card .doc-ico i:first-child{background:var(--en)} .card .doc-ico i:last-child{background:var(--es)}
+.card .name{font-family:var(--display);font-weight:800;font-size:var(--step1);overflow-wrap:anywhere}
+.card .meta{color:var(--muted);font-size:var(--step-1)}
+.card .rm{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:4px 8px;font-size:var(--step-1);color:var(--muted)}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+.teacher{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:10px}
+.teacher .row-b{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:#1E3124;border-radius:12px;padding:8px 14px;font-weight:600;box-shadow:0 4px 0 #050806}
+.btn svg{width:22px;height:22px}
+.btn.primary{background:var(--en);border-color:var(--en);color:#0D1510}
+.btn.warn{border-color:var(--es);color:var(--es)}
+.note{font-size:var(--step-1);color:var(--muted);max-width:70ch}
+.example{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* document */
+.doc-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.doc-top h1{font-size:var(--step2);margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.status{display:flex;align-items:center;gap:10px;font-size:var(--step-1);color:var(--muted);margin-bottom:12px}
+.bar{flex:1;max-width:260px;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--en);transition:width .3s}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+.colhead{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px 16px 0 0;margin-top:0}
+.colhead.en{background:var(--en);color:#0D1510} .colhead.es{background:var(--es);color:#0D1510}
+.colhead .lang{font-weight:700;font-size:var(--step1);line-height:1.1}
+.colhead .lang small{display:block;font-weight:400;font-size:.72rem;opacity:.9}
+.bigplay{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:3px solid #0D1510;background:rgba(13,21,16,.12);color:#0D1510;flex:none}
+.bigplay svg{width:28px;height:28px}
+.bigplay:hover{background:rgba(13,21,16,.25)}
+.cell{display:flex;gap:10px;align-items:flex-start;padding:12px;border-left:2px solid var(--line);border-right:2px solid var(--line);background:var(--surface);min-width:0}
+.cell+.cell{}
+.row-end .cell{border-bottom:2px solid var(--line);border-radius:0 0 16px 16px}
+.cell.active.en{background:var(--en-tint)} .cell.active.es{background:var(--es-tint)}
+.ctrls{display:flex;flex-direction:column;gap:6px;flex:none}
+.mini{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid currentColor;background:var(--surface)}
+.mini svg{width:18px;height:18px}
+.en .mini{color:var(--en)} .es .mini{color:var(--es)}
+.mini.echo{border-style:dashed}
+.mini.echo.side{flex:none}
+.txt{margin:0;font-family:var(--read);font-size:calc(var(--step1) * var(--rs,1));line-height:1.7;min-width:0;overflow-wrap:anywhere;flex:1}
+.txt.heading,.txt.k-h{font-weight:700;font-size:calc(var(--step1) * var(--rs,1) * 1.08)}
+.txt.k-h.t1{font-size:calc(var(--step1) * var(--rs,1) * 1.3);line-height:1.35}
+.txt.a-c{text-align:center}
+.cell .txt.i1{padding-left:1.5em}.cell .txt.i2{padding-left:3em}.cell .txt.i3{padding-left:4.5em}
+/* read aloud: the sentence being read is banded in its own column, and its partner sentence is banded and underlined in the other */
+.s{border-radius:6px;padding:2px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-lang="en"] .s.on,[data-lang="en"] .s.pair{background:var(--en-band)}
+[data-lang="es"] .s.on,[data-lang="es"] .s.pair{background:var(--es-band)}
+[data-lang="en"] .s.pair{box-shadow:inset 0 -3px 0 var(--en)}
+[data-lang="es"] .s.pair{box-shadow:inset 0 -3px 0 var(--es)}
+.sizer{display:flex;gap:6px}
+.sizer .btn{min-width:48px;justify-content:center;font-family:var(--read)}
+.txt.k-li{padding-left:.2em}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid currentColor;margin:0 .2em;transform:translateY(-.25em)}
+.fixbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px 10px;background:var(--surface);border-left:2px solid var(--line);border-right:2px solid var(--line);border-bottom:1px dashed var(--line)}
+.fixbar .btn{padding:4px 10px;font-size:var(--step-1);border-width:1px}
+.fixbar .btn svg{width:16px;height:16px}
+.fixbar .kind{margin-left:auto;font-size:var(--step-1);color:var(--muted)}
+.editor{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;background:var(--bg);border:2px solid var(--en);border-radius:12px;margin:6px 0}
+.editor textarea{min-height:120px;font-size:var(--step0)}
+.editor .eb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (max-width:760px){.editor{grid-template-columns:1fr}}
+.btn.on{background:var(--en);color:#0D1510;border-color:var(--en)}
+.w{border-radius:5px;padding:0 1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.w.now{background:var(--hl);color:var(--hl-ink);box-shadow:0 0 0 3px var(--hl)}
+[data-lang="es"] .w.now{background:var(--es);box-shadow:0 0 0 3px var(--es)}
+.pending{color:var(--muted);font-style:italic}
+.pageimg{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.shimmer{display:block;height:14px;margin:8px 0;border-radius:6px;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* floating read-selection button */
+.selplay{position:fixed;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:30px;border:0;color:#0D1510;box-shadow:0 6px 18px rgba(0,0,0,.25);font-weight:600}
+.selplay span.c{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2)}
+.selplay svg{width:20px;height:20px}
+
+/* popover + modal */
+.pop{position:fixed;z-index:40;width:min(320px,calc(100vw - 32px));background:var(--surface);border:2px solid var(--en);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:14px;display:flex;flex-direction:column;gap:10px}
+.pop .pair{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.pop .big{font-size:var(--step2);font-weight:700;overflow-wrap:anywhere}
+.pop .pair.en .big{color:var(--en)} .pop .pair.es .big{color:var(--es)}
+.pop .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pop .x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--muted);padding:4px}
+.pop .x svg{width:22px;height:22px}
+.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid currentColor;background:var(--surface);flex:none}
+.round svg{width:22px;height:22px}
+.round.en{color:var(--en)} .round.es{color:var(--es)}
+.round.saved{background:var(--hl);color:var(--hl-ink);border-color:var(--hl)}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(5,8,6,.78);display:grid;place-items:center;padding:16px}
+.modal{width:min(760px,100%);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px;position:relative}
+.modal .x{position:absolute;top:12px;right:12px;border:0;background:none;color:var(--muted);padding:6px}
+.modal .x svg{width:26px;height:26px}
+.target{font-family:var(--read);font-size:var(--step3);line-height:1.5;font-weight:500;padding:16px;border-radius:16px;background:var(--en-tint)}
+.target .w.got{color:var(--ok);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.target .w.miss{color:var(--es)}
+.echo-acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hugebtn{display:flex;align-items:center;gap:10px;border-radius:40px;padding:10px 20px 10px 10px;border:3px solid currentColor;background:var(--surface);font-weight:600}
+.hugebtn .c{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:currentColor}
+.hugebtn .c svg{width:26px;height:26px;color:var(--surface)}
+.hugebtn.en{color:var(--en)} .hugebtn.es{color:var(--es)} .hugebtn.ok{color:var(--ok)} .hugebtn.ink{color:var(--ink)}
+.hugebtn small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.hugebtn.rec .c{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+textarea{box-sizing:border-box;width:100%;min-height:96px;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:var(--step1);background:var(--bg);resize:vertical}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ok)}
+.dots i.on{background:var(--ok)}
+.tip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font-size:var(--step-1);color:var(--muted)}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:40px;padding:0 10px;border:2px solid var(--muted);border-bottom-width:5px;border-radius:10px;font-weight:700;color:var(--ink);background:var(--surface)}
+.key svg{width:20px;height:20px}
+.voicegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.vsel{width:100%;box-sizing:border-box;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:var(--step0)}
+@media (max-width:620px){.voicegrid{grid-template-columns:1fr}}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* speak */
+.speak{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.pane{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;border:2px solid}
+.pane.es{background:var(--es-tint);border-color:var(--es)} .pane.en{background:var(--en-tint);border-color:var(--en)}
+.pane .ph{display:flex;align-items:center;gap:10px}
+.pane .ph b{font-size:var(--step2)}
+.pane.es .ph b{color:var(--es)} .pane.en .ph b{color:var(--en)}
+.out{min-height:96px;font-size:var(--step1);background:var(--surface);border-radius:14px;padding:12px;line-height:1.7;overflow-wrap:anywhere}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.swap{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-weight:600}
+.swap .c{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:3px solid var(--es);background:var(--surface);color:var(--ink);transition:transform .35s ease}
+.swap .c svg{width:28px;height:28px}
+.swap:hover .c{background:var(--bg)}
+.swap.spun .c{animation:spin .4s ease}
+@keyframes spin{from{transform:rotate(-180deg)}}
+.pane .ph .label-en{margin-left:auto}
+.go{align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-weight:600}
+.go .c{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--en);color:#0D1510}
+.go .c svg{width:36px;height:36px}
+.history{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.hitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.hitem .es-t{color:var(--es);font-weight:500} .hitem .en-t{color:var(--en);font-weight:500}
+
+/* words */
+.wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.wcard{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wline{display:flex;align-items:center;gap:10px;min-width:0}
+.wline b{font-size:var(--step1);overflow-wrap:anywhere}
+.wline.en b{color:var(--en)} .wline.es b{color:var(--es)}
+.wfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:var(--step-1);color:var(--muted)}
+.link{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:500;text-decoration:none;border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.link svg{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--en);color:#0D1510;padding:10px 18px;border-radius:30px;font-weight:500;max-width:calc(100vw - 32px)}
+
+@media (max-width:760px){
+  .tile{min-width:62px;padding:6px}
+  .tile .en-l{display:none}
+  .speak{grid-template-columns:1fr}
+  .go .c,.swap .c svg{transform:rotate(90deg)}
+  .mid{flex-direction:row;gap:28px}
+  .txt{font-size:calc(var(--step0) * var(--rs,1))}
+  .ctrls .mini{width:32px;height:32px}
+  .colhead .lang small{display:none}
+  .bigplay{width:44px;height:44px}
+  .hitem{grid-template-columns:auto minmax(0,1fr) auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="demo-bar">Demo with a sample story written for this page. Read aloud and word taps work here; translating new files needs a browser with built-in translation. Built by Frances McNally for a newcomer English learner. <a href="/">Back to the portfolio</a></div>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span><b>Lee Conmigo</b></div>
+  <nav class="nav" id="nav"></nav>
+</header>
+<div class="tabs" id="tabs" role="tablist"></div>
+<main id="main"></main>
+<button id="stopFloat" class="stopfloat" hidden aria-label="Parar / Stop"><span class="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></span><span>Parar<small>Stop</small></span></button>
+<input type="file" id="filein" accept=".pdf,.docx,.txt" multiple hidden>
+<input type="file" id="shelfin" accept=".pdf,.docx,.txt" multiple hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+(() => {
+/* ---------- icons ---------- */
+const S = (d, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const IC = {
+  play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>`,
+  stop: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>`,
+  shelf: S('<path d="M3 20h18M5 20V5h3v15M10 20V7h3v13M15.5 20l-1.7-11.6 3-.5L18.6 20"/>'),
+  open: S('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/>'),
+  mic: S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
+  star: S('<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'),
+  starf: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>`,
+  image: S('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'),
+  x: S('<path d="M6 6l12 12M18 6 6 18"/>'),
+  speaker: S('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  check: S('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  again: S('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>'),
+  next: S('<path d="m9 5 7 7-7 7"/>'), prev: S('<path d="m15 5-7 7 7 7"/>'),
+  arrow: S('<path d="M4 12h15M13 6l6 6-6 6"/>'),
+  swap: S('<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'),
+  chat: S('<path d="M4 5h16v11H9l-5 4z"/>'),
+  slow: S('<path d="M7 7l5 5-5 5"/>'), fast: S('<path d="M4 7l5 5-5 5M10 7l5 5-5 5M16 7l5 5-5 5"/>'),
+  search: S('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'),
+  trash: S('<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>'),
+  save: S('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'),
+  plus: S('<path d="M12 5v14M5 12h14"/>'),
+};
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent = msg; document.body.append(t); setTimeout(()=>t.remove(), 3200); }
+
+/* ---------- state ---------- */
+const state = {
+  view: 'shelf', docs: {}, tabs: [], shelf: [], shelfDirty: false,
+  words: store.get('lc-words', []), history: [], speed: store.get('lc-speed', 0.8), size: store.get('lc-size', 1),
+};
+let sample = null, sampleOff = false, artifactCap = null, isTeacher = false, sampleImages = false;
+
+/* ---------- capabilities ---------- */
+(async () => {
+  if (!window.claude?.use) return;
+  try {
+    const [s, a, u] = await Promise.all([claude.use('sample'), claude.use('artifact'), claude.use('user')]);
+    sample = s; artifactCap = a;
+    if (s) { try { sampleImages = !!(await s.limits())?.images; } catch {} }
+    if (a && u) { try { isTeacher = await u.canEdit(); } catch {} }
+    if (isTeacher && state.shelfDirty) scheduleShelfSave();
+    render();
+  } catch {}
+})();
+
+/* ---------- shelf load ---------- */
+const DEMO_SHELF = [
+  {id:'demo-lion', title:'The Lion and the Mouse', example:true, paras:[
+    {k:'h', hl:1, en:'The Lion and the Mouse', es:'El león y el ratón'},
+    {k:'p', en:'A lion was sleeping in the forest. A little mouse ran across his face, and the lion woke up.', es:'Un león dormía en el bosque. Un ratoncito corrió por su cara, y el león se despertó.'},
+    {k:'p', en:'The lion caught the mouse in his big paw. "Please let me go," said the mouse. "One day I will help you."', es:'El león atrapó al ratón con su pata grande. "Por favor, dejame ir", dijo el ratón. "Algún día te voy a ayudar."'},
+    {k:'p', en:'The lion laughed. How could a tiny mouse help a lion? But he opened his paw, and the mouse ran away.', es:'El león se rió. ¿Cómo podía un ratón tan pequeño ayudar a un león? Pero abrió la pata, y el ratón se fue corriendo.'},
+    {k:'p', en:'A few days later, hunters caught the lion in a net. He roared, but he could not get out.', es:'Unos días después, unos cazadores atraparon al león en una red. Rugió, pero no pudo salir.'},
+    {k:'p', en:'The mouse heard the lion. He ran to the net and chewed the ropes with his sharp teeth. Soon the lion was free.', es:'El ratón oyó al león. Corrió a la red y mordió las cuerdas con sus dientes afilados. Pronto el león quedó libre.'},
+    {k:'p', en:'"You laughed at me," said the mouse, "but even a little friend can be a big help."', es:'"Te reíste de mí", dijo el ratón, "pero hasta un amigo pequeño puede ser una gran ayuda."'},
+    {k:'h', en:'Questions', es:'Preguntas'},
+    {k:'li', en:'1. Why did the lion let the mouse go?', es:'1. ¿Por qué el león dejó ir al ratón?'},
+    {k:'li', en:'2. How did the mouse help the lion?', es:'2. ¿Cómo ayudó el ratón al león?'},
+    {k:'li', en:'3. What is the lesson of the story?', es:'3. ¿Cuál es la lección del cuento?'}
+  ]},
+  {id:'demo-task', title:"Today's Task", example:true, paras:[
+    {k:'h', hl:1, en:"Today's Task", es:'La tarea de hoy'},
+    {k:'li', en:'1. Read the story with a partner.', es:'1. Leé el cuento con un compañero.'},
+    {k:'li', en:'2. Underline two words you do not know.', es:'2. Subrayá dos palabras que no conocés.'},
+    {k:'li', en:'3. Tap a word to hear it and see its meaning.', es:'3. Tocá una palabra para escucharla y ver su significado.'},
+    {k:'li', en:'4. Write one sentence about the lesson of the story.', es:'4. Escribí una oración sobre la lección del cuento.'}
+  ]}
+];
+const GLOSS = {lion:'león',mouse:'ratón',little:'pequeño',tiny:'muy pequeño',forest:'bosque',sleeping:'durmiendo',face:'cara',woke:'despertó',caught:'atrapó',paw:'pata',big:'grande',please:'por favor',help:'ayudar',laughed:'se rió',opened:'abrió',ran:'corrió',away:'lejos',hunters:'cazadores',net:'red',roared:'rugió',heard:'oyó',chewed:'mordió',ropes:'cuerdas',sharp:'afilados',teeth:'dientes',soon:'pronto',free:'libre',friend:'amigo',questions:'preguntas',lesson:'lección',story:'cuento',today:'hoy',task:'tarea',read:'leer',partner:'compañero',underline:'subrayar',words:'palabras',know:'saber',tap:'tocar',hear:'escuchar',meaning:'significado',write:'escribir',sentence:'oración',day:'día',later:'después',few:'pocos',why:'por qué',how:'cómo'};
+const GLOSS_ES = Object.fromEntries(Object.entries(GLOSS).map(([a, b]) => [b, a]));
+Object.assign(GLOSS_ES, {'león':'lion','ratón':'mouse','ratoncito':'little mouse','bosque':'forest','dormía':'was sleeping','cara':'face','pata':'paw','red':'net','cuerdas':'ropes','dientes':'teeth','afilados':'sharp','libre':'free','cazadores':'hunters','amigo':'friend','ayuda':'help','ayudar':'help','cuento':'story','tarea':'task','compañero':'partner','palabras':'words','oración':'sentence','lección':'lesson','rugió':'roared','mordió':'chewed','atrapó':'caught','pequeño':'small','grande':'big','preguntas':'questions'});
+state.shelf = DEMO_SHELF;
+setTimeout(() => { restoreTabs(); render(); }, 0);
+
+/* ---------- my files (kept in this browser) ---------- */
+for (const d of store.get('lc-mydocs', [])) state.docs[d.id] = {...d, status: 'ready', fromShelf: false};
+function saveMyDocs(){
+  const mine = Object.values(state.docs).filter(d => !d.fromShelf && d.status === 'ready')
+    .map(d => ({id: d.id, title: d.title, saved: d.saved || Date.now(), noTranslate: !!d.noTranslate, paras: serialParas(d.paras)}));
+  try { localStorage.setItem('lc-mydocs', JSON.stringify(mine)); }
+  catch { toast('This browser is full. Remove a file from My files to keep new ones.'); }
+}
+let tabsRestored = false;
+function restoreTabs(){
+  if (tabsRestored) return; tabsRestored = true;
+  const saved = store.get('lc-tabs', null); if (!saved) return;
+  for (const t of saved.tabs || []) {
+    if (t.l && state.docs[t.l]) state.tabs.push(t.l);
+    else if (t.s) { const d = openShelfDoc(t.s, false); if (d) state.tabs.push(d.id); }
+  }
+  const v = saved.view;
+  if (v && v.l && state.tabs.includes(v.l)) state.view = v.l;
+  else if (v && v.s) { const d = Object.values(state.docs).find(x => x.shelfId === v.s); if (d) state.view = d.id; }
+  else if (typeof v === 'string' && ['shelf','speak','words'].includes(v)) state.view = v;
+}
+function persistTabs(){
+  if (!tabsRestored) return;
+  const ref = id => { const d = state.docs[id]; return d ? (d.fromShelf && d.shelfId ? {s: d.shelfId} : {l: id}) : null; };
+  store.set('lc-tabs', {tabs: state.tabs.map(ref).filter(Boolean), view: state.docs[state.view] ? ref(state.view) : state.view});
+}
+function openShelfDoc(shelfId, show = true){
+  const s = state.shelf.find(d => d.id === shelfId); if (!s) return null;
+  let d = Object.values(state.docs).find(x => x.shelfId === s.id);
+  if (!d) { d = {id: uid(), shelfId: s.id, fromShelf: true, title: s.title, paras: s.paras.map(p => ({...p})), status: 'ready'}; state.docs[d.id] = d; }
+  if (show) openTab(d.id);
+  return d;
+}
+
+/* ---------- translation ---------- */
+const STYLE = {
+  es: [
+    'Write natural Central American Spanish, the way a caring teacher would say it to a teenager: clear, everyday words.',
+    'Translate the meaning, not word by word. For idioms and phrasal verbs, use the expression a native Spanish speaker would use.',
+    'Use ustedes, never vosotros. When the text speaks directly to the student (directions, questions for the student to answer), use the informal vos forms common in Central America, such as leé, escribí, respondé.',
+    'Use the standard Spanish school term for academic words: theme = tema, plot = trama, main idea = idea principal, evidence = evidencia, setting = ambiente, claim = afirmación, summary = resumen.',
+    'Keep the sentences of each item in the same order, and keep the same number of sentences, so sentence 1 of the Spanish matches sentence 1 of the English.',
+    'Keep names of people and places, numbers, list labels such as "1." or "A)", the | separators between table cells, and blanks like ____ exactly as they are.',
+    'Use correct Spanish spelling, accents, and punctuation, including ¿ and ¡.',
+    'Do not answer questions, fill in blanks, add notes, or leave English untranslated, except names and titles of works.'
+  ].join(' '),
+  en: 'Translate into clear, simple English with everyday words. The Spanish may come from speech-to-text and may lack punctuation or have small transcription slips; translate what the speaker meant. Keep names, numbers, and blanks like ____ unchanged.'
+};
+const LNAME = {en:'English', es:'Spanish'};
+async function chromeTranslate(texts, from, to){
+  try {
+    if (!('Translator' in self)) return null;
+    const av = await Translator.availability({sourceLanguage:from, targetLanguage:to});
+    if (av === 'unavailable') return null;
+    const t = await Translator.create({sourceLanguage:from, targetLanguage:to});
+    const out = []; for (const s of texts) out.push(await t.translate(s)); return out;
+  } catch { return null; }
+}
+async function askTranslate(texts, from, to, tier, context){
+  const out = await sample.json(
+`You translate school material from ${LNAME[from]} to ${LNAME[to]} for a newcomer high school student and the student's teachers.
+${STYLE[to]}
+${context ? `\nContext, to get the meaning right. Do not translate it:\n${context}\n` : ''}
+Translate each item of this JSON array. Return only a JSON array of exactly ${texts.length} strings, one for each item, in the same order.
+
+${JSON.stringify(texts)}`, {modelTier: tier});
+  if (Array.isArray(out) && out.length === texts.length) return out.map(x => String(x ?? ''));
+  if (texts.length > 1) {   // the count came back wrong: try again in two halves
+    const h = texts.length >> 1;
+    const a = await askTranslate(texts.slice(0, h), from, to, tier, context), b = a && await askTranslate(texts.slice(h), from, to, tier, context);
+    return a && b ? [...a, ...b] : null;
+  }
+  return typeof out === 'string' && out.trim() ? [out] : null;
+}
+// A quick check on each translated item, so an empty, untranslated, or cut-off item gets one more try.
+function looksWrong(src, out, to){
+  src = String(src).trim(); out = String(out || '').trim();
+  if (!out) return true;
+  const words = src.split(/\s+/).length;
+  if (words >= 6 && out.toLowerCase() === src.toLowerCase()) return true;
+  if ((src.match(/_{3,}/g) || []).length !== (out.match(/_{3,}/g) || []).length) return true;
+  if (src.length > 60 && (out.length < src.length * 0.45 || out.length > src.length * 2.4)) return true;
+  if (to === 'es' && words >= 8 && !/[áéíóúñ¿¡]|\b(el|la|los|las|de|que|y|en|un|una|es|por|para|con|se|su)\b/i.test(out)) return true;
+  return false;
+}
+async function translateList(texts, from, to, {tier = 'default', context = '', strict = false} = {}){
+  if (sample && !sampleOff) {
+    try {
+      const out = await askTranslate(texts, from, to, tier, context);
+      if (out) {
+        const bad = out.map((t, i) => looksWrong(texts[i], t, to) ? i : -1).filter(i => i >= 0);
+        if (bad.length && bad.length <= 8) {
+          const fix = await askTranslate(bad.map(i => texts[i]), from, to, 'default', context).catch(() => null);
+          if (fix) bad.forEach((i, j) => { if (!looksWrong(texts[i], fix[j], to)) out[i] = fix[j]; });
+        }
+        return out;
+      }
+    } catch (e) { if (e?.code === 'not_granted') sampleOff = true; }
+  }
+  return strict ? null : chromeTranslate(texts, from, to);
+}
+async function wordMeaning(word, sentence, from, mate = ''){
+  const to = from === 'en' ? 'es' : 'en';
+  if (sample && !sampleOff) {
+    try {
+      const r = await sample.json(`A high school English learner tapped the ${LNAME[from]} word "${word}" in this sentence: "${sentence}".${mate ? ` The paragraph is already translated into ${LNAME[to]} like this: "${mate.slice(0, 700)}". If that translation has the matching word or phrase, give that one.` : ''} Give the meaning of the word in ${LNAME[to]} as it is used here, in 1 to 3 simple everyday words, in lowercase unless it is a name. Reply with JSON {"meaning": "..."}.`, {modelTier:'quick'});
+      if (r?.meaning) return String(r.meaning);
+    } catch (e) { if (e?.code === 'not_granted') sampleOff = true; }
+  }
+  const g = (from === 'en' ? GLOSS : GLOSS_ES)[word.toLowerCase()]; if (g) return g;
+  const c = await chromeTranslate([word], from, to); return c ? c[0] : null;
+}
+
+/* ---------- file processing ---------- */
+async function loadFile(file, {forShelf=false} = {}){
+  const ext = file.name.split('.').pop().toLowerCase();
+  const doc = {id: uid(), title: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g,' ').trim(), paras: [], status: 'loading', progress: 0, msg: 'Abriendo… / Opening…', forShelf};
+  state.docs[doc.id] = doc; openTab(doc.id);
+  try {
+    if (ext === 'docx') {
+      const r = await mammoth.convertToHtml({arrayBuffer: await file.arrayBuffer()});
+      doc.paras = cleanParas(docxParas(r.value));
+    } else if (ext === 'txt') {
+      doc.paras = cleanParas(splitPlain(await file.text()));
+    } else if (ext === 'pdf') {
+      await readPdf(file, doc);
+    } else {
+      throw new Error('Open a PDF, Word (.docx), or text file.');
+    }
+    await translateDoc(doc);
+    doc.status = 'ready'; doc.msg = '';
+    if (isTeacher && artifactCap) { addToShelf(doc); toast('Saved to the shelf.'); }
+    else { doc.saved = Date.now(); saveMyDocs(); }
+  } catch (e) {
+    doc.status = 'error'; doc.msg = e?.message || 'This file could not be opened.';
+  }
+  render();
+  return doc;
+}
+function docxParas(html){
+  const dom = new DOMParser().parseFromString(html, 'text/html'); const out = [];
+  dom.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th').forEach(el => {
+    if (el.tagName === 'P' && el.closest('li,td,th')) return;
+    const c = el.cloneNode(true); c.querySelectorAll('ul,ol').forEach(x => x.remove());
+    let t = c.textContent.replace(/\s+/g, ' ').trim(); if (!t) return;
+    let k = /^H\d/.test(el.tagName) ? 'h' : el.tagName === 'LI' ? 'li' : 'p';
+    if (k === 'li' && el.parentElement?.tagName === 'OL' && !/^\d+[.)]/.test(t)) t = ([...el.parentElement.children].indexOf(el) + 1) + '. ' + t;
+    const strong = c.querySelector('strong');
+    if (k === 'p' && strong && strong.textContent.trim() === c.textContent.trim() && t.length < 90) k = 'h';
+    const depth = k === 'li' ? Math.min(3, [...(function*(){ let a = el.parentElement; while (a) { yield a; a = a.parentElement; } })()].filter(a => /^(UL|OL)$/.test(a.tagName)).length - 1) : 0;
+    out.push({en: t, k, ...(depth > 0 && {ind: depth})});
+  });
+  return out;
+}
+function splitPlain(t){
+  t = t.replace(/\r\n?/g, '\n');
+  const blocks = t.split(/\n[ \t]*\n/), ls = t.split('\n').filter(l => l.trim());
+  // Text saved with a line break at the end of every line: blank lines mark the paragraphs, so join the lines inside each one.
+  const wrapped = blocks.length > 1 && ls.length >= blocks.length + 3 && Math.max(...ls.map(l => l.length)) <= 100;
+  return (wrapped ? blocks : t.split('\n')).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).map(en => ({en}));
+}
+
+async function readPdf(file, doc){
+  const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+  const n = pdf.numPages, memo = {};
+  for (let p = 1; p <= n; p++) {
+    doc.msg = `Página ${p} de ${n} / Page ${p} of ${n}`; doc.progress = (p-1)/n*0.6; renderDocStatus(doc);
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    // Font names say which text is bold; the fonts only load once the page's drawing commands have been read.
+    let isBold = null;
+    try {
+      await page.getOperatorList(); const seen = {};
+      isBold = name => {
+        if (name in seen) return seen[name];
+        let b = false;
+        try { const f = page.commonObjs.has(name) ? page.commonObjs.get(name) : null; b = !!f && (f.bold === true || f.black === true || /bold|black|heavy|semibold|demi/i.test(f.name || '')); } catch {}
+        return seen[name] = b;
+      };
+    } catch {}
+    const paras = textToParas(tc.items, page.view, p, isBold, memo);
+    const chars = paras.reduce((a, x) => a + x.en.length, 0);
+    if (chars >= 40) { joinAcrossPages(doc.paras, paras); renderDocBody(doc); continue; }
+    // scanned page
+    const blob = await pageImage(page);
+    if (sample && !sampleOff && sampleImages) {
+      doc.msg = `Leyendo la imagen, página ${p} de ${n} / Reading scanned page ${p} of ${n}`; renderDocStatus(doc);
+      try {
+        const r = await sample.json(
+`This image is one page of a school document for a high school English learner. Read the English text on the page in natural reading order.
+Return JSON {"items":[{"k":"h","en":"...","es":"..."}]} with one item per heading, paragraph, question, answer choice, or list item.
+"k" is "h" for a title or heading, "li" for a numbered question, answer choice, or bullet point, and "p" for a paragraph.
+Add "a": "c" to an item that is centered on the page, such as a title. Add "ind": 1 to an item that is indented under the one before it, such as answer choices under a question.
+Keep the layout of the page: one item for each paragraph, in the same order, and one item for each row of a table with " | " between its cells.
+Keep each paragraph whole: if a paragraph wraps around a picture or continues into another column, join it into one item. Never split one paragraph into several items.
+If the first text on the page continues a sentence or paragraph from the previous page, add "continues": true to that first item.
+Copy the English exactly. Keep blanks as ____.
+Skip page numbers, running headers and footers, copyright and publisher lines, web addresses, and small labels inside pictures or maps.
+"es" translates "en" into Spanish. ${STYLE.es}
+If the page has no readable text, return {"items":[]}.`, {images:[blob], modelTier:'default'});
+        const list = r?.items || r?.paragraphs || [];
+        const got = list.filter(x => x && x.en).map((x, i, a) => ({en: String(x.en).trim(), es: x.es ? String(x.es) : '', k: ['h','p','li'].includes(x.k) ? x.k : undefined, ...(x.a === 'c' && {a: 'c'}), ...(x.ind > 0 && {ind: Math.min(3, x.ind | 0)}), pg: p, edge: i === 0 || i === a.length - 1, cont: !!x.continues && i === 0}));
+        joinAcrossPages(doc.paras, got); renderDocBody(doc); continue;
+      } catch (e) { if (e?.code === 'not_granted') sampleOff = true; }
+    }
+    doc.paras.push({en: '', img: URL.createObjectURL(blob), page: p}); renderDocBody(doc);
+  }
+  doc.paras = cleanParas(doc.paras); renderDocBody(doc);
+}
+// Join the first paragraph of a new page onto the last one when the sentence runs across the page break.
+function joinAcrossPages(all, incoming){
+  if (!incoming.length) return;
+  const last = [...all].reverse().find(x => x.en && !x.edge && !(x.en.length < 160 && FOOT.test(x.en))), first = [...incoming].find(x => !x.edge || x.cont) || incoming[0];
+  const open = last && last.k !== 'h' && !/[.!?:;"”)\]]$/.test(last.en.trim());
+  if (last && first.k !== 'h' && first.k !== 'li' && (first.cont || (open && /^[a-z(“"'‘]/.test(first.en)))) {
+    last.en = /-$/.test(last.en) ? last.en.slice(0, -1) + first.en : last.en + ' ' + first.en;
+    last._es = [last.es || last._es, first.es].filter(Boolean).join(' '); last.es = ''; incoming = incoming.filter(x => x !== first);
+  }
+  all.push(...incoming);
+}
+const FOOT = /(©|\(c\)\s*\d{4}|copyright|all rights reserved|savvas|pearson|learning company|^page\s*\d+|^p\.\s*\d+$|^\d+$|^\d+\s*(of|de|\/)\s*\d+$|https?:\/\/|www\.|\.com\b)/i;
+const normLine = t => t.toLowerCase().replace(/\d+/g, '#').replace(/[^a-z#]+/g, ' ').trim();
+function guessKind(t){
+  t = (t || '').trim();
+  if (/^(\d+[.)]|[•●▪◦\-–]|[A-Da-d][.)])\s/.test(t)) return 'li';
+  if (t.length < 70 && !/[.?!:,;]$/.test(t) && t.split(/\s+/).length <= 10) return 'h';
+  return 'p';
+}
+function cleanParas(paras){
+  const counts = {};
+  paras.forEach(p => { if (p.en && p.en.length < 120) { const k = normLine(p.en); counts[k] = (counts[k] || 0) + 1; } });
+  const kept = paras.filter(p => {
+    if (!p.en) return !!p.img;
+    const t = p.en.trim();
+    if (!/[A-Za-z]{2}/.test(t)) return false;
+    if (t.length < 160 && FOOT.test(t)) return false;
+    const c = counts[normLine(t)] || 0;
+    if (t.length < 120 && p.k !== 'li' && (p.edge ? c >= 2 : (p.edge === undefined && c >= 3 && t.length < 60))) return false;
+    return true;
+  });
+  const out = [];
+  for (const p of kept) {
+    const prev = out[out.length - 1]; const k = p.k || (p.en ? guessKind(p.en) : undefined);
+    if (prev && prev.en && p.en && (prev.k || guessKind(prev.en)) === 'p' && k !== 'h' && k !== 'li' && !p.row && !prev.row && p.a === prev.a
+        && !/[.!?:;"”)\]]$/.test(prev.en.trim()) && /^[a-z(“"'‘]/.test(p.en.trim())) {
+      prev.en = /-$/.test(prev.en) ? prev.en.slice(0, -1) + p.en.trim() : prev.en + ' ' + p.en.trim();
+      prev._es = [prev.es || prev._es, p.es].filter(Boolean).join(' '); prev.es = ''; continue;
+    }
+    out.push({...p, k});
+  }
+  return out;
+}
+function pageImage(page){
+  const v1 = page.getViewport({scale:1}); const scale = Math.min(2.2, 1500 / v1.width);
+  const vp = page.getViewport({scale}); const c = document.createElement('canvas');
+  c.width = vp.width; c.height = vp.height;
+  return page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise.then(() => new Promise(res => c.toBlob(res, 'image/jpeg', 0.85)));
+}
+// Turn the positioned text of one PDF page into rows that keep the page's own layout:
+// paragraphs, headings, list items with their indent, centered titles, and table rows.
+function textToParas(items, view, pg, isBold, memo = {}){
+  const X0 = view ? view[0] : 0, Y0 = view ? view[1] : 0, vw = view ? view[2] - view[0] : 612, vh = view ? view[3] - view[1] : 792;
+  const LABEL = /^(\d+[.)]|[•●▪◦■□○\-–*]|[A-Za-z][.)])$/, bullet = /^(\d+[.)]|[•●▪◦■□○\-–]|[A-Da-d][.)])\s/;
+  // 1. Lines. A wide sideways gap inside a line starts a new segment (a table cell, a tab stop, or the gutter between two columns).
+  let raw = [], cur = null, seg = null;
+  for (const it of items) {
+    if (typeof it.str !== 'string' || !it.str.trim()) continue;
+    const tr = it.transform; if (Math.abs(tr[1]) > Math.abs(tr[0])) continue;   // text turned on its side
+    const x = tr[4] - X0, y = tr[5] - Y0, h = Math.abs(tr[3]) || it.height || 10, w = it.width || 0;
+    const n = it.str.trim().length, b = isBold ? isBold(it.fontName) : false;
+    if (!cur || Math.abs(y - cur.y) > Math.max(h, cur.h) * 0.5 || x < seg.x1 - h * 3) { cur = {y, h, segs: []}; raw.push(cur); seg = null; }
+    const gap = seg ? x - seg.x1 : 0;
+    if (!seg || gap > Math.max(h * 2.5, vw * 0.04)) { seg = {x0: x, x1: x + w, text: it.str, n, bn: b ? n : 0}; cur.segs.push(seg); }
+    else {
+      seg.text += (gap > h * 0.15 && !/\s$/.test(seg.text) && !/^\s/.test(it.str) ? ' ' : '') + it.str;
+      seg.x1 = Math.max(seg.x1, x + w); seg.n += n; if (b) seg.bn += n;
+    }
+    cur.h = Math.max(cur.h, h);
+  }
+  for (const l of raw) {   // a list number or bullet set far from its text is still one piece
+    if (l.segs.length > 1 && LABEL.test(l.segs[0].text.trim())) {
+      const a = l.segs.shift(), b = l.segs[0];
+      b.text = a.text.trim() + ' ' + b.text; b.x0 = a.x0; b.n += a.n; b.bn += a.bn;
+    }
+  }
+  // 2. Two columns printed side by side: read the left column first, then the right.
+  const multi = raw.filter(l => l.segs.length > 1); let gx = null;
+  if (multi.length >= 6) {
+    let best = 0;
+    for (const l of multi) for (let i = 0; i < l.segs.length - 1; i++) {
+      const c = (l.segs[i].x1 + l.segs[i + 1].x0) / 2; if (c < vw * 0.3 || c > vw * 0.7) continue;
+      const prose = multi.filter(m => m.segs.length === 2 && m.segs[0].x1 < c && m.segs[1].x0 > c && m.segs[0].n >= 18 && m.segs[1].n >= 18).length;
+      if (prose > best) { best = prose; gx = c; }
+    }
+    if (best < 6 || best < multi.length * 0.6) gx = null;
+  }
+  if (gx !== null) {
+    const out = []; let L = [], R = [];
+    const flush = () => { out.push(...L, ...R); L = []; R = []; };
+    for (const l of raw) {
+      const left = l.segs.filter(s => s.x1 <= gx + 2), right = l.segs.filter(s => s.x0 >= gx - 2);
+      if (left.length + right.length < l.segs.length) { flush(); out.push(l); continue; }   // a title or line that runs across both columns
+      if (left.length) L.push({y: l.y, h: l.h, segs: left}); if (right.length) R.push({y: l.y, h: l.h, segs: right});
+    }
+    flush(); raw = out;
+  }
+  const lines = raw.map(l => {
+    const n = l.segs.reduce((a, s) => a + s.n, 0), bn = l.segs.reduce((a, s) => a + s.bn, 0);
+    return {y: l.y, h: l.h, x0: l.segs[0].x0, x1: l.segs[l.segs.length - 1].x1, n, bold: n > 0 && bn > n * 0.8, row: l.segs.length > 1,
+      text: l.segs.map(s => s.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' | ')};
+  }).filter(l => l.text);
+  if (!lines.length) return [];
+  // 3. Page measurements: usual text size, usual line spacing, left and right edges of the text.
+  const isEdge = l => l.y > vh * 0.92 || l.y < vh * 0.07;
+  const body = lines.filter(l => !isEdge(l)), pool = body.length ? body : lines;
+  const byH = [...pool].sort((a, b) => a.h - b.h); let acc = 0; const half = pool.reduce((a, l) => a + l.n, 0) / 2;
+  let med = byH[byH.length - 1].h; for (const l of byH) { acc += l.n; if (acc >= half) { med = l.h; break; } }
+  const gaps = [];
+  for (let i = 1; i < lines.length; i++) { const a = lines[i - 1], b = lines[i], g = a.y - b.y; if (Math.abs(a.h - b.h) < 1 && g > a.h * 0.6 && g < a.h * 3) gaps.push(g); }
+  gaps.sort((a, b) => a - b);
+  const g0 = gaps.length >= 3 ? gaps[Math.floor(gaps.length * 0.25)] : med * 1.2;
+  const xs = pool.map(l => l.x0).sort((a, b) => a - b), lm = xs[Math.floor(xs.length * 0.1)], rm = Math.max(...pool.map(l => l.x1));
+  // Blocks: runs of lines that sit together (one column, or one stretch of the page). Margins and indents are measured inside a block.
+  let blk = 0;
+  lines.forEach((l, i) => { const a = lines[i - 1]; if (a && (a.y - l.y < -2 || a.y - l.y > Math.max(a.h, l.h) * 4 || Math.abs(a.x0 - l.x0) > vw * 0.12)) blk++; l.blk = blk; });
+  const left = {}; lines.forEach(l => { left[l.blk] = Math.min(left[l.blk] ?? Infinity, l.x0); });
+  // A page with only a few lines cannot show where the right margin is, so it borrows the margin from the pages before it.
+  const sparse = pool.length < 8 && gx === null && memo.rm && !memo.cols && memo.vw === vw;
+  if (!sparse) { memo.rm = rm; memo.vw = vw; memo.cols = gx !== null || blk > 0 && pool.some(l => l.x0 > lm + vw * 0.3 && l.n > 30 && !l.row); }
+  // Verse, an address, or a list of short lines: the lines stop well short of the margin and almost all start with a capital. Each line stays its own row.
+  const verse = {};
+  if (gx === null) for (let b = 0; b <= blk; b++) {
+    const ls = lines.filter(l => l.blk === b && !l.row && Math.abs(l.h - med) < 1.5);
+    verse[b] = ls.length >= 3 && Math.max(...ls.map(l => l.x1)) < lm + (vw - 2 * lm) * 0.75 && !(memo.cols && !sparse)
+      && ls.filter(l => /^[¿¡"“‘'(]*\p{Lu}/u.test(l.text)).length >= ls.length * 0.7;
+  }
+  const rightOf = l => Math.max(...lines.filter(m => m.blk === l.blk && Math.abs(m.h - l.h) < 1).map(m => m.x1), l.x1, sparse ? memo.rm : 0, verse[l.blk] ? vw - lm : 0);
+  const centered = l => gx === null && !l.row && l.x0 - lm > vw * 0.06 && rm - l.x1 > vw * 0.06
+    && (Math.abs((l.x0 + l.x1) / 2 - (lm + rm) / 2) < vw * 0.025 || Math.abs((l.x0 + l.x1) / 2 - vw / 2) < vw * 0.025);
+  // The last line of a paragraph stops short: the first word of the next line would have fit on it.
+  const fits = (a, b) => { const cw = (b.x1 - b.x0) / Math.max(1, b.text.length); return a.x1 + cw * (b.text.split(' ')[0].length + 1.5) < rightOf(a) - cw * 0.5; };
+  const level = (x, b) => Math.max(0, Math.min(3, Math.floor((x - left[b]) / (med * 2.4) + 0.35)));
+  const TERM = /[.!?:;]["”’»)\]]*$/;
+  // 4. Paragraphs.
+  const paras = []; let buf = null, prev = null;
+  const push = () => {
+    if (!buf) return;
+    const ind = buf.a || buf.k === 'h' ? 0 : buf.k === 'li' ? level(buf.x, buf.blk) : (buf.lines >= 2 || buf.minX - left[buf.blk] > med * 3 ? level(buf.minX, buf.blk) : 0);
+    paras.push({en: buf.en, pg, edge: buf.edge, k: buf.k, ...(buf.hl && buf.k === 'h' && {hl: 1}), ...(buf.a && {a: buf.a}), ...(ind && {ind}), ...(buf.row && {row: 1})});
+  };
+  for (const ln of lines) {
+    const t = ln.text, bul = bullet.test(t), cen = centered(ln);
+    let brk = !buf, tight = false;
+    if (!brk) {
+      const gapY = prev.y - ln.y, hh = Math.max(prev.h, ln.h);
+      tight = gapY >= -2 && gapY <= Math.max(g0 * 1.35, g0 + hh * 0.3) && Math.abs(ln.h - prev.h) <= 1.5 && ln.bold === prev.bold;   // no space above this line
+      brk = gapY < -2 || gapY > Math.max(g0 * 1.35, g0 + hh * 0.3)                    // a jump up to a new column, or extra space between paragraphs
+        || bul || ln.row || prev.row || Math.abs(ln.h - prev.h) > 1.5 || ln.bold !== prev.bold
+        || isEdge(ln) !== isEdge(prev) || Math.abs(ln.x0 - prev.x0) > med * 8 || cen !== prev.cen
+        || (!cen && buf.lines >= 2 && Math.abs(ln.x0 - prev.x0) > hh * 0.8)          // the first line of the next paragraph is indented
+        || (!cen && ln.h <= med * 1.18 && (TERM.test(prev.text) || g0 > hh * 1.6 || /^[¿¡"“‘'(]*[\p{Lu}\p{N}]/u.test(t)) && fits(prev, ln));   // the line before stopped short: a new paragraph, or a line of a poem or an address
+    }
+    if (brk) {
+      if (tight && buf && !buf.k) buf.k = 'p';   // lines packed together are text, not headings
+      push();
+      const head = !bul && !ln.row && t.length < 90 && (ln.h > med * 1.18 || (ln.bold && !/[.,;]$/.test(t)) || (cen && t.length < 60 && !/[.,;]$/.test(t)));
+      buf = {en: t, edge: isEdge(ln), k: bul ? 'li' : head ? 'h' : ln.row || tight ? 'p' : undefined, hl: ln.h >= med * 1.45, a: cen ? 'c' : '', row: ln.row, x: ln.x0, minX: ln.x0, lines: 1, blk: ln.blk};
+    } else {
+      buf.en = /[a-z]-$/.test(buf.en) && /^[a-z]/.test(t) ? buf.en.slice(0, -1) + t : buf.en + ' ' + t;
+      buf.lines++; buf.minX = Math.min(buf.minX, ln.x0);
+      if (buf.k === 'h' && buf.en.length > 120) buf.k = 'p';
+    }
+    ln.cen = cen; prev = ln;
+  }
+  push();
+  return paras;
+}
+async function translateDoc(doc, {strict = false} = {}){
+  const todo = doc.paras.filter(p => p.en && !p.es);
+  if (!todo.length) return;
+  doc.msg = 'Traduciendo… / Translating…'; renderDocStatus(doc);
+  let chunk = [], size = 0; const chunks = [];
+  for (const p of todo) { if (chunk.length && (size + p.en.length > 2400 || chunk.length >= 20)) { chunks.push(chunk); chunk = []; size = 0; } chunk.push(p); size += p.en.length; }
+  if (chunk.length) chunks.push(chunk);
+  let done = 0, failed = false, tail = [];
+  for (const c of chunks) {
+    // Each part is translated knowing the title and the lines just before it, so names and terms stay the same all the way through.
+    const context = `Title of the document: "${doc.title}".` + (tail.length ? `\nThe text just before this part, with its translation:\n` + tail.map(p => `EN: ${p.en.slice(0, 320)}\nES: ${p.es.slice(0, 380)}`).join('\n') : '');
+    const out = await translateList(c.map(p => p.en), 'en', 'es', {context, strict});
+    if (!out) { failed = true; break; }
+    c.forEach((p, i) => p.es = out[i]);
+    tail = c.filter(p => p.es).slice(-2);
+    done++; doc.progress = 0.6 + 0.4 * done / chunks.length; renderDocBody(doc); renderDocStatus(doc);
+  }
+  if (failed) { todo.forEach(p => { if (!p.es && p._es) p.es = p._es; }); doc.noTranslate = todo.some(p => !p.es); }
+  return !failed;
+}
+
+/* ---------- speech ---------- */
+const TTS = {gen: 0, timer: null, now: null, btn: null};
+let voices = [];
+function loadVoices(){ try { voices = speechSynthesis.getVoices(); } catch {} }
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+const langOf = v => v.lang.replace('_','-').toLowerCase();
+function voicesFor(lang){ return voices.filter(v => langOf(v).startsWith(lang)); }
+function voiceScore(v, lang){
+  const n = v.name, l = langOf(v); let s = 0;
+  if (/natural|neural|online|enhanced|premium/i.test(n)) s += 8;
+  if (/google/i.test(n)) s += 6;
+  if (/aria|jenny|ava|guy|samantha|allison|evan|joelle|nicky|paloma|dalia|elvira|monica|paulina|sabina/i.test(n)) s += 3;
+  if (/espeak|robot|novelty|whisper|zarvox|bad news|bells|bubbles|cellos|trinoids|albert|jester|organ|superstar|boing|wobble/i.test(n)) s -= 20;
+  const regions = lang === 'es' ? ['es-us','es-mx','es-419'] : ['en-us'];
+  if (regions.some(r => l.startsWith(r))) s += 2;
+  return s;
+}
+function voiceFor(lang){
+  const pool = voicesFor(lang); if (!pool.length) return null;
+  const chosen = store.get('lc-voice-' + lang, null);
+  const pick = chosen && pool.find(v => v.voiceURI === chosen || v.name === chosen);
+  if (pick) return pick;
+  return [...pool].sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang))[0];
+}
+const SAMPLE = {en: 'Hello! I will read your document with you.', es: '¡Hola! Voy a leer tu documento contigo.'};
+function openVoices(){
+  stopAll(); closePop(); loadVoices();
+  const sc = document.createElement('div'); sc.className = 'scrim';
+  const block = lang => {
+    const pool = [...voicesFor(lang)].sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang));
+    const cur = voiceFor(lang);
+    const opts = pool.map(v => `<option value="${esc(v.voiceURI)}" ${cur && cur.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+    return `<div class="pane ${lang}"><div class="ph"><b>${lang === 'en' ? 'English' : 'Español'}</b></div>
+      ${pool.length ? `<select id="voice-${lang}" class="vsel" aria-label="${lang === 'en' ? 'English voice' : 'Voz en español'}">${opts}</select>
+      <button class="hugebtn ${lang}" data-tryvoice="${lang}"><span class="c">${IC.play}</span><span>Probar<small>Try it</small></span></button>`
+      : `<p class="note">No ${lang === 'en' ? 'English' : 'Spanish'} voices are installed on this device.</p>`}</div>`;
+  };
+  sc.innerHTML = `<div class="modal" role="dialog" aria-label="Voz / Voice">
+    <button class="x" aria-label="Cerrar / Close">${IC.x}</button>
+    <h2>Voz <span class="label-en">/ Voice</span></h2>
+    <div class="voicegrid">${block('en')}${block('es')}</div>
+    <p class="note">Voices come from this device, so the list is different on each computer. Voices marked Natural, Online, or Google usually sound best. Some of them highlight by estimated timing, so the highlighted word can run a little ahead or behind.</p></div>`;
+  document.body.append(sc);
+  const close = () => { stopAll(); sc.remove(); };
+  sc.querySelector('.x').onclick = close;
+  sc.onclick = e => { if (e.target === sc) close(); };
+  sc.querySelectorAll('.vsel').forEach(s => s.onchange = () => { const l = s.id.slice(6); store.set('lc-voice-' + l, s.value); sayText(SAMPLE[l], l); });
+  sc.querySelectorAll('[data-tryvoice]').forEach(b => b.onclick = e => { e.stopPropagation(); sayText(SAMPLE[b.dataset.tryvoice], b.dataset.tryvoice); });
+}
+function clearSent(){
+  document.querySelectorAll('.s.on, .s.pair').forEach(x => x.classList.remove('on', 'pair'));
+  document.querySelectorAll('.cell.active').forEach(c => c.classList.remove('active'));
+  TTS.sent = null;
+}
+// The word being read gets the box. Its sentence is banded, and the matching sentence in the other language is banded too.
+function setNow(span){
+  if (TTS.now) TTS.now.classList.remove('now');
+  TTS.now = span;
+  if (!span) { clearSent(); return; }
+  span.classList.add('now');
+  const s = span.closest('.s');
+  if (!s || s !== TTS.sent) {
+    clearSent(); TTS.sent = s; if (s) s.classList.add('on');
+    const cell = span.closest('.cell');
+    if (cell) {
+      const mates = [...cell.parentElement.querySelectorAll(`.cell[data-i="${cell.dataset.i}"]`)];
+      mates.forEach(c => c.classList.add('active'));
+      const other = mates.find(c => c !== cell);
+      const mine = [...cell.querySelectorAll('.s')], theirs = other ? [...other.querySelectorAll('.s')] : [];
+      if (s && theirs.length) {
+        let k = mine.indexOf(s);
+        if (mine.length !== theirs.length) {   // the sentence counts differ: go by how far through the paragraph we are
+          const len = a => a.reduce((n, x) => n + x.textContent.length, 0);
+          const at = (len(mine.slice(0, k)) + s.textContent.length / 2) / Math.max(1, len(mine)) * len(theirs);
+          let run = 0; k = theirs.length - 1;
+          for (let j = 0; j < theirs.length; j++) { run += theirs[j].textContent.length; if (at <= run) { k = j; break; } }
+        }
+        theirs[k].classList.add('pair');
+      }
+    }
+  }
+  const r = span.getBoundingClientRect(); const m = $('#main').getBoundingClientRect();
+  if (r.top < m.top + 90 || r.bottom > m.bottom - 30) span.scrollIntoView({block:'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+function setPlaying(on){
+  TTS.playing = on;
+  const b = $('#stopTile'); if (b) b.disabled = !on;
+  const f = $('#stopFloat'); if (f) f.hidden = !on;
+  if (!on && TTS.btn) { TTS.btnTarget.innerHTML = TTS.btnHTML; TTS.btn.classList.remove('playing'); TTS.btn = null; }
+}
+function claimBtn(btn){
+  if (!btn) return;
+  const target = btn.querySelector('.c') || btn;
+  TTS.btn = btn; TTS.btnTarget = target; TTS.btnHTML = target.innerHTML;
+  target.innerHTML = IC.stop; btn.classList.add('playing');
+}
+function stopAll(){
+  TTS.gen++; clearTimeout(TTS.timer);
+  try { speechSynthesis.cancel(); } catch {}
+  setNow(null); setPlaying(false);
+}
+// One spoken chunk per sentence, so the voice pauses where the sentence ends and the highlight starts fresh each time.
+function chunkSpans(spans){
+  const groups = []; let g = [], cur = null;
+  for (const s of spans) {
+    const p = s.closest('.s') || s.parentElement;
+    if (g.length && p !== cur) { groups.push(g); g = []; }
+    cur = p; g.push(s);
+    const t = s.textContent;
+    if ((/[;:]["”’)]*$/.test(t) && g.length > 2) || (/,["”’)]*$/.test(t) && g.length >= 12) || g.length >= 22) { groups.push(g); g = []; }
+  }
+  if (g.length) groups.push(g);
+  return groups;
+}
+async function readSpans(spans, lang, btn){
+  if (!('speechSynthesis' in window)) { toast('Read aloud is not available in this browser.'); return; }
+  spans = spans.filter(s => clean(s.textContent));
+  stopAll(); const g = ++TTS.gen; setPlaying(true); claimBtn(btn);
+  for (const grp of chunkSpans(spans)) { if (g !== TTS.gen) return; await speakChunk(grp, lang, g); }
+  if (g === TTS.gen) { setNow(null); setPlaying(false); }
+}
+function speakChunk(spans, lang, g){
+  return new Promise(res => {
+    let text = ''; const starts = [];
+    spans.forEach((s, i) => { if (i) text += ' '; starts.push(text.length); text += s.textContent; });
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voiceFor(lang); u.lang = v ? v.lang : (lang === 'es' ? 'es-US' : 'en-US'); if (v) u.voice = v;
+    u.rate = state.speed;
+    let boundary = false, fb = null;
+    const mark = i => { if (g === TTS.gen && spans[i]) setNow(spans[i]); };
+    u.onboundary = e => {
+      if (e.name && e.name !== 'word') return;
+      boundary = true; clearTimeout(fb); clearTimeout(TTS.timer);
+      let lo = 0, hi = starts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= e.charIndex) lo = mid; else hi = mid - 1; }
+      mark(lo);
+    };
+    u.onstart = () => {
+      mark(0);
+      // Some voices never send word events; step through words on a timer instead.
+      fb = setTimeout(() => { if (boundary) return; let i = 0;
+        const step = () => { if (g !== TTS.gen || boundary) return; i++; if (i >= spans.length) return; mark(i);
+          TTS.timer = setTimeout(step, (spans[i].textContent.length + 2) * 62 / state.speed); };
+        TTS.timer = setTimeout(step, Math.max(0, (spans[0].textContent.length + 2) * 62 / state.speed - 250));
+      }, 250);
+    };
+    const done = () => { clearTimeout(fb); clearTimeout(TTS.timer); res(); };
+    u.onend = done; u.onerror = done;
+    speechSynthesis.speak(u);
+  });
+}
+function sayText(text, lang){
+  if (!text || !('speechSynthesis' in window)) return;
+  stopAll(); const g = TTS.gen; setPlaying(true);
+  const u = new SpeechSynthesisUtterance(text); const v = voiceFor(lang);
+  u.lang = v ? v.lang : (lang === 'es' ? 'es-US' : 'en-US'); if (v) u.voice = v; u.rate = state.speed;
+  u.onend = u.onerror = () => { if (g === TTS.gen) setPlaying(false); };
+  speechSynthesis.speak(u);
+}
+
+/* ---------- listening (mic) ---------- */
+function listen(lang, btn, onText){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const tip = btn.closest('.modal, .pane')?.querySelector('.tip');
+  const showTip = () => { if (tip) tip.hidden = false; const ta = btn.closest('.modal, .pane')?.querySelector('textarea'); ta?.focus(); };
+  if (!SR) { showTip(); return; }
+  try {
+    const r = new SR(); r.lang = lang === 'es' ? 'es-US' : 'en-US'; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; onText(t); };
+    r.onerror = () => { btn.classList.remove('rec'); showTip(); };
+    r.onend = () => btn.classList.remove('rec');
+    btn.classList.add('rec'); r.start();
+  } catch { btn.classList.remove('rec'); showTip(); }
+}
+const dictationTip = lang => `<div class="tip" hidden><span>${lang==='es'?'Pulsá y hablá':'Press and talk'}</span><span class="key">${IC.search}</span><b>+</b><span class="key">D</span><span>${lang==='es'?'Dictado de Chromebook':'Chromebook dictation'}</span></div>`;
+
+/* ---------- words ---------- */
+const ABBR = /^(mr|mrs|ms|dr|st|sr|sra|srta|jr|prof|vs|etc|no|núm|pág|pp|ej|u\.s|e\.g|i\.e|a\.m|p\.m|ee\.uu|\p{L})\.$/iu;
+function sentenceGroups(toks){
+  const out = []; let cur = [];
+  toks.forEach((t, i) => {
+    cur.push(t);
+    const nx = toks[i + 1]; if (!nx) return;
+    if (!/[.!?…]["”’»)\]]*$/.test(t)) return;
+    const bare = t.replace(/^[^\p{L}\p{N}]+/u, '').replace(/["”’»)\]]+$/, '');
+    if (ABBR.test(bare)) return;                                             // Mr. Dr. Sra. and initials
+    if (cur.length === 1 && /^(\d+|\p{L})[.)]$/u.test(bare)) return;        // a list label such as 1. or A)
+    if (!/^[¿¡"“‘'(«\[]*[\p{Lu}\p{N}]/u.test(nx)) return;                   // the next word does not start a sentence
+    out.push(cur); cur = [];
+  });
+  if (cur.length) out.push(cur);
+  return out;
+}
+// Every word is a tappable span, and every sentence wraps its words, so read aloud can mark the sentence in both languages.
+function wordsHTML(text){
+  const toks = String(text).replace(/_{3,}/g, ' ␣ ').split(/\s+/).filter(Boolean);
+  const w = t => t === '␣' ? '<span class="blank" role="img" aria-label="blank"></span>' : `<span class="w">${esc(t)}</span>`;
+  return sentenceGroups(toks).map(g => `<span class="s">${g.map(w).join(' ')}</span>`).join(' ');
+}
+const clean = w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+function saveWord(entry){
+  const key = (entry.en + '|' + entry.es).toLowerCase();
+  if (state.words.some(w => (w.en + '|' + w.es).toLowerCase() === key)) return false;
+  state.words.unshift({...entry, id: uid(), at: Date.now()}); store.set('lc-words', state.words); return true;
+}
+const picURL = q => 'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=' + encodeURIComponent(q);
+
+let popEl = null;
+function closePop(){ popEl?.remove(); popEl = null; }
+async function openWordPop(span){
+  closePop();
+  const lang = span.closest('[data-lang]')?.dataset.lang || 'en';
+  const word = clean(span.textContent); if (!word) return;
+  const sentence = span.closest('.s')?.textContent || span.closest('.txt, .target')?.textContent || word;
+  const other = lang === 'en' ? 'es' : 'en';
+  const docSec = span.closest('[data-doc]'), cell = span.closest('.cell');
+  const mate = cell ? cell.parentElement.querySelector(`.cell[data-i="${cell.dataset.i}"][data-lang="${other}"] .txt:not(.pending)`)?.textContent || '' : '';
+  const p = document.createElement('div'); p.className = 'pop'; p.setAttribute('role','dialog');
+  p.innerHTML = `<button class="x" aria-label="Cerrar / Close">${IC.x}</button>
+    <div class="pair ${lang}"><button class="round ${lang}" data-say="${lang}" aria-label="Escuchar / Listen">${IC.speaker}</button><span class="big">${esc(word)}</span></div>
+    <div class="pair ${other}"><button class="round ${other}" data-say="${other}" aria-label="Escuchar / Listen" disabled>${IC.speaker}</button><span class="big m"><span class="shimmer" style="width:120px"></span></span></div>
+    <div class="acts"><a class="link" target="_blank" rel="noopener" href="${picURL(word)}">${IC.image}<span>Foto / Picture</span></a>
+    <button class="btn" data-save>${IC.star}<span>Guardar / Save</span></button>
+    ${docSec ? `<button class="btn" data-from>${IC.play}<span>Leer desde aquí / Read from here</span></button>` : ''}</div>`;
+  document.body.append(p); popEl = p;
+  const r = span.getBoundingClientRect(); const pw = p.offsetWidth, ph = p.offsetHeight;
+  let left = Math.min(Math.max(16, r.left + r.width/2 - pw/2), innerWidth - pw - 16);
+  let top = r.bottom + 10; if (top + ph > innerHeight - 16) top = Math.max(16, r.top - ph - 10);
+  p.style.left = left + 'px'; p.style.top = top + 'px';
+  let meaning = null;
+  p.querySelector('.x').onclick = closePop;
+  p.querySelector(`[data-say="${lang}"]`).onclick = () => sayText(word, lang);
+  const mBtn = p.querySelector(`[data-say="${other}"]`);
+  mBtn.onclick = () => meaning && sayText(meaning, other);
+  p.querySelector('[data-save]').onclick = e => {
+    const entry = lang === 'en' ? {en: word, es: meaning || ''} : {es: word, en: meaning || ''};
+    const b = e.currentTarget; const ok = saveWord(entry);
+    b.innerHTML = `${IC.starf}<span>${ok ? 'Guardada / Saved' : 'Ya está / Already saved'}</span>`;
+  };
+  const from = p.querySelector('[data-from]');
+  if (from) from.onclick = () => { const all = [...docSec.querySelectorAll(`[data-lang="${lang}"] .w`)]; closePop(); readSpans(all.slice(Math.max(0, all.indexOf(span))), lang); };
+  sayText(word, lang);
+  meaning = await wordMeaning(word, sentence, lang, mate);
+  if (popEl !== p) return;
+  const m = p.querySelector('.m');
+  if (meaning) {
+    m.textContent = meaning; mBtn.disabled = false;
+    if (lang === 'es') p.querySelector('.link').href = picURL(meaning);
+  } else { m.innerHTML = `<span class="label-en">—</span>`; }
+}
+
+/* ---------- selection read button ---------- */
+let selBtn = null, selTimer = null;
+function hideSel(){ selBtn?.remove(); selBtn = null; }
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selTimer);
+  selTimer = setTimeout(() => {
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) { hideSel(); return; }
+    const r = sel.getRangeAt(0);
+    const host = (r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement);
+    const col = host?.closest('[data-col]') || host?.closest('.cell')?.parentElement;
+    const lang = host?.closest('[data-lang]')?.dataset.lang || r.startContainer.parentElement?.closest('[data-lang]')?.dataset.lang;
+    if (!lang || !host.closest('#main')) { hideSel(); return; }
+    const spans = [...document.querySelectorAll(`#main [data-lang="${lang}"] .w`)].filter(s => r.intersectsNode(s));
+    if (!spans.length) { hideSel(); return; }
+    hideSel();
+    const b = document.createElement('button'); b.className = 'selplay';
+    b.style.background = lang === 'en' ? 'var(--en)' : 'var(--es)';
+    b.innerHTML = `<span class="c">${IC.play}</span>${lang === 'en' ? 'Leer esto / Read this' : 'Leer esto'}`;
+    b.onmousedown = e => e.preventDefault();
+    b.onclick = () => { hideSel(); readSpans(spans, lang); };
+    document.body.append(b); selBtn = b;
+    const rect = r.getBoundingClientRect();
+    let top = rect.bottom + 10; if (top > innerHeight - 70) top = rect.top - 60;
+    b.style.top = Math.max(10, top) + 'px';
+    b.style.left = Math.min(Math.max(16, rect.left), innerWidth - b.offsetWidth - 16) + 'px';
+  }, 220);
+});
+
+/* ---------- echo practice ---------- */
+function splitSentences(t){ return (t.match(/[^.!?]+[.!?]+["”’)]*|[^.!?]+$/g) || [t]).map(s => s.trim()).filter(Boolean); }
+function openEcho(text){
+  stopAll(); closePop();
+  const sents = splitSentences(text); let idx = 0;
+  const sc = document.createElement('div'); sc.className = 'scrim';
+  sc.innerHTML = `<div class="modal" role="dialog" aria-label="Tu turno / Your turn">
+    <button class="x" aria-label="Cerrar / Close">${IC.x}</button>
+    <h2>Tu turno <span class="label-en">/ Your turn</span></h2>
+    <div class="target" data-lang="en"></div>
+    <div class="navrow"><button class="round en" data-prev aria-label="Anterior / Back">${IC.prev}</button><span class="label-en count"></span><button class="round en" data-next aria-label="Siguiente / Next">${IC.next}</button></div>
+    <div class="echo-acts">
+      <button class="hugebtn en" data-model><span class="c">${IC.play}</span><span>Escuchá<small>Listen</small></span></button>
+      <button class="hugebtn es" data-mic><span class="c">${IC.mic}</span><span>Repetí<small>Say it</small></span></button>
+      <button class="hugebtn ok" data-check><span class="c">${IC.check}</span><span>Revisar<small>Check</small></span></button>
+    </div>
+    ${dictationTip('en')}
+    <textarea id="echoText" placeholder="Lo que dijiste / What you said" aria-label="What you said"></textarea>
+    <div class="dots" aria-live="polite"></div>
+  </div>`;
+  document.body.append(sc);
+  const tgt = sc.querySelector('.target'), ta = sc.querySelector('textarea'), dots = sc.querySelector('.dots');
+  const show = () => {
+    tgt.innerHTML = wordsHTML(sents[idx]); ta.value = ''; dots.innerHTML = '';
+    sc.querySelector('.count').textContent = `${idx + 1} / ${sents.length}`;
+    sc.querySelector('[data-prev]').disabled = idx === 0; sc.querySelector('[data-next]').disabled = idx === sents.length - 1;
+  };
+  const check = () => {
+    const said = ta.value.toLowerCase().split(/\s+/).map(clean).filter(Boolean);
+    const pool = [...said]; let hit = 0; const ws = [...tgt.querySelectorAll('.w')];
+    ws.forEach(w => { const k = clean(w.textContent).toLowerCase(); const j = pool.indexOf(k); w.classList.remove('got','miss'); if (k && j >= 0) { pool.splice(j,1); w.classList.add('got'); hit++; } else if (k) w.classList.add('miss'); });
+    dots.innerHTML = ws.map(w => `<i class="${w.classList.contains('got') ? 'on' : ''}"></i>`).join('') + `<span class="label-en">&nbsp;${hit} / ${ws.length}</span>`;
+  };
+  const close = () => { stopAll(); sc.remove(); };
+  sc.querySelector('.x').onclick = close;
+  sc.onclick = e => { if (e.target === sc) close(); };
+  sc.querySelector('[data-prev]').onclick = () => { idx = Math.max(0, idx - 1); show(); };
+  sc.querySelector('[data-next]').onclick = () => { idx = Math.min(sents.length - 1, idx + 1); show(); };
+  sc.querySelector('[data-model]').onclick = e => { if (TTS.btn === e.currentTarget) { stopAll(); return; } readSpans([...tgt.querySelectorAll('.w')], 'en', e.currentTarget); };
+  sc.querySelector('[data-mic]').onclick = e => listen('en', e.currentTarget, t => { ta.value = t; });
+  sc.querySelector('[data-check]').onclick = check;
+  tgt.addEventListener('click', e => { const w = e.target.closest('.w'); if (w) openWordPop(w); });
+  show();
+}
+
+/* ---------- views ---------- */
+function openTab(id){ if (!state.tabs.includes(id)) state.tabs.push(id); state.view = id; render(); }
+function closeTab(id){
+  stopAll(); state.tabs = state.tabs.filter(t => t !== id);
+  if (state.view === id) state.view = state.tabs[state.tabs.length - 1] || 'shelf';
+  render();
+}
+function navHTML(){
+  const t = (v, ic, es, en) => `<button class="tile" data-nav="${v}" aria-pressed="${state.view === v}">${IC[ic]}<span class="es-l">${es}</span><span class="en-l">${en}</span></button>`;
+  return t('shelf','shelf','Estante','Shelf')
+    + `<button class="tile" data-nav="open">${IC.open}<span class="es-l">Abrir</span><span class="en-l">Open file</span></button>`
+    + t('speak','chat','Hablar','Speak')
+    + t('words','star','Mis palabras','My Words')
+    + `<button class="tile" data-voices>${IC.speaker}<span class="es-l">Voz</span><span class="en-l">Voice</span></button>`
+    + `<label class="speed" title="Velocidad / Speed"><span>${IC.slow}</span><input id="speed" type="range" min="0.5" max="1.2" step="0.1" value="${state.speed}" aria-label="Velocidad / Speed"><span>${IC.fast}</span></label>`
+    + `<button class="tile stopbig" id="stopTile" disabled>${IC.stop}<span class="es-l">Parar</span><span class="en-l">Stop</span></button>`;
+}
+function tabsHTML(){
+  return state.tabs.map(id => { const d = state.docs[id]; return `<div class="tab" role="tab" aria-selected="${state.view === id}"><button class="t" data-tab="${id}" title="${esc(d.title)}">${esc(d.title)}</button><button class="x" data-close="${id}" aria-label="Cerrar / Close">${IC.x}</button></div>`; }).join('');
+}
+function shelfHTML(){
+  const items = state.shelf;
+  let h = `<section class="view"><div class="shelf-head"><div><h1>Estante <span class="label-en">/ Shelf</span></h1><p class="sub">Tocá un documento para leer. <span class="label-en">Tap a document to read.</span></p></div>
+    <button class="btn primary" data-nav="open">${IC.open}<span>Abrir mi archivo / Open my file</span></button></div>`;
+  if (!items.length) h += `<div class="empty">El estante está vacío. <span class="label-en">The shelf is empty.</span></div>`;
+  else h += `<div class="cards">` + items.map(d => `<div class="card" role="button" tabindex="0" data-shelf="${d.id}">
+      <span class="doc-ico" aria-hidden="true"><i></i><i></i></span>
+      <span class="name">${esc(d.title)}</span>
+      <span class="meta">${d.example ? '<span class="example">Ejemplo / Example</span>' : (d.added ? new Date(d.added).toLocaleDateString('es-US', {weekday:'long', month:'short', day:'numeric'}) : '')}</span>
+      ${isTeacher ? `<button class="rm" data-rmshelf="${d.id}">Quitar / Remove</button>` : ''}</div>`).join('') + `</div>`;
+  if (isTeacher) {
+    h += `<div class="teacher"><h2>Teacher tools</h2>
+      <div class="row-b"><button class="btn" data-addshelf>${IC.plus}<span>Add documents to the shelf</span></button>
+      ${state.shelfDirty ? `<button class="btn primary" data-saveshelf>${IC.save}<span>${state.saving ? 'Saving…' : 'Save shelf'}</span></button><span class="note">${state.saving ? 'Saving your changes.' : 'Not saved yet. Tap Save shelf.'}</span>` : `<span class="note">All changes saved.</span>`}</div>
+      <p class="note">Any file you open or add here is read, translated, and saved to the shelf automatically, so the student can open it with one tap without signing in to anything. Scanned PDFs take about 20 seconds a page. Use Remove on a card to take it off.</p></div>`;
+  }
+  const mine = Object.values(state.docs).filter(d => !d.fromShelf && d.status === 'ready').sort((a, b) => (b.saved || 0) - (a.saved || 0));
+  if (mine.length) {
+    h += `<div class="teacher"><h2>Mis archivos <span class="label-en">/ My files</span></h2><p class="note">Guardados en esta computadora. <span class="label-en">Saved on this computer.</span></p>
+      <div class="cards">` + mine.map(d => `<div class="card" role="button" tabindex="0" data-mydoc="${d.id}">
+      <span class="doc-ico" aria-hidden="true"><i></i><i></i></span><span class="name">${esc(d.title)}</span>
+      <span class="meta">${d.saved ? new Date(d.saved).toLocaleDateString('es-US', {weekday:'long', month:'short', day:'numeric'}) : ''}</span>
+      <button class="rm" data-rmmine="${d.id}" aria-label="Borrar / Delete">${IC.trash}</button></div>`).join('') + `</div></div>`;
+  }
+  return h + `</section>`;
+}
+function docHTML(d){
+  const rows = d.paras.length ? rowsHTML(d) : (d.status === 'loading' ? `<div class="cell en" style="grid-column:1/-1;border-radius:0 0 16px 16px;border-bottom:2px solid var(--line)"><span class="shimmer" style="width:60%"></span><span class="shimmer" style="width:80%"></span></div>` : '');
+  return `<section class="view" data-doc="${d.id}">
+    <div class="doc-top"><h1>${esc(d.title)}</h1>
+      <span class="sizer"><button class="btn" data-size="-1" aria-label="Letra más pequeña / Smaller text" ${state.size <= 0.86 ? 'disabled' : ''}>A−</button><button class="btn" data-size="1" aria-label="Letra más grande / Larger text" ${state.size >= 1.59 ? 'disabled' : ''}>A+</button></span>
+      ${isTeacher && d.status === 'ready' ? `<button class="btn" data-redo>${IC.swap}<span>Translate again</span></button><button class="btn" data-tidy>${IC.again}<span>Tidy up</span></button><button class="btn ${d.editing ? 'on' : ''}" data-fix>${IC.save}<span>${d.editing ? 'Done fixing' : 'Fix layout'}</span></button>` : ''}
+      ${isTeacher && d.status === 'ready' && !d.fromShelf ? `<button class="btn" data-toshelf="${d.id}">${IC.plus}<span>Add to shelf</span></button>` : ''}</div>
+    ${d.editing ? `<p class="note" style="margin:-4px 0 12px">Fix layout: join rows that were split, delete footers or stray labels, and change a row to a heading, paragraph, or list item. Changes save automatically and the student sees them.</p>` : ''}
+    <div class="status" id="st-${d.id}"></div>
+    <div class="grid" id="gr-${d.id}">
+      <div class="colhead en"><button class="bigplay" data-all="en" aria-label="Leer todo en inglés / Read all English">${IC.play}</button><span class="lang">English<small>Inglés</small></span></div>
+      <div class="colhead es"><button class="bigplay" data-all="es" aria-label="Leer todo en español / Read all Spanish">${IC.play}</button><span class="lang">Español<small>Spanish</small></span></div>
+      ${rows}
+    </div></section>`;
+}
+const KIND_NAME = {h: 'Heading', p: 'Paragraph', li: 'List item'};
+function rowsHTML(d){
+  const last = d.paras.length - 1;
+  return d.paras.map((p, i) => {
+    const endStyle = i === last && !d.editing ? 'border-bottom:2px solid var(--line);border-radius:0 0 16px 16px' : '';
+    const end = endStyle ? ` style="${endStyle}"` : '';
+    if (p.img) return `<div class="cell en" data-i="${i}" style="grid-column:1/-1;${endStyle}"><div><p class="note">Página ${p.page}: es una imagen. Pedile a tu maestra que la ponga en el estante. <span class="label-en">Page ${p.page} is a scanned image. Ask your teacher to add it to the shelf so it can be read aloud.</span></p><img class="pageimg" src="${p.img}" alt="Page ${p.page}"></div></div>`;
+    const k = p.k || guessKind(p.en); const cls = ' k-' + k + (p.hl && k === 'h' ? ' t1' : '') + (p.a === 'c' ? ' a-c' : '') + (p.ind && k !== 'h' ? ' i' + Math.min(3, p.ind) : '');
+    if (d.editing && d.editRow === i) {
+      return `<div class="editor" data-i="${i}">
+        <label>English<textarea id="ed-en">${esc(p.en)}</textarea></label>
+        <label>Español<textarea id="ed-es">${esc(p.es || '')}</textarea></label>
+        <div class="eb"><button class="btn primary" data-edsave="${i}">${IC.check}<span>Save</span></button>
+        <button class="btn" data-edcancel>${IC.x}<span>Cancel</span></button>
+        ${sample && !sampleOff ? `<button class="btn" data-edtrans>${IC.again}<span>Translate the English again</span></button>` : ''}
+        <span class="note">To split this into two rows, leave a blank line where the break goes, in both boxes.</span></div></div>`;
+    }
+    const es = p.es ? `<p class="txt${cls}">${wordsHTML(p.es)}</p>` : (d.noTranslate ? `<p class="txt pending">—</p>` : `<p class="txt"><span class="shimmer" style="width:85%"></span><span class="shimmer" style="width:55%"></span></p>`);
+    const fix = d.editing ? `<div class="fixbar" data-i="${i}">
+        <button class="btn" data-join="${i}" ${i === 0 ? 'disabled' : ''}>${IC.prev}<span>Join with row above</span></button>
+        <button class="btn" data-edit="${i}">${IC.save}<span>Edit or split</span></button>
+        <button class="btn warn" data-del="${i}">${IC.trash}<span>Delete row</span></button>
+        <button class="btn kind" data-kind="${i}" title="Tap to change the row type">Type: ${KIND_NAME[k]}</button></div>` : '';
+    const short = p.en.length < 70, echo = `<button class="mini echo${short ? ' side' : ''}" data-echo="${i}" aria-label="Tu turno / Your turn">${IC.mic}</button>`;
+    return `<div class="cell en" data-lang="en" data-i="${i}"${end}><div class="ctrls"><button class="mini" data-para="${i}" data-l="en" aria-label="Escuchar / Listen">${IC.play}</button>${short ? '' : echo}</div><p class="txt${cls}">${wordsHTML(p.en)}</p>${short ? echo : ''}</div>
+      <div class="cell es" data-lang="es" data-i="${i}"${end}><div class="ctrls"><button class="mini" data-para="${i}" data-l="es" aria-label="Escuchar / Listen" ${p.es ? '' : 'disabled'}>${IC.play}</button></div>${es}</div>${fix}`;
+  }).join('');
+}
+function renderDocBody(d){
+  if (state.view !== d.id) return;
+  const g = $('#gr-' + d.id); if (!g) return;
+  [...g.querySelectorAll('.cell, .fixbar, .editor')].forEach(c => c.remove());
+  g.insertAdjacentHTML('beforeend', rowsHTML(d));
+}
+function renderDocStatus(d){
+  const el = $('#st-' + d.id); if (!el) return;
+  if (d.status === 'loading') el.innerHTML = `<span>${esc(d.msg)}</span><span class="bar"><i style="width:${Math.round(d.progress*100)}%"></i></span>`;
+  else if (d.status === 'error') el.innerHTML = `<span style="color:var(--es)">${esc(d.msg)}</span>`;
+  else if (d.noTranslate) el.innerHTML = `<span>La traducción no está disponible aquí. <span class="label-en">Translation is not available in this view. Shelf documents are already translated.</span></span>`;
+  else el.innerHTML = '';
+}
+function speakHTML(){
+  const from = state.spFrom || 'es', to = from === 'es' ? 'en' : 'es';
+  const N = {es: ['Español', 'Spanish'], en: ['English', 'Inglés']};
+  const talk = {es: ['Hablá', 'Talk'], en: ['Talk', 'Hablá']};
+  const sub = from === 'es'
+    ? 'Hablá en español. Mirá el inglés. <span class="label-en">Talk in Spanish, see it in English.</span>'
+    : 'Hablá en inglés. Mirá el español. <span class="label-en">Talk in English, see it in Spanish.</span>';
+  const enText = from === 'en' ? state.spIn : state.spOut;
+  return `<section class="view"><div class="shelf-head"><div><h1>Hablar <span class="label-en">/ Speak</span></h1><p class="sub">${sub}</p></div></div>
+    <div class="speak">
+      <div class="pane ${from}"><div class="ph"><button class="round ${from}" data-sayin aria-label="Escuchar / Listen">${IC.speaker}</button><b>${N[from][0]}</b><span class="label-en">${N[from][1]}</span></div>
+        <button class="hugebtn ${from}" data-micsp><span class="c">${IC.mic}</span><span>${talk[from][0]}<small>${talk[from][1]}</small></span></button>
+        ${dictationTip(from)}
+        <textarea id="spIn" placeholder="${from === 'es' ? 'Hablá o escribí aquí' : 'Talk or type here'}" aria-label="${N[from][0]}">${esc(state.spIn || '')}</textarea></div>
+      <div class="mid">
+        <button class="swap" data-swap aria-label="Cambiar idiomas / Switch languages"><span class="c">${IC.swap}</span><span>Cambiar<br><span class="label-en">Switch</span></span></button>
+        <button class="go" data-translate><span class="c">${IC.arrow}</span><span>Traducir<br><span class="label-en">Translate</span></span></button>
+      </div>
+      <div class="pane ${to}"><div class="ph"><button class="round ${to}" data-sayout aria-label="Escuchar / Listen">${IC.speaker}</button><b>${N[to][0]}</b><span class="label-en">${N[to][1]}</span></div>
+        <div class="out" id="spOut" data-lang="${to}">${state.spOut ? wordsHTML(state.spOut) : '<span class="label-en">…</span>'}</div>
+        <div class="echo-acts"><button class="btn" data-echoout ${enText && state.spOut ? '' : 'disabled'}>${IC.mic}<span>Practicar inglés / Practice English</span></button>
+        <button class="btn" data-savesp ${state.spOut ? '' : 'disabled'}>${IC.star}<span>Guardar / Save</span></button></div></div>
+    </div>
+    ${state.history.length ? `<div class="history"><h2>Hoy <span class="label-en">/ Today</span></h2>${state.history.map((h, i) => `<div class="hitem"><button class="round es" data-hsay="${i}" data-l="es" aria-label="Escuchar">${IC.speaker}</button><span class="es-t">${esc(h.es)}</span><button class="round en" data-hsay="${i}" data-l="en" aria-label="Listen">${IC.speaker}</button><span class="en-t">${esc(h.en)}</span></div>`).join('')}</div>` : ''}
+  </section>`;
+}
+function wordsViewHTML(){
+  const ws = state.words;
+  return `<section class="view"><div class="shelf-head"><div><h1>Mis palabras <span class="label-en">/ My Words</span></h1><p class="sub">Tocá una palabra en un documento y pulsá la estrella. <span class="label-en">Tap a word in a document, then tap the star.</span></p></div>
+    ${ws.length ? `<button class="btn" data-practice>${IC.play}<span>Escuchar todas / Hear all</span></button>` : ''}</div>
+    ${ws.length ? `<div class="wcards">${ws.map(w => `<div class="wcard">
+      <div class="wline en"><button class="round en" data-wsay="${w.id}" data-l="en" aria-label="Listen" ${w.en ? '' : 'disabled'}>${IC.speaker}</button><b>${esc(w.en || '—')}</b></div>
+      <div class="wline es"><button class="round es" data-wsay="${w.id}" data-l="es" aria-label="Escuchar" ${w.es ? '' : 'disabled'}>${IC.speaker}</button><b>${esc(w.es || '—')}</b></div>
+      <div class="wfoot"><a class="link" target="_blank" rel="noopener" href="${picURL(w.en || w.es)}">${IC.image}<span>Foto</span></a>
+      <span>${new Date(w.at).toLocaleDateString('es-US', {month:'short', day:'numeric'})}</span>
+      <button class="btn" data-wdel="${w.id}" aria-label="Borrar / Delete">${IC.trash}</button></div></div>`).join('')}</div>`
+      : `<div class="empty">Todavía no hay palabras. <span class="label-en">No words yet.</span></div>`}
+  </section>`;
+}
+function render(){
+  $('#nav').innerHTML = navHTML();
+  $('#tabs').innerHTML = tabsHTML();
+  const m = $('#main'); const v = state.view;
+  m.style.setProperty('--rs', state.size);
+  if (v === 'shelf') m.innerHTML = shelfHTML();
+  else if (v === 'speak') m.innerHTML = speakHTML();
+  else if (v === 'words') m.innerHTML = wordsViewHTML();
+  else if (state.docs[v]) { m.innerHTML = docHTML(state.docs[v]); renderDocStatus(state.docs[v]); }
+  setPlaying(!!TTS.playing);
+  persistTabs();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, [data-shelf], .w');
+  if (popEl && !e.target.closest('.pop') && !e.target.closest('.w')) closePop();
+  if (!t) return;
+  if (t.closest('.modal [data-model]')) return;
+  if (t.id === 'stopFloat' || (TTS.btn && t === TTS.btn)) { stopAll(); return; }
+  const ds = t.dataset;
+  if (ds.nav) {
+    if (ds.nav === 'open') { $('#filein').click(); return; }
+    stopAll(); if (state.view === 'speak') state.spIn = $('#spIn')?.value; state.view = ds.nav; render(); return;
+  }
+  if (t.id === 'stopTile') { stopAll(); return; }
+  if (ds.tab) { stopAll(); state.view = ds.tab; render(); return; }
+  if (ds.close) { closeTab(ds.close); return; }
+  if (ds.rmshelf) { e.stopPropagation(); state.shelf = state.shelf.filter(d => d.id !== ds.rmshelf); markShelfDirty(); render(); return; }
+  if (ds.rmmine) {
+    e.stopPropagation();
+    if (t.dataset.armed) { const id = ds.rmmine; state.tabs = state.tabs.filter(x => x !== id); delete state.docs[id]; saveMyDocs(); render(); }
+    else { t.dataset.armed = '1'; t.innerHTML = `${IC.check}`; t.setAttribute('aria-label', '¿Borrar? / Delete?'); setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.innerHTML = IC.trash; } }, 3000); }
+    return;
+  }
+  if (ds.mydoc) { openTab(ds.mydoc); return; }
+  if (ds.shelf) { openShelfDoc(ds.shelf); return; }
+  if ('addshelf' in ds) { $('#shelfin').click(); return; }
+  if ('saveshelf' in ds) { saveShelf(t); return; }
+  if (ds.toshelf) { const d = state.docs[ds.toshelf]; addToShelf(d); saveMyDocs(); toast('Saved to the shelf.'); render(); return; }
+  if (t.classList.contains('w')) {
+    if (!getSelection().isCollapsed) return;
+    openWordPop(t); return;
+  }
+  const docSec = t.closest('[data-doc]'); const doc = docSec && state.docs[docSec.dataset.doc];
+  if (ds.all && doc) {
+    const sel = getSelection(); let spans = null;
+    if (!sel.isCollapsed && sel.rangeCount) { const r = sel.getRangeAt(0); spans = [...docSec.querySelectorAll(`[data-lang="${ds.all}"] .w`)].filter(s => r.intersectsNode(s)); if (!spans.length) spans = null; }
+    readSpans(spans || [...docSec.querySelectorAll(`[data-lang="${ds.all}"] .w`)], ds.all, t); return;
+  }
+  if (ds.para && doc) { readSpans([...docSec.querySelectorAll(`.cell.${ds.l}[data-i="${ds.para}"] .w`)], ds.l, t); return; }
+  if (ds.echo && doc) { openEcho(doc.paras[+ds.echo].en); return; }
+  if (ds.size) { state.size = Math.round(Math.min(1.6, Math.max(0.85, state.size + 0.15 * +ds.size)) * 100) / 100; store.set('lc-size', state.size); render(); return; }
+  if (doc && isTeacher && await fixAction(t, ds, doc)) return;
+  // speak view
+  const spFrom = state.spFrom || 'es', spTo = spFrom === 'es' ? 'en' : 'es';
+  if ('micsp' in ds) { listen(spFrom, t, txt => { $('#spIn').value = txt; }); return; }
+  if ('sayin' in ds) { sayText($('#spIn').value, spFrom); return; }
+  if ('sayout' in ds) { const o = $('#spOut'); if (state.spOut) readSpans([...o.querySelectorAll('.w')], spTo, t); return; }
+  if ('swap' in ds) {
+    stopAll();
+    const typed = $('#spIn').value.trim();
+    state.spFrom = spTo;
+    if (state.spOut && typed === (state.spIn || '').trim()) { const a = state.spOut; state.spOut = state.spIn; state.spIn = a; }
+    else { state.spIn = typed; state.spOut = ''; }
+    render(); $('[data-swap]')?.classList.add('spun'); return;
+  }
+  if ('translate' in ds) {
+    const src = $('#spIn').value.trim(); if (!src) { $('#spIn').focus(); return; }
+    state.spIn = src; $('#spOut').innerHTML = '<span class="shimmer" style="width:70%"></span><span class="shimmer" style="width:45%"></span>';
+    const out = await translateList([src], spFrom, spTo, {tier: 'quick'});
+    if (!out) { $('#spOut').innerHTML = '<span class="label-en">La traducción no está disponible aquí. Translation is not available in this view.</span>'; return; }
+    state.spOut = out[0];
+    state.history.unshift(spFrom === 'es' ? {es: src, en: out[0]} : {en: src, es: out[0]}); state.history = state.history.slice(0, 12);
+    render(); readSpans([...$('#spOut').querySelectorAll('.w')], spTo, $('[data-sayout]')); return;
+  }
+  if ('echoout' in ds && state.spOut) { openEcho(spFrom === 'en' ? state.spIn : state.spOut); return; }
+  if ('savesp' in ds && state.spOut) { const ok = saveWord(spFrom === 'es' ? {es: state.spIn, en: state.spOut} : {en: state.spIn, es: state.spOut}); toast(ok ? 'Guardado / Saved' : 'Ya está guardado / Already saved'); return; }
+  if (ds.hsay) { const h = state.history[+ds.hsay]; sayText(h[ds.l], ds.l); return; }
+  // words view
+  if (ds.wsay) { const w = state.words.find(x => x.id === ds.wsay); sayText(w[ds.l], ds.l); return; }
+  if (ds.wdel) {
+    if (t.dataset.armed) { state.words = state.words.filter(x => x.id !== ds.wdel); store.set('lc-words', state.words); render(); }
+    else { t.dataset.armed = '1'; t.innerHTML = `${IC.check}<span>¿Borrar?</span>`; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.innerHTML = IC.trash; } }, 3000); }
+    return;
+  }
+  if ('practice' in ds) { playAllWords(); return; }
+  if ('voices' in ds) { openVoices(); return; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { stopAll(); closePop(); const sc = $('.scrim'); if (sc) { stopAll(); sc.remove(); } }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-shelf]')) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'speed') { state.speed = +e.target.value; store.set('lc-speed', state.speed); }
+});
+async function playAllWords(){
+  stopAll(); const g = TTS.gen; setPlaying(true);
+  for (const w of state.words) {
+    for (const [txt, l] of [[w.en,'en'],[w.es,'es']]) {
+      if (!txt || g !== TTS.gen) continue;
+      await new Promise(res => { const u = new SpeechSynthesisUtterance(txt); const v = voiceFor(l); u.lang = v ? v.lang : (l==='es'?'es-US':'en-US'); if (v) u.voice = v; u.rate = state.speed; u.onend = u.onerror = res; speechSynthesis.speak(u); });
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+  if (g === TTS.gen) setPlaying(false);
+}
+$('#filein').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; for (const f of fs) await loadFile(f); });
+$('#shelfin').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  for (const f of fs) await loadFile(f, {forShelf: true});
+  state.view = 'shelf'; render();
+});
+async function retranslate(d, rows){
+  if (!(sample && !sampleOff)) return false;
+  rows.forEach(r => r.es = '');
+  renderDocBody(d);
+  const out = await translateList(rows.map(r => r.en), 'en', 'es');
+  if (out) rows.forEach((r, i) => r.es = out[i]);
+  return !!out;
+}
+async function fixAction(t, ds, d){
+  const P = d.paras;
+  if ('fix' in ds) { d.editing = !d.editing; d.editRow = null; render(); return true; }
+  if ('redo' in ds) {
+    if (!(sample && !sampleOff)) { toast('Translate again needs your Claude sign-in. Open this page from your own account.'); return true; }
+    if (!t.dataset.armed) { t.dataset.armed = '1'; t.querySelector('span').textContent = 'Tap again to replace the Spanish'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.querySelector('span').textContent = 'Translate again'; } }, 3500); return true; }
+    stopAll(); P.forEach(p => { if (p.en) { p._es = p.es || p._es; p.es = ''; } });
+    d.status = 'loading'; d.progress = 0.6; d.editing = false; d.editRow = null; render();
+    const ok = await translateDoc(d, {strict: true});
+    P.forEach(p => { if (!p.es && p._es) p.es = p._es; });
+    d.status = 'ready'; d.msg = ''; d.noTranslate = P.some(p => p.en && !p.es);
+    if (ok) commitDoc(d);
+    render(); toast(ok ? 'The Spanish was translated again and saved.' : 'Translating again did not finish. The Spanish from before is still here.');
+    return true;
+  }
+  if ('tidy' in ds) {
+    const before = P.length;
+    d.paras = cleanParas(P.map(p => ({...p})));
+    const redo = d.paras.filter(p => p.en && !p.es);
+    if (redo.length) { renderDocBody(d); if (!(await retranslate(d, redo))) redo.forEach(r => r.es = r.es || r._es || ''); }
+    commitDoc(d); render();
+    toast(before === d.paras.length && !redo.length ? 'Nothing to tidy. Use Fix layout for anything else.' : `Tidied: ${before - d.paras.length} rows removed or joined.`);
+    return true;
+  }
+  if (ds.join) {
+    const i = +ds.join; if (i < 1) return true;
+    const a = P[i - 1], b = P[i];
+    const esJoined = [a.es, b.es].filter(Boolean).join(' ');
+    a.en = /-$/.test(a.en) ? a.en.slice(0, -1) + b.en : a.en + ' ' + b.en;
+    if (a.k === 'h' && b.k !== 'h') a.k = b.k || 'p';
+    P.splice(i, 1);
+    if (!(await retranslate(d, [a]))) a.es = esJoined;
+    commitDoc(d); renderDocBody(d); return true;
+  }
+  if (ds.del) {
+    if (!t.dataset.armed) { t.dataset.armed = '1'; t.querySelector('span').textContent = 'Tap again to delete'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.querySelector('span').textContent = 'Delete row'; } }, 3000); return true; }
+    P.splice(+ds.del, 1); commitDoc(d); renderDocBody(d); return true;
+  }
+  if (ds.kind) { const p = P[+ds.kind]; const order = ['h','p','li']; p.k = order[(order.indexOf(p.k || guessKind(p.en)) + 1) % 3]; commitDoc(d); renderDocBody(d); return true; }
+  if (ds.edit) { d.editRow = +ds.edit; renderDocBody(d); $('#ed-en')?.focus(); return true; }
+  if ('edcancel' in ds) { d.editRow = null; renderDocBody(d); return true; }
+  if ('edtrans' in ds) {
+    const out = await translateList([$('#ed-en').value.trim()], 'en', 'es');
+    if (out) $('#ed-es').value = out[0]; return true;
+  }
+  if (ds.edsave) {
+    const i = +ds.edsave, p = P[i];
+    const ens = $('#ed-en').value.split(/\n\s*\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    let ess = $('#ed-es').value.split(/\n\s*\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    d.editRow = null;
+    if (!ens.length) { P.splice(i, 1); commitDoc(d); renderDocBody(d); return true; }
+    const changedEn = ens.join(' ') !== p.en;
+    const rows = ens.map((en, j) => ({en, es: ess.length === ens.length ? ess[j] : '', k: j === 0 ? p.k : guessKind(en), ...(j === 0 && p.a && {a: p.a}), ...(j === 0 && p.hl && {hl: p.hl}), ...(p.ind && {ind: p.ind})}));
+    if (ess.length !== ens.length && ens.length === 1) rows[0].es = ess.join(' ');
+    P.splice(i, 1, ...rows);
+    const missing = rows.filter(r => !r.es || (changedEn && ess.length !== ens.length));
+    if (missing.length && !(await retranslate(d, missing)) && ess.length) rows[0].es = rows[0].es || ess.join(' ');
+    commitDoc(d); renderDocBody(d); return true;
+  }
+  return false;
+}
+function serialParas(ps){ return ps.filter(p => p.en).map(p => ({en: p.en, es: p.es || '', k: p.k || guessKind(p.en), ...(p.a && {a: p.a}), ...(p.ind && {ind: p.ind}), ...(p.hl && {hl: 1}), ...(p.row && {row: 1})})); }
+function commitDoc(d){
+  if (d.fromShelf && d.shelfId) {
+    const entry = state.shelf.find(x => x.id === d.shelfId);
+    if (entry) { entry.paras = serialParas(d.paras); markShelfDirty(); }
+  } else if (d.status === 'ready') saveMyDocs();
+}
+function addToShelf(d){
+  const entry = {id: uid(), title: d.title, added: Date.now(), paras: serialParas(d.paras)};
+  state.shelf.unshift(entry);
+  d.fromShelf = true; d.shelfId = entry.id;
+  markShelfDirty();
+}
+let shelfTimer = null;
+function markShelfDirty(){ state.shelfDirty = true; store.set('lc-shelf-draft', state.shelf); scheduleShelfSave(); }
+function scheduleShelfSave(){ clearTimeout(shelfTimer); shelfTimer = setTimeout(() => { if (artifactCap && isTeacher) saveShelf(null, true); }, 1500); }
+async function saveShelf(btn, auto = false){
+  if (!artifactCap) { toast('Saving is not available in this view.'); return; }
+  if (state.saving) { scheduleShelfSave(); return; }
+  state.saving = true; if (state.view === 'shelf') render();
+  try {
+    await artifactCap.publish({'shelf.json': {content: JSON.stringify(state.shelf), contentType: 'application/json'}});
+    state.shelfDirty = false; try { localStorage.removeItem('lc-shelf-draft'); } catch {}
+    if (!auto) toast('Shelf saved.');
+  } catch (e) {
+    const msg = {not_writer:'This view is read-only.', not_granted:'Saving was not allowed.', capability_disabled:'Saving is turned off while the page is shared publicly. Open it from your own Claude account.', conflict:'Someone else saved first. The page is reloading.', too_large:'The shelf is too large. Remove a few documents.'}[e?.code] || 'Saving failed. Try again in a minute.';
+    toast(msg);
+  }
+  state.saving = false;
+  render();
+}
+
+render();
+})();
+</script>
+
+</body></html>

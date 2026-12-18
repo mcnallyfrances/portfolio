@@ -24,6 +24,7 @@ var CONFIG = {
     signIn: 'demos/family-sign-in/',
     proposal: 'Family-English-Proposal.pdf',
     fourFreedoms: 'games/four-freedoms/',
+    leeConmigo: 'demos/lee-conmigo/',
     onePromptShop: 'demos/one-prompt-shop/',
     ctrlAltCreate: 'games/ctrl-alt-create/',
     bridgeLab: 'games/ctrl-alt-create/#bridge',
