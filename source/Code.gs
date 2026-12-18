@@ -21,9 +21,9 @@ var CONFIG = {
   IMAGE_FOLDER_ID: '1JACjS6igOxiFZ9GByvwSArDtrtmXSjVB',
   LINKS: {
     familySite: '',
-    signIn: '',
+    signIn: 'demos/family-sign-in/',
     proposal: 'Family-English-Proposal.pdf',
-    fourFreedoms: '',
+    fourFreedoms: 'games/four-freedoms/',
     resume: 'Frances-McNally-CV.pdf'
   }
 };
