@@ -114,6 +114,35 @@ kbd{font:600 13px Lexend,Verdana,sans-serif;border:2px solid var(--ink);border-b
 .endbtns .alt{background:#fff;color:var(--ink)}
 .endcard .tools{margin:0 0 12px}
 @media(max-width:760px){.start,.radio{grid-template-columns:minmax(0,1fr)}.radio figure{max-width:340px}.read{font-size:19px}}
+.tc{display:none}
+.pad{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;z-index:2}
+.pad button{background:rgba(251,245,230,.88);border:3px solid var(--ink);border-radius:12px;font:700 20px Verdana,sans-serif;color:var(--ink);padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pad button:active{background:var(--gold)}
+.pad [data-d=up]{grid-area:1/2}.pad [data-d=left]{grid-area:2/1}.pad [data-d=right]{grid-area:2/3}.pad [data-d=down]{grid-area:3/2}
+@media(hover:hover) and (pointer:fine){.pad{display:none!important}}
+@media(pointer:coarse){.kb{display:none}.tc{display:inline}}
+@media(max-width:760px),(max-height:500px){
+.bar{gap:4px 8px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+.bar h1{font-size:18px}.bar .zone{font-size:12px}
+.slots{gap:4px;margin-left:0;order:3;width:100%}
+.slot{font-size:11px;padding:2px 6px;gap:4px;border-radius:6px}.slot i{width:10px;height:10px}
+.iconbtn{font-size:12px;padding:4px 8px}
+#pairBtn{margin-left:auto}
+.act{left:auto;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;font-size:17px;padding:10px 14px;white-space:normal;max-width:calc(100% - 200px);text-align:center}
+.act:active{transform:translateY(4px)}
+.veil{padding:8px}
+.start{padding:18px 16px 0;gap:12px}
+.start h2{font-size:32px}.date{margin-bottom:8px;font-size:14px}
+blockquote{font-size:16px;padding:8px 12px;margin-bottom:10px}
+.why{font-size:15px}
+.how{gap:6px}.how li{font-size:14px;padding:6px 10px;gap:10px}.how b{width:30px;height:30px;font-size:15px}
+.go{position:sticky;bottom:0;justify-self:stretch;margin:0 -16px;border-radius:0 0 12px 12px;border-width:3px 0 0;box-shadow:none;padding:12px;font-size:22px}
+.endbtns{position:sticky;bottom:0;background:var(--paper);padding:10px 0 14px}
+.radio{padding:16px;gap:12px}.radio h2{font-size:26px}.read{font-size:18px;padding:12px 14px;min-height:0}.frame{font-size:18px}
+.ibox{padding:10px 12px;max-height:55%}.ihead b{font-size:18px}.ichoices .say{font-size:16px;padding:7px 12px}
+}
+@media(max-width:760px) and (orientation:portrait){.radio figure{max-width:none}.pics img{max-height:26vh;object-fit:cover}}
+@media(max-height:500px) and (orientation:landscape){.bar .zone{display:none}.radio{grid-template-columns:minmax(0,240px) minmax(0,1fr)}.pics img{max-height:55vh;object-fit:cover}.slots{order:0;width:auto;margin-left:auto}#pairBtn{margin-left:0}.start{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.go{grid-column:1/-1}.pad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}}
 </style>
 
 <header class="bar">
@@ -127,6 +156,7 @@ kbd{font:600 13px Lexend,Verdana,sans-serif;border:2px solid var(--ink);border-b
 <main class="board" id="board">
   <canvas id="cv" aria-label="Game board"></canvas>
   <button class="act" id="act" hidden>Listen to the radio</button>
+  <div class="pad" id="pad" hidden aria-label="Arrow pad"><button data-d="up" aria-label="Up">&#9650;</button><button data-d="left" aria-label="Left">&#9664;</button><button data-d="right" aria-label="Right">&#9654;</button><button data-d="down" aria-label="Down">&#9660;</button></div>
   <div class="toast" id="toast" hidden></div>
   <div class="inside" id="inside" hidden>
     <div class="ibox">
@@ -134,7 +164,7 @@ kbd{font:600 13px Lexend,Verdana,sans-serif;border:2px solid var(--ink);border-b
       <p class="sr" id="iLine" aria-live="polite"></p>
       <div id="iExtra"></div>
       <div class="ichoices" id="iChoices"></div>
-      <div class="ileave"><span>Press <kbd>Space</kbd> to leave</span><button id="iLeave">Leave</button></div>
+      <div class="ileave"><span class="kb">Press <kbd>Space</kbd> to leave</span><button id="iLeave">Leave</button></div>
     </div>
   </div>
 </main>
@@ -149,11 +179,11 @@ kbd{font:600 13px Lexend,Verdana,sans-serif;border:2px solid var(--ink);border-b
       <p class="why"><b>Why we play:</b> Roosevelt named four freedoms for all people. You will find each freedom, read it, listen to it, and talk about it with your partner. This helps us read the real speech in Unit 3.</p>
     </div>
     <ol class="how">
-      <li><b>1</b><span>Walk with <kbd>&#8592;</kbd> <kbd>&#8593;</kbd> <kbd>&#8594;</kbd> <kbd>&#8595;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. You can also tap where you want to go.</span></li>
-      <li><b>2</b><span>Find the old radio. Press <kbd>Space</kbd> or tap the gold button.</span></li>
+      <li><b>1</b><span class="kb">Walk with <kbd>&#8592;</kbd> <kbd>&#8593;</kbd> <kbd>&#8594;</kbd> <kbd>&#8595;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. You can also tap where you want to go.</span><span class="tc">Walk with the arrow pad, or tap where you want to go.</span></li>
+      <li><b>2</b><span class="kb">Find the old radio. Press <kbd>Space</kbd> or tap the gold button.</span><span class="tc">Find the old radio. Tap the gold button.</span></li>
       <li><b>3</b><span>Read and listen. Try all three tabs.</span></li>
       <li><b>4</b><span>Say the sentence with your partner. Then walk through the open gate to the next zone.</span></li>
-      <li><b>5</b><span>Stand at a door and press <kbd>Space</kbd> to go inside. Ask questions and earn stars. Press <kbd>Space</kbd> again to leave.</span></li>
+      <li><b>5</b><span class="kb">Stand at a door and press <kbd>Space</kbd> to go inside. Ask questions and earn stars. Press <kbd>Space</kbd> again to leave.</span><span class="tc">Stand at a door and tap the gold button to go inside. Ask questions and earn stars. Tap Leave to go back out.</span></li>
     </ol>
     <button class="go" id="go">Start</button>
   </div>
@@ -300,7 +330,14 @@ const hash=(x,y,k=0)=>{let h=(x*374761393+y*668265263+k*1442695041)|0;h=(h^(h>>>
 function resize(){
   const r=board.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
   W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  S=Math.floor(Math.min(W/COLS,H/ROWS));OX=Math.floor((W-S*COLS)/2);OY=Math.floor((H-S*ROWS)/2);
+  FS=Math.floor(Math.min(W/COLS,H/ROWS));CS=FS<28?Math.max(FS,Math.floor(Math.min(W/11,H/9))):FS;view();
+}
+let FS=0,CS=0;
+function view(){
+  if(inside&&!wide()&&W<600){S=Math.floor(W/15);OX=Math.round(-4.5*S);OY=0;return}
+  if(inside||!st.started){S=FS;OX=Math.floor((W-S*COLS)/2);OY=Math.floor((H-S*ROWS)/2);return}
+  S=CS;const mw=S*COLS,mh=S*ROWS,cl=(v,lo)=>Math.round(Math.min(0,Math.max(lo,v)));
+  OX=mw<=W?Math.floor((W-mw)/2):cl(W/2-(pl.fx+.5)*S,W-mw);OY=mh<=H?Math.floor((H-mh)/2):cl(H/2-(pl.fy+.5)*S,H-mh);
 }
 const ro=new ResizeObserver(()=>{resize();if(inside)dock()});ro.observe(board);
 
@@ -548,7 +585,8 @@ function loop(t){
   $('act').hidden=!(canAct&&(nearRadio()||did));
   if(canAct)$('act').textContent=nearRadio()?'Listen to the radio':did?'Go inside: '+BLD.B[did].title:'';
   if(toastT&&t>toastT){$('toast').hidden=true;toastT=0}
-  draw(t);requestAnimationFrame(loop);
+  $('pad').hidden=!(st.started&&!panelOpen&&!inside);
+  view();draw(t);requestAnimationFrame(loop);
 }
 
 addEventListener('keydown',e=>{
@@ -559,6 +597,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>keys={});
+$('pad').querySelectorAll('button').forEach(b=>{const d=b.dataset.d,on=e=>{e.preventDefault();keys={};keys[d]=true;b.setPointerCapture&&b.setPointerCapture(e.pointerId)},off=()=>{keys[d]=false};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
 cv.addEventListener('pointerdown',e=>{
   if(!st.started||panelOpen||inside)return;const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-OX)/S),y=Math.floor((e.clientY-r.top-OY)/S);
   if(x<0||y<0||x>=COLS||y>=ROWS)return;
@@ -572,7 +611,7 @@ cv.addEventListener('pointerdown',e=>{
 
 let inside=null,curKey=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const wide=()=>W>=900;
+const wide=()=>W>=900||(W>=640&&W>H*1.6);
 function host(text,key){inside.hostText=text;$('iLine').textContent=inside.b.host+': '+text;curKey=key;if(key)play(BLD.au[key],$('iListen'),true);else stopAll()}
 function you(text){inside.youText=text}
 function choices(list,extra=''){const btn=([act,label,cls])=>`<button data-act="${act}" class="${cls||''}">${esc(label)}</button>`,sy=list.filter(c=>/\bsay\b/.test(c[2])),ac=list.filter(c=>!/\bsay\b/.test(c[2]));
