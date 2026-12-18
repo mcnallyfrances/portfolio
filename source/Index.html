@@ -235,9 +235,12 @@ section.tint{background:var(--paper-2)}
 .contact .btns{justify-content:center;margin-top:24px}
 .contact .reeds{width:min(420px,80%);margin:36px auto 0}
 footer{background:var(--hunter);color:#F4EDDC;font-size:14px}
-footer .credit{padding-top:0!important;font-size:12px;opacity:.75}
-footer .credit a{color:#F4EDDC}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:20px;padding-bottom:20px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;padding-top:22px;padding-bottom:10px}
+footer .ft-name{font-weight:700}
+footer .wrap a{color:#F4EDDC}
+footer .credit{display:block;padding-top:0;padding-bottom:22px;font-size:12px;opacity:.7}
+footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);padding-top:10px}
+@media (max-width:640px){footer .wrap{flex-direction:column;gap:4px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 .photo:empty{display:none}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center;position:relative;z-index:1}
@@ -625,8 +628,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 </section>
 <div class="border sm" role="presentation" style="background-image:url('{{SRC:border-waves.png}}')"></div>
 <footer>
-  <div class="wrap"><span>Frances McNally · Chattanooga, Tennessee</span><span>ENL Specialist and ELA Teacher, Brainerd High School · Hamilton County Schools</span></div>
-  <div class="wrap credit">Mallard call: Jonathon Jongsma, <a href="https://xeno-canto.org/62258" target="_blank" rel="noopener">xeno-canto XC62258</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, trimmed</div>
+  <div class="wrap"><span><span class="ft-name">Frances McNally</span> · ENL Specialist and ELA Teacher · Chattanooga, Tennessee</span><a href="mailto:hello@francesmcnally.com">hello@francesmcnally.com</a></div>
+  <div class="wrap credit"><span>Mallard call by Jonathon Jongsma (<a href="https://xeno-canto.org/62258" target="_blank" rel="noopener">xeno-canto XC62258</a>), shortened, used under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</span></div>
 </footer>
 <script>
 /* Apps Script shows this page inside a frame, so "#section" links must scroll with JavaScript */
