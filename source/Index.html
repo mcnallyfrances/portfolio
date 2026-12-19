@@ -125,6 +125,7 @@ section.tint{background:var(--paper-2)}
 .ev ul{margin:4px 0 0;padding-left:20px}
 .ev li{margin:3px 0}
 .ph{background:var(--cran-pale);border-radius:2px;padding:0 4px;font-style:italic}
+.opsshot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .ev.wide{grid-column:1/-1;box-shadow:8px 8px 0 var(--hunter)}
 .ev.wide .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 32px}
 @media (max-width:880px){.ev.wide .body{grid-template-columns:minmax(0,1fr)}}
@@ -437,11 +438,15 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
     </div>
     <div class="evidence">
 
-      <article class="ev">
-        <div class="shot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
+      <article class="ev wide">
         <div class="body">
-          <div class="tags"><span class="tag duck">Dabbler</span><span class="tag">Professional learning</span><span class="tag">AI practice</span><span class="tag">Facilitation</span></div>
-          <h3>One Prompt Shop: AI teachers use the next day</h3>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="tags"><span class="tag duck">Dabbler</span><span class="tag">Professional learning</span><span class="tag">AI practice</span><span class="tag">Facilitation</span></div>
+            <h3>One Prompt Shop: AI teachers use the next day</h3>
+            <div class="stat"><b>3.7 to 4.3</b><span>average teacher confidence building class materials with AI, out of 5. No one's confidence dropped.</span></div>
+            <div style="border:3px solid var(--ink);border-radius:3px;overflow:hidden;aspect-ratio:16/9" class="opsshot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
+            <div class="links"><a href="{{LINK:onePromptShop}}" target="_blank" rel="noopener">Try the interactive session tour</a><a href="#pd">More professional learning</a></div>
+          </div>
           <dl>
             <div><dt>The challenge</dt><dd>Brainerd teachers were curious about AI but short on time, and most PD on the topic ended in a demo with nothing to take back to class.</dd></div>
             <div><dt>My contribution</dt><dd>
@@ -451,9 +456,8 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
                 <li>Built Canvas Studio, a tool that turns a standard into a sub plan, group station, or credit recovery module with a paper version</li>
                 <li>Required no prep from teachers: everything happened in the room</li>
               </ul></dd></div>
-            <div><dt>Results and impact</dt><dd>Teachers left with a working skill for plans, decks, handouts, and Canvas modules. On the exit survey, average confidence using AI to build class materials rose from 3.7 to 4.3 out of 5, and no one's confidence dropped. One science teacher built a skill, connected Drive, added standards, and finished a lesson plan, slide deck, and student packet in a single session. Respondents ranged from science teachers to the Community Forward Coordinator, and their top requests (subject-specific example prompts and a follow-up work session) shape what I build next.</dd></div>
+            <div><dt>Results and impact</dt><dd>Teachers left with a working skill for plans, decks, handouts, and Canvas modules. One science teacher built a skill, connected Drive, added standards, and finished a lesson plan, slide deck, and student packet in a single session. Respondents ranged from science teachers to the Community Forward Coordinator, and their top requests (subject-specific example prompts and a follow-up work session) shape what I build next.</dd></div>
           </dl>
-          <div class="links"><a href="{{LINK:onePromptShop}}" target="_blank" rel="noopener">Try the interactive session tour</a><a href="#pd">More professional learning</a></div>
         </div>
       </article>
 
