@@ -93,6 +93,9 @@ section.tint{background:var(--paper-2)}
 @media (max-width:600px){.stamp{display:none}.head{grid-template-columns:minmax(0,1fr)}}
 
 /* field guide */
+.flock-top{width:clamp(180px,26vw,320px);height:auto}
+.flock-bottom{display:block;width:clamp(160px,24vw,280px);height:auto;margin:26px 0 -10px}
+@media (max-width:600px){.flock-top{display:block;width:200px;justify-self:end;order:-1}}
 .guide-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
 .guide-title .latin{font-size:24px;color:var(--teal)}
 .traits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
@@ -147,7 +150,8 @@ section.tint{background:var(--paper-2)}
 .pj.wide.big .shot img{object-position:center}
 .pj.wide .shot{aspect-ratio:auto;width:30%;flex:none;border-bottom:0;border-right:2px solid var(--ink)}
 @media (max-width:600px){.pj.wide{flex-direction:column}.pj.wide .shot{width:auto;aspect-ratio:16/9;border-right:0;border-bottom:2px solid var(--ink)}}
-.pj .shot.blank img{width:auto;height:70%;object-fit:contain}
+.pj .shot.blank img{width:auto;height:78%;object-fit:contain}
+.pj .shot.blank img.big{height:92%}
 .pj .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .pj p{margin:0;font-size:15px;color:var(--muted)}
 .pj .tags{margin-top:auto;padding-top:6px}
@@ -275,7 +279,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
   <div class="wrap">
     <a class="name" href="#top">Frances McNally</a>
     <ul>
-      <li><a href="#work">Two examples</a></li>
+      <li><a href="#work">Featured</a></li>
       <li><a href="#more">More work</a></li>
       <li><a href="#field-guide">Field guide</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -293,7 +297,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <p class="sub">A mallard is at home on land, on water, and in the air. I'm at home in the classroom, in the district office, and in the code.</p>
         <p class="bio">I'm Frances McNally, the English as a New Language specialist and an ELA teacher at Brainerd High School in Chattanooga, and I serve on the Hamilton County Schools AI Advisory Committee. For more than 16 years, 14 of them in Abu Dhabi, I've designed learning for multilingual students, adults, and the teachers who serve them. Today I build AI tools that give teachers time back, lead professional learning teachers use the next day, and grow adoption by listening to the people who use what I build. My work connects Brainerd students and families with the city around them.</p>
         <div class="btns">
-          <a class="btn solid" href="#work">See two examples</a>
+          <a class="btn solid" href="#work">See my work</a>
           <a class="btn" href="#field-guide">Read the field guide</a>
         </div>
       </div>
@@ -318,7 +322,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
 <section class="block" id="work" aria-labelledby="work-h">
   <div class="wrap">
     <div class="head">
-      <div><p class="eyebrow">Two examples</p><h2 id="work-h">Two projects, start to finish</h2>
+      <div><p class="eyebrow">Featured work</p><h2 id="work-h">Built to last</h2>
       <p class="lede">If you have a few minutes, start here. Both are live, so you can try them yourself.</p></div>
       <img class="stamp" src="img/stamp-book.png" alt="">
     </div>
@@ -373,7 +377,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
   <div class="wrap">
     <p class="eyebrow">Second look</p>
     <h2 id="more-h">Want the fuller view?</h2>
-    <p>Those are my two examples. Keep scrolling for what's in the works, three more projects, the tools I've built, my partners across Chattanooga, and the professional learning I lead.</p>
+    <p>That's the short version. Keep scrolling for what's in the works, more projects, the tools I've built, my partners across Chattanooga, and the professional learning I lead.</p>
     <nav class="more-links" aria-label="More work"><a href="#now">In the works</a><a href="#evidence">More projects</a><a href="#ai">AI tools</a><a href="#community">Partners</a><a href="#pd">PD I lead</a><a href="#about">About me</a></nav>
   </div>
 </section>
@@ -394,10 +398,10 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
     <div class="head">
       <div>
         <p class="eyebrow">Field guide</p>
-        <div class="guide-title"><h2>Six traits of a capable duck</h2><span class="latin">Anas platyrhynchos mcnally</span></div>
+        <div class="guide-title"><h2>The capable duck</h2><span class="latin">Anas platyrhynchos mcnally</span></div>
         <p class="lede">Mallards are some of the most adaptable birds on earth. Here's what they do well, and where you can see the same trait in my work.</p>
       </div>
-      <img class="stamp" src="img/art-ripple.png" alt="" style="width:180px">
+      <img class="flock-top" src="img/flock-v.png" alt="Mallards flying in a V formation">
     </div>
     <div class="traits">
       <article class="trait"><span class="no">No. 1</span><h3>All-terrain</h3>
@@ -425,6 +429,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <p class="work"><b>In my work</b>14 years in Abu Dhabi and 6,500 miles of American waterways taught me to find my bearings in any new system, and to help newcomers find theirs.</p>
         <a href="#about">The long migration</a></article>
     </div>
+    <img class="flock-bottom" src="img/flock-small.png" alt="">
   </div>
 </section>
 <div class="border sm" role="presentation" style="background-image:url('img/border-red.png')"></div>
@@ -432,7 +437,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
 <section class="block" id="evidence">
   <div class="wrap">
     <div class="head">
-      <div><p class="eyebrow">Evidence portfolio · Calm surface, busy feet</p><h2>Three more projects, start to finish</h2>
+      <div><p class="eyebrow">Evidence portfolio · Calm surface, busy feet</p><h2>Under the surface</h2>
       <p class="lede">What people see is the smooth part. Each example shows the challenge, the paddling underneath, and what came of it.</p></div>
       <img class="stamp" src="img/stamp-book.png" alt="">
     </div>
@@ -520,18 +525,18 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
     <div class="projects">
       <article class="pj">
         <div class="shot"><img src="img/ctrl-alt-create.jpg" alt="Ctrl + Alt + Create" loading="lazy"></div>
-        <div class="in"><h3>Ctrl + Alt + Create games</h3><p>A ten-question maker profile quiz for my STEM club, with a group board that picks the next club project. Then students take on a challenge: the Bridge Lab, where they spend a point budget and watch a penny-loading test, or the Flight Lab, where a paper airplane design aims at a bull's eye across a 25 foot room. Built to run on student Chromebooks without any AI account.</p><a href="games/ctrl-alt-create/" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Take the quiz</a> &nbsp;·&nbsp; <a href="games/ctrl-alt-create/#bridge" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Bridge Lab</a> &nbsp;·&nbsp; <a href="games/ctrl-alt-create/#plane" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Flight Lab</a><div class="tags"><span class="tag">HTML</span><span class="tag">Student voice</span></div></div>
+        <div class="in"><h3>Ctrl + Alt + Create games</h3><p>A ten-question maker profile quiz for my STEM club, with a group board that picks the next club project. Then students take on a challenge: the Bridge Lab, where they spend a point budget and watch a penny-loading test, or the Flight Lab, where a paper airplane design aims at a bull's eye across a 25 foot room. Built to run on student Chromebooks without any AI account.</p><div style="display:flex;flex-wrap:wrap;gap:4px 16px"><a href="games/ctrl-alt-create/" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Take the quiz</a><a href="games/ctrl-alt-create/#bridge" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Bridge Lab</a><a href="games/ctrl-alt-create/#plane" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Flight Lab</a></div><div class="tags"><span class="tag">HTML</span><span class="tag">Student voice</span></div></div>
       </article>
       <article class="pj">
         <div class="shot"><img src="img/compliance-tracker.jpg" alt="ILP Compliance Tracker" loading="lazy"></div>
         <div class="in"><h3>ILP Compliance Tracker</h3><p>Keeps quarterly Individual Learning Plan monitoring on schedule across Brainerd's ENL roster.</p><div class="tags"><span class="tag">Sheets</span><span class="tag">Compliance</span></div></div>
       </article>
       <article class="pj">
-        <div class="shot blank"><img src="img/stamp-bulb.png" alt=""></div>
+        <div class="shot blank"><img src="img/logo-tracker.png" alt=""></div>
         <div class="in"><h3>Privacy-first classroom tracker</h3><p>A concept for logging observations against standards with AI writing feedback, designed so student names never leave the teacher's device.</p><div class="tags"><span class="tag">In design</span></div></div>
       </article>
       <article class="pj wide">
-        <div class="shot blank"><img src="img/stamp-bulb.png" alt=""></div>
+        <div class="shot blank"><img src="img/logo-planning.png" alt=""></div>
         <div class="in"><h3>Privacy-first AI planning systems</h3><p>Custom Gemini Gems and Claude skills for English I, English II Beginning, and English II Advanced. Each one encodes my guardrails (no student names or proficiency labels on anything students see, no student AI accounts, copyright-safe sources) along with bell schedules, BHS APP goals, the district's content-based instruction model, TN ELA and ELPA21 standards, and my own routines. One request produces a week of plans, slide decks, packets, and Canvas quizzes and rubrics.</p><div class="tags"><span class="tag duck">One eye open</span><span class="tag">Gemini</span><span class="tag">Claude</span><span class="tag">Google Workspace</span><span class="tag">Canvas</span></div></div>
       </article>
       <article class="pj wide big">
@@ -539,15 +544,15 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <div class="in"><h3>Poem picture storyboards</h3><p>Poetry is dense with imagery that English learners can't picture yet. I used ChatGPT image generation to turn a poem's key lines into scenes, like the six panels for Czesław Miłosz's "A Song on the End of the World," a salmon pushing upstream, and a kitchen at dawn. Students can see the imagery and the metaphors while they read, instead of getting stuck on words they have never pictured.</p><div class="tags"><span class="tag duck">Dabbler</span><span class="tag">ChatGPT</span><span class="tag">Visual scaffolds</span><span class="tag">Poetry</span></div></div>
       </article>
       <article class="pj">
-        <div class="shot blank"><img src="img/stamp-book.png" alt=""></div>
+        <div class="shot"><img src="img/lee-conmigo.jpg" alt="Lee Conmigo showing a story in English and Spanish side by side" loading="lazy"></div>
         <div class="in"><h3>Lee Conmigo and My Field Guide</h3><p>A bilingual reading app and a self-paced literacy app for a newcomer learning to read in English and Spanish: side-by-side translation with Central American Spanish, sentence-by-sentence read-aloud, human-recorded letter sounds, and a teacher shelf of each week's class packet.</p><a href="demos/lee-conmigo/" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Read a sample story</a><div class="tags"><span class="tag">Claude</span><span class="tag">Accommodations</span><span class="tag">Bilingual</span></div></div>
       </article>
       <article class="pj">
-        <div class="shot blank"><img src="img/stamp-seal.png" alt=""></div>
+        <div class="shot blank"><img class="big" src="img/logo-elpa.png" alt=""></div>
         <div class="in"><h3>ELPA21 practice in Canvas</h3><p>Student practice modules that mirror the real ELPA21 tasks and score scales, plus a Teacher Experience module where teachers take the test tasks, write in character from leveled cards, and score each other with the real rubric.</p><div class="tags"><span class="tag">Canvas</span><span class="tag">Assessment</span></div></div>
       </article>
-      <article class="pj wide">
-        <div class="shot blank"><img src="img/stamp-hands.png" alt=""></div>
+      <article class="pj">
+        <div class="shot blank"><img src="img/logo-rosters.png" alt=""></div>
         <div class="in"><h3>Real rosters, real learners</h3><p>Worked with my executive principal and district IT to get approval for PowerSchool admin tools, so I can track ENL student performance, report accurately to TNPulse, and show each teacher exactly which English learners are in their classes. Teachers plan for the students in front of them instead of working from assumptions.</p><div class="tags"><span class="tag duck">Built-in compass</span><span class="tag">PowerSchool</span><span class="tag">TNPulse</span><span class="tag">Data</span></div></div>
       </article>
     </div>
@@ -588,13 +593,13 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
     </div>
     <div class="partners">
       <div class="pt"><img src="img/stamp-rail.png" alt=""><div><h3>Incline Railway STEM project</h3><p class="role">PEF STEM Fellow</p><p>My Ctrl + Alt + Create STEM club studies the Lookout Mountain Incline Railway for my STEM Fellows project, presenting at the May 2027 poster session. As a STEM Fellow, I also saw FabFolio in action at STEM School Chattanooga: students explained the badges they had earned, how they were progressing, and which skills they wanted to tackle next. Teachers described how badges make partner and team work easy to set up, because a credible system shows when an expert student can help a novice.</p></div></div>
-      <div class="pt"><img src="img/stamp-bulb.png" alt=""><div><h3>PEF AI Innovation Fellows</h3><p class="role">Fellow, Brainerd team</p><p>I work with Brainerd's fellows team to test tools and lead AI professional learning for our faculty.</p></div></div>
-      <div class="pt"><img src="img/stamp-hands.png" alt=""><div><h3>HCS AI Advisory Committee</h3><p class="role">Committee member</p><p>District, PEF, and business partners shaping how Hamilton County Schools adopts AI.</p></div></div>
+      <div class="pt"><img src="img/logo-fellows.png" alt=""><div><h3>PEF AI Innovation Fellows</h3><p class="role">Fellow, Brainerd team</p><p>I work with Brainerd's fellows team to test tools and lead AI professional learning for our faculty.</p></div></div>
+      <div class="pt"><img src="img/logo-committee.png" alt=""><div><h3>HCS AI Advisory Committee</h3><p class="role">Committee member</p><p>District, PEF, and business partners shaping how Hamilton County Schools adopts AI.</p></div></div>
       <div class="pt"><img src="img/stamp-seal.png" alt=""><div><h3>Volunteer State Seal of Biliteracy</h3><p class="role">Sponsor</p><p>I run Seal of Biliteracy testing so Brainerd's multilingual students earn credit for their home languages.</p></div></div>
       <div class="pt"><img src="img/stamp-heritage.png" alt=""><div><h3>Hispanic Heritage Month at Brainerd</h3><p class="role">Sponsor and emcee</p><p>A door contest and fashion show that brought a record number of families into the school.</p></div></div>
       <div class="pt"><img src="img/stamp-rain.png" alt=""><div><h3>City of Chattanooga RainSmart grant</h3><p class="role">Grant writer, Hill City</p><p>Wrote an approved grant proposal for a rain garden, a little wetland of my own, and stay active in the Hill City Neighborhood Association.</p></div></div>
-      <div class="pt"><img src="img/art-river.png" alt="" style="width:56px;object-fit:contain"><div><h3>Fund for Teachers, student-designed</h3><p class="role">2027 fellowship applicant</p><p>My English learners vote on my summer fellowship plan in Guatemala, choosing the experiences I take on and what comes back to our classroom. A PEF reviewer said he had never seen student choice built into a proposal before. The plan includes an AI language companion that turns my field recordings into practice.</p></div></div>
-      <div class="pt"><img src="img/stamp-book.png" alt=""><div><h3>Adult ESOL at TCAT Athens</h3><p class="role">Adult ESOL teacher</p><p>Analyzed a fall survey of nearly 100 adult learners and turned it into talking points for our teaching team on speaking practice, class schedules, and career pathways.</p></div></div>
+      <div class="pt"><img src="img/logo-fft.png" alt=""><div><h3>Fund for Teachers, student-designed</h3><p class="role">2027 fellowship applicant</p><p>My English learners vote on my summer fellowship plan in Guatemala, choosing the experiences I take on and what comes back to our classroom. A PEF reviewer said he had never seen student choice built into a proposal before. The plan includes an AI language companion that turns my field recordings into practice.</p></div></div>
+      <div class="pt"><img src="img/logo-tcat.png" alt=""><div><h3>Adult ESOL at TCAT Athens</h3><p class="role">Adult ESOL teacher</p><p>Analyzed a fall survey of nearly 100 adult learners and turned it into talking points for our teaching team on speaking practice, class schedules, and career pathways.</p></div></div>
     </div>
   </div>
 </section>
