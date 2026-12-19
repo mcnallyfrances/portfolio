@@ -174,12 +174,19 @@ section.tint{background:var(--paper-2)}
 .fc .go a{font-weight:700}
 @media (max-width:760px){.feat-grid{grid-template-columns:minmax(0,1fr)}}
 
+.more{padding:56px 0 52px;background:var(--card);border-top:6px double var(--ink);border-bottom:6px double var(--ink);text-align:center}
+.more h2{margin:4px 0 10px}
+.more p{max-width:640px;margin:0 auto;color:var(--muted)}
+.more .eyebrow{color:var(--cran)}
+.more-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.more-links a{border:2px solid var(--ink);border-radius:999px;padding:7px 16px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);background:#fff}
+.more-links a:hover{background:var(--hunter);color:#F4EDDC}
 .now{padding:30px 0 34px;background:var(--hunter);color:#F4EDDC}
 .now .eyebrow{color:#E7B6BE}
 .now-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .now h2{color:#F4EDDC!important;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(28px,4vw,38px);line-height:1;margin:0}
 .now-upd{font-size:13px;opacity:.8}
-.now-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.now-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .now-list li{background:rgba(244,237,220,.08);border:1px solid rgba(244,237,220,.22);border-radius:3px;padding:14px 16px}
 .now-list b{display:block;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E7B6BE}
 .now-list strong{display:block;font-size:17px;margin:2px 0 4px}
@@ -267,10 +274,9 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
   <div class="wrap">
     <a class="name" href="#top">Frances McNally</a>
     <ul>
-      <li><a href="#work">Work</a></li>
+      <li><a href="#work">Two examples</a></li>
+      <li><a href="#more">More work</a></li>
       <li><a href="#field-guide">Field guide</a></li>
-      <li><a href="#evidence">Evidence</a></li>
-      <li><a href="#ai">AI work</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -286,7 +292,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <p class="sub">A mallard is at home on land, on water, and in the air. I'm at home in the classroom, in the district office, and in the code.</p>
         <p class="bio">I'm Frances McNally, the English as a New Language specialist and an ELA teacher at Brainerd High School in Chattanooga, and I serve on the Hamilton County Schools AI Advisory Committee. For more than 16 years, 14 of them in Abu Dhabi, I've designed learning for multilingual students, adults, and the teachers who serve them. Today I build AI tools that give teachers time back, lead professional learning teachers use the next day, and grow adoption by listening to the people who use what I build. My work connects Brainerd students and families with the city around them.</p>
         <div class="btns">
-          <a class="btn solid" href="#work">Try my work</a>
+          <a class="btn solid" href="#work">See two examples</a>
           <a class="btn" href="#field-guide">Read the field guide</a>
         </div>
       </div>
@@ -308,26 +314,76 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
   </div>
 </header>
 
-<section class="feat" id="work" aria-labelledby="work-h">
+<section class="block" id="work" aria-labelledby="work-h">
   <div class="wrap">
-    <div class="feat-head"><div><p class="eyebrow">Start here</p><h2 id="work-h">Work you can try right now</h2></div><p>Four things I built that are live on this site. Open any of them; no account needed.</p></div>
-    <div class="feat-grid">
-      <article class="fc"><div class="shot">{{IMG:family-website.jpg|Family English Classes website}}</div><div class="in"><p class="kick">Program design · Partnerships</p><h3>Family English and Engagement</h3><p class="d">A free English program that brings Brainerd's English learner families into the school as partners. Ten of the 15 families we reached want to join the classes.</p><div class="go"><a href="{{LINK:signIn}}" target="_blank" rel="noopener">Take the program tour</a><a href="#evidence">Read the case</a></div></div></article>
-      <article class="fc"><div class="shot">{{IMG:four-freedoms.jpg|The Four Freedoms game}}</div><div class="in"><p class="kick">AI-built learning game · English II</p><h3>The Four Freedoms game</h3><p class="d">Roosevelt's 1941 speech as an explorable town for beginning English learners, with his real voice, read-aloud supports, and partner sentence frames.</p><div class="go"><a href="{{LINK:fourFreedoms}}" target="_blank" rel="noopener">Play the game</a></div></div></article>
-      <article class="fc"><div class="shot">{{IMG:one-prompt-shop.jpg|One Prompt Shop session tour}}</div><div class="in"><p class="kick">Professional learning · AI practice</p><h3>One Prompt Shop</h3><p class="d">Hands-on PD where teachers build an AI skill that knows their class and leave with one real product. Confidence rose from 3.7 to 4.3 out of 5.</p><div class="go"><a href="{{LINK:onePromptShop}}" target="_blank" rel="noopener">Try the session tour</a></div></div></article>
-      <article class="fc"><div class="shot">{{IMG:lee-conmigo.jpg|Lee Conmigo bilingual reading app}}</div><div class="in"><p class="kick">Accessibility · Newcomer literacy</p><h3>Lee Conmigo</h3><p class="d">A bilingual reading app for a newcomer student: English and Spanish side by side, read aloud with word highlighting, tap any word for its meaning, and speaking practice.</p><div class="go"><a href="{{LINK:leeConmigo}}" target="_blank" rel="noopener">Read a sample story</a></div></div></article>
+    <div class="head">
+      <div><p class="eyebrow">Two examples</p><h2 id="work-h">Two projects, start to finish</h2>
+      <p class="lede">If you have a few minutes, start here. Both are live, so you can try them yourself.</p></div>
+      <img class="stamp" src="{{SRC:stamp-book.png}}" alt="">
     </div>
+    <div class="evidence">
+
+      <article class="ev">
+        <div class="shot">{{IMG:family-website.jpg|Family English Classes website landing page}}</div>
+        <div class="body">
+          <div class="tags"><span class="tag duck">Built-in compass</span><span class="tag">Program design</span><span class="tag">Partnerships</span><span class="tag">Apps Script</span></div>
+          <h3>Family English and Engagement Pilot</h3>
+          <dl>
+            <div><dt>The challenge</dt><dd>Brainerd ENL families want to support their students, but school messages, PowerSchool, ParentSquare, and parent conferences all happen in English. Since the pandemic, those family partnerships have been harder to build.</dd></div>
+            <div><dt>My contribution</dt><dd>
+              <ul>
+                <li>Wrote the proposal and earned approval from my executive principal and district ENL leadership</li>
+                <li>Designed an eleven-session curriculum: practical English plus a weekly connection to Brainerd's people, systems, and spaces</li>
+                <li>Ran recruitment like a sales pipeline: a call list for every ENL family, a log of each contact and follow-up, and a landing page families could explore before saying yes</li>
+                <li>Brought partners together (a bilingual co-instructor, NHS childcare volunteers, Culinary Arts, campus security, and admin guests) and removed barriers with free childcare, Uber gift cards, and funded attendance incentives, including a Chromebook for perfect attendance</li>
+                <li>Built the family website and a two-tap touchscreen sign-in under one bilingual brand, so families recognize the program everywhere</li>
+              </ul></dd></div>
+            <div><dt>Results and impact</dt><dd><b>Early result:</b> 10 of the 15 families we reached by phone said they want to join the classes, from the first 26 families called. School approval came in October 2026, district approval on December 11, 2026, and classes begin January 7, 2027. Impact will be measured with a pre and post family engagement survey, attendance across all eleven sessions, and families attending Brainerd events afterward. The curriculum, sign-in, website, and funding are built so the program keeps running without me.</dd></div>
+          </dl>
+          <div class="links"><a href="{{LINK:signIn}}" target="_blank" rel="noopener">Take the program tour</a><a href="{{LINK:proposal}}" target="_blank" rel="noopener">Read the proposal</a></div>
+        </div>
+      </article>
+
+      <article class="ev">
+        <div class="shot">{{IMG:four-freedoms.jpg|The Four Freedoms game}}</div>
+        <div class="body">
+          <div class="tags"><span class="tag duck">Dabbler</span><span class="tag">AI-built game</span><span class="tag">English II</span><span class="tag">Primary sources</span></div>
+          <h3>The Four Freedoms game</h3>
+          <dl>
+            <div><dt>The challenge</dt><dd>Roosevelt's 1941 Four Freedoms speech opens English II Unit 3, and it is a hard first read for beginning English learners.</dd></div>
+            <div><dt>My contribution</dt><dd>
+              <ul>
+                <li>Adapted an idea from Anthony Neely, a middle school teacher who demoed a way to present difficult text at an AI Summit</li>
+                <li>Built an explorable, Minecraft-style 1941 town with one zone for each freedom</li>
+                <li>In each zone, a radio plays Roosevelt's real voice with Original, In Other Words, and Summary tabs, read-aloud voices, a slow option, and partner sentence frames</li>
+                <li>Students earn stars by talking with townspeople in sixteen buildings and answering comprehension and discussion questions drawn from the unit's essential question</li>
+                <li>Used real Library of Congress photos and public domain audio to keep it grounded in history; it runs on laptops, Chromebooks, tablets, and phones</li>
+              </ul></dd></div>
+            <div><dt>Why it works</dt><dd>Students meet each freedom, hear it in Roosevelt's own voice, and say it with a partner before they read the full speech in Unit 3. The hardest text of the unit becomes the one they already know.</dd></div>
+          </dl>
+          <div class="links"><a href="{{LINK:fourFreedoms}}" target="_blank" rel="noopener">Play the game</a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="more" id="more" aria-labelledby="more-h">
+  <div class="wrap">
+    <p class="eyebrow">Second look</p>
+    <h2 id="more-h">Want the fuller view?</h2>
+    <p>Those are my two examples. Keep scrolling for what's in the works, three more projects, the tools I've built, my partners across Chattanooga, and the professional learning I lead.</p>
+    <nav class="more-links" aria-label="More work"><a href="#now">In the works</a><a href="#evidence">More projects</a><a href="#ai">AI tools</a><a href="#community">Partners</a><a href="#pd">PD I lead</a><a href="#about">About me</a></nav>
   </div>
 </section>
 
 <section class="now" id="now" aria-labelledby="now-h">
   <div class="wrap">
-    <div class="now-head"><div><p class="eyebrow">Now</p><h2 id="now-h">What I'm working on this month</h2></div><span class="now-upd">Updated December 2026</span></div>
+    <div class="now-head"><div><p class="eyebrow">Coming up</p><h2 id="now-h">In the works</h2></div><span class="now-upd">Updated December 2026</span></div>
     <ul class="now-list">
       <li><b>Jan 5</b><strong>ELPA21 Prep PD</strong><span>Co-facilitating the district's ELPA21 Prep session for ENL teachers.</span></li>
       <li><b>Jan 7</b><strong>Family English launch</strong><span>First class for Brainerd's English learner families, with childcare and ride support.</span></li>
-      <li><b>Jan 8</b><strong>Incline Railway STEM project</strong><span>Planning the next phase of my Ctrl + Alt + Create club's Incline Railway study.</span></li>
-      <li><b>May 2027</b><strong>STEM Fellows poster</strong><span>Presenting the club's Incline Railway project at the PEF STEM Fellows poster session.</span></li>
+      <li><b>Jan 8</b><strong>Incline Railway STEM project</strong><span>Planning the next phase of my STEM club's study, ahead of the May 2027 PEF STEM Fellows poster session.</span></li>
     </ul>
   </div>
 </section>
@@ -375,35 +431,11 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
 <section class="block" id="evidence">
   <div class="wrap">
     <div class="head">
-      <div><p class="eyebrow">Evidence portfolio · Calm surface, busy feet</p><h2>Four projects, start to finish</h2>
+      <div><p class="eyebrow">Evidence portfolio · Calm surface, busy feet</p><h2>Three more projects, start to finish</h2>
       <p class="lede">What people see is the smooth part. Each example shows the challenge, the paddling underneath, and what came of it.</p></div>
       <img class="stamp" src="{{SRC:stamp-book.png}}" alt="">
     </div>
     <div class="evidence">
-
-      <article class="ev">
-        <div class="shot">{{IMG:family-website.jpg|Family English Classes website landing page}}</div>
-        <div class="body">
-          <div class="tags"><span class="tag duck">Built-in compass</span><span class="tag">Program design</span><span class="tag">Partnerships</span><span class="tag">Apps Script</span></div>
-          <h3>Family English and Engagement Pilot</h3>
-          <dl>
-            <div><dt>The challenge</dt><dd>Brainerd ENL families want to support their students, but school messages, PowerSchool, ParentSquare, and parent conferences all happen in English. Since the pandemic, those family partnerships have been harder to build.</dd></div>
-            <div><dt>My contribution</dt><dd>
-              <ul>
-                <li>Wrote the proposal and earned approval from my executive principal and district ENL leadership</li>
-                <li>Designed an eleven-session curriculum: practical English plus a weekly connection to Brainerd's people, systems, and spaces</li>
-                <li>Ran family recruitment like a sales pipeline: a call list for every ENL family, a log of each contact and follow-up, and a landing page families could explore before saying yes</li>
-                <li>Brought partners together: a bilingual co-instructor and translator, NHS childcare volunteers, Culinary Arts, campus security, and admin guests</li>
-                <li>Removed barriers with free childcare and Uber gift cards for transportation</li>
-                <li>Secured funding for attendance incentives, including a Chromebook for perfect attendance</li>
-                <li>Built the family website and a two-tap touchscreen sign-in that logs attendance to a Google Sheet</li>
-                <li>Gave the program one cohesive bilingual brand across the website, sign-in, and flyers, so families recognize it everywhere and see that real people at Brainerd are invested in their experience, which makes them more likely to engage</li>
-              </ul></dd></div>
-            <div><dt>Results and impact</dt><dd>School approval in October 2026 and final district approval on December 11, 2026. Classes begin January 7, 2027. Impact is measured with an anonymous pre and post family engagement survey, attendance across all eleven sessions, and families attending Brainerd events afterward. Built to last: the curriculum, sign-in, website, and incentive funding are designed so the program can keep running without me. <b>Early result:</b> 10 of the 15 families we reached by phone said they want to join the classes, from the first 26 families called. A landing page let families see the program for themselves and trust it would be a real learning experience, and the barriers were already removed before I called.</dd></div>
-          </dl>
-          <div class="links"><a href="{{LINK:familySite}}" target="_blank" rel="noopener">Family English website</a><a href="{{LINK:signIn}}" target="_blank" rel="noopener">Touchscreen sign-in</a><a href="{{LINK:proposal}}" target="_blank" rel="noopener">Read the proposal</a></div>
-        </div>
-      </article>
 
       <article class="ev">
         <div class="shot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
@@ -483,16 +515,8 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
     </div>
     <div class="projects">
       <article class="pj">
-        <div class="shot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
-        <div class="in"><h3>Canvas Studio</h3><p>Pick a course, standard, and purpose; get a Canvas module with leveled versions, ENL supports, a quiz, and a sub-ready paper packet.</p><div class="tags"><span class="tag">Claude</span><span class="tag">Canvas</span></div></div>
-      </article>
-      <article class="pj">
-        <div class="shot">{{IMG:family-signin.jpg|Touchscreen sign-in}}</div>
-        <div class="in"><h3>Family class sign-in</h3><p>A two-tap touchscreen sign-in for adult learners that feeds an attendance and summary Sheet for district reporting.</p><a href="{{LINK:signIn}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Try the demo sign-in</a><div class="tags"><span class="tag">Apps Script</span><span class="tag">Sheets</span></div></div>
-      </article>
-      <article class="pj">
         <div class="shot">{{IMG:ctrl-alt-create.jpg|Ctrl + Alt + Create}}</div>
-        <div class="in"><h3>Ctrl + Alt + Create Maker Profile</h3><p>A ten-question game for my STEM club that builds each student's maker profile and a group board that picks the next club project. After the quiz, students pick a challenge: the Bridge Lab or the Flight Lab.</p><a href="{{LINK:ctrlAltCreate}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Take the quiz</a><div class="tags"><span class="tag">HTML</span><span class="tag">Student voice</span></div></div>
+        <div class="in"><h3>Ctrl + Alt + Create games</h3><p>A ten-question maker profile quiz for my STEM club, with a group board that picks the next club project. Then students take on a challenge: the Bridge Lab, where they spend a point budget and watch a penny-loading test, or the Flight Lab, where a paper airplane design aims at a bull's eye across a 25 foot room. Built to run on student Chromebooks without any AI account.</p><a href="{{LINK:ctrlAltCreate}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Take the quiz</a> &nbsp;·&nbsp; <a href="{{LINK:bridgeLab}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Bridge Lab</a> &nbsp;·&nbsp; <a href="{{LINK:flightLab}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Flight Lab</a><div class="tags"><span class="tag">HTML</span><span class="tag">Student voice</span></div></div>
       </article>
       <article class="pj">
         <div class="shot">{{IMG:compliance-tracker.jpg|ILP Compliance Tracker}}</div>
@@ -502,10 +526,6 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <div class="shot blank"><img src="{{SRC:stamp-bulb.png}}" alt=""></div>
         <div class="in"><h3>Privacy-first classroom tracker</h3><p>A concept for logging observations against standards with AI writing feedback, designed so student names never leave the teacher's device.</p><div class="tags"><span class="tag">In design</span></div></div>
       </article>
-      <article class="pj">
-        <div class="shot blank"><img src="{{SRC:art-river.png}}" alt=""></div>
-        <div class="in"><h3>Spanish learning companion</h3><p>A chatbot planned for my Fund for Teachers fellowship that turns field recordings into vocabulary, grammar, and conversation practice.</p><div class="tags"><span class="tag">In design</span></div></div>
-      </article>
       <article class="pj wide">
         <div class="shot blank"><img src="{{SRC:stamp-bulb.png}}" alt=""></div>
         <div class="in"><h3>Privacy-first AI planning systems</h3><p>Custom Gemini Gems and Claude skills for English I, English II Beginning, and English II Advanced. Each one encodes my guardrails (no student names or proficiency labels on anything students see, no student AI accounts, copyright-safe sources) along with bell schedules, BHS APP goals, the district's content-based instruction model, TN ELA and ELPA21 standards, and my own routines. One request produces a week of plans, slide decks, packets, and Canvas quizzes and rubrics.</p><div class="tags"><span class="tag duck">One eye open</span><span class="tag">Gemini</span><span class="tag">Claude</span><span class="tag">Google Workspace</span><span class="tag">Canvas</span></div></div>
@@ -514,21 +534,13 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <div class="shot">{{IMG:poem-visuals.jpg|Poem picture storyboards}}</div>
         <div class="in"><h3>Poem picture storyboards</h3><p>Poetry is dense with imagery that English learners can't picture yet. I used ChatGPT image generation to turn a poem's key lines into scenes, like the six panels for Czesław Miłosz's "A Song on the End of the World," a salmon pushing upstream, and a kitchen at dawn. Students can see the imagery and the metaphors while they read, instead of getting stuck on words they have never pictured.</p><div class="tags"><span class="tag duck">Dabbler</span><span class="tag">ChatGPT</span><span class="tag">Visual scaffolds</span><span class="tag">Poetry</span></div></div>
       </article>
-      <article class="pj wide big">
-        <div class="shot">{{IMG:four-freedoms.jpg|The Four Freedoms game, Zone 3: Freedom from Want}}</div>
-        <div class="in"><h3>The Four Freedoms game</h3><p>Roosevelt's 1941 Four Freedoms speech opens English II Unit 3, and it is a hard first read for beginning English learners. After seeing Anthony Neely, a middle school teacher, demo a way to present difficult text at an AI Summit, I adapted the idea into an explorable, Minecraft-style 1941 town with one zone for each freedom. In each zone, a radio plays Roosevelt's real voice with Original, In Other Words, and Summary tabs, read-aloud voices, a slow option, and partner sentence frames. Students earn stars by talking with townspeople in sixteen buildings and answering comprehension and discussion questions drawn from the unit's essential question. Real Library of Congress photos and public domain audio keep it grounded in history.</p><a href="{{LINK:fourFreedoms}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Play the game</a><div class="tags"><span class="tag">Claude</span><span class="tag">HTML game</span><span class="tag">Public domain sources</span><span class="tag">English II</span></div></div>
-      </article>
       <article class="pj">
         <div class="shot blank"><img src="{{SRC:stamp-book.png}}" alt=""></div>
-        <div class="in"><h3>Lee Conmigo and My Field Guide</h3><p>A bilingual reading app and a self-paced literacy app for a newcomer learning to read in English and Spanish: side-by-side translation with Central American Spanish, sentence-by-sentence read-aloud, human-recorded letter sounds, and a teacher shelf of each week's class packet.</p><div class="tags"><span class="tag">Claude</span><span class="tag">Accommodations</span><span class="tag">Bilingual</span></div></div>
+        <div class="in"><h3>Lee Conmigo and My Field Guide</h3><p>A bilingual reading app and a self-paced literacy app for a newcomer learning to read in English and Spanish: side-by-side translation with Central American Spanish, sentence-by-sentence read-aloud, human-recorded letter sounds, and a teacher shelf of each week's class packet.</p><a href="{{LINK:leeConmigo}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Read a sample story</a><div class="tags"><span class="tag">Claude</span><span class="tag">Accommodations</span><span class="tag">Bilingual</span></div></div>
       </article>
       <article class="pj">
         <div class="shot blank"><img src="{{SRC:stamp-seal.png}}" alt=""></div>
         <div class="in"><h3>ELPA21 practice in Canvas</h3><p>Student practice modules that mirror the real ELPA21 tasks and score scales, plus a Teacher Experience module where teachers take the test tasks, write in character from leveled cards, and score each other with the real rubric.</p><div class="tags"><span class="tag">Canvas</span><span class="tag">Assessment</span></div></div>
-      </article>
-      <article class="pj">
-        <div class="shot blank"><img src="{{SRC:stamp-rail.png}}" alt=""></div>
-        <div class="in"><h3>STEM club challenge games</h3><p>Hands-on Ctrl + Alt + Create challenges with matching browser games, like a tissue paper bridge builder where students spend a point budget, predict strength, and watch a penny-loading test. A paper airplane designer aims at a bull's eye across a 25 foot room. Built to run on student Chromebooks without any AI account.</p><a href="{{LINK:bridgeLab}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Bridge Lab</a> &nbsp;·&nbsp; <a href="{{LINK:flightLab}}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px">Flight Lab</a><div class="tags"><span class="tag">HTML</span><span class="tag">Engineering</span></div></div>
       </article>
       <article class="pj wide">
         <div class="shot blank"><img src="{{SRC:stamp-hands.png}}" alt=""></div>
@@ -567,19 +579,17 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <p>It took buy-in from students, teachers, administrators, the cafeteria, and the bookkeeper. I built the flyers in Canva, the QR-code voting ballot with Apps Script and Google Workspace, and value ribbons that each class keeps on its door all year, with Claude and Gemini helping on every step.</p>
         <p class="duck-line" style="font-size:15px;color:var(--muted);margin:0"><b style="color:var(--hunter)">Why a duck?</b> A layer of down keeps a mallard warm in icy water. Culture building does the same thing for a school in a hard season.</p>
       </div>
-      <blockquote>This whole thing has been amazing. You add so much to the school experience for all of us with your culture-building efforts throughout the year. This challenge wore us out, but the kids really bonded through it. They gave up lunches and recesses and literally begged to stay after school. Thank you for pushing us to be warm and connected even when things are hard!<cite>A Brainerd High School teacher, December 2026</cite></blockquote>
+      <blockquote>This whole thing has been amazing. You add so much to the school experience for all of us with your culture-building efforts throughout the year. This challenge wore us out, but the kids really bonded through it. They gave up lunches and recesses and literally begged to stay after school. Thank you for pushing us to be warm and connected even when things are hard!&#8221;<cite>A Brainerd High School teacher, December 2026</cite></blockquote>
     </article>
     </div>
     <div class="partners">
       <div class="pt"><img src="{{SRC:stamp-rail.png}}" alt=""><div><h3>Incline Railway STEM project</h3><p class="role">PEF STEM Fellow</p><p>My Ctrl + Alt + Create STEM club studies the Lookout Mountain Incline Railway for my STEM Fellows project, presenting at the May 2027 poster session. As a STEM Fellow, I also saw FabFolio in action at STEM School Chattanooga: students explained the badges they had earned, how they were progressing, and which skills they wanted to tackle next. Teachers described how badges make partner and team work easy to set up, because a credible system shows when an expert student can help a novice.</p></div></div>
       <div class="pt"><img src="{{SRC:stamp-bulb.png}}" alt=""><div><h3>PEF AI Innovation Fellows</h3><p class="role">Fellow, Brainerd team</p><p>I work with Brainerd's fellows team to test tools and lead AI professional learning for our faculty.</p></div></div>
       <div class="pt"><img src="{{SRC:stamp-hands.png}}" alt=""><div><h3>HCS AI Advisory Committee</h3><p class="role">Committee member</p><p>District, PEF, and business partners shaping how Hamilton County Schools adopts AI.</p></div></div>
-      <div class="pt"><img src="{{SRC:stamp-family.png}}" alt=""><div><h3>Family English Classes</h3><p class="role">Program lead</p><p>Brainerd staff, NHS volunteers, Culinary Arts, and district ENL working together to welcome families.</p></div></div>
       <div class="pt"><img src="{{SRC:stamp-seal.png}}" alt=""><div><h3>Volunteer State Seal of Biliteracy</h3><p class="role">Sponsor</p><p>I run Seal of Biliteracy testing so Brainerd's multilingual students earn credit for their home languages.</p></div></div>
-      <div class="pt"><img src="{{SRC:stamp-book.png}}" alt=""><div><h3>District ENL Teacher Leader Cadre</h3><p class="role">Member since 2024</p><p>Co-facilitating the district's ELPA21 Prep session for middle and high school teachers on January 5, 2027.</p></div></div>
       <div class="pt"><img src="{{SRC:stamp-heritage.png}}" alt=""><div><h3>Hispanic Heritage Month at Brainerd</h3><p class="role">Sponsor and emcee</p><p>A door contest and fashion show that brought a record number of families into the school.</p></div></div>
       <div class="pt"><img src="{{SRC:stamp-rain.png}}" alt=""><div><h3>City of Chattanooga RainSmart grant</h3><p class="role">Grant writer, Hill City</p><p>Wrote an approved grant proposal for a rain garden, a little wetland of my own, and stay active in the Hill City Neighborhood Association.</p></div></div>
-      <div class="pt"><img src="{{SRC:art-river.png}}" alt="" style="width:56px;object-fit:contain"><div><h3>Fund for Teachers, student-designed</h3><p class="role">2027 fellowship applicant</p><p>My English learners vote on my summer fellowship plan in Guatemala, choosing the experiences I take on and what comes back to our classroom. A PEF reviewer said he had never seen student choice built into a proposal before.</p></div></div>
+      <div class="pt"><img src="{{SRC:art-river.png}}" alt="" style="width:56px;object-fit:contain"><div><h3>Fund for Teachers, student-designed</h3><p class="role">2027 fellowship applicant</p><p>My English learners vote on my summer fellowship plan in Guatemala, choosing the experiences I take on and what comes back to our classroom. A PEF reviewer said he had never seen student choice built into a proposal before. The plan includes an AI language companion that turns my field recordings into practice.</p></div></div>
       <div class="pt"><img src="{{SRC:stamp-book.png}}" alt=""><div><h3>Adult ESOL at TCAT Athens</h3><p class="role">Adult ESOL teacher</p><p>Analyzed a fall survey of nearly 100 adult learners and turned it into talking points for our teaching team on speaking practice, class schedules, and career pathways.</p></div></div>
     </div>
   </div>
@@ -593,8 +603,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
       <img class="stamp" src="{{SRC:stamp-book.png}}" alt="">
     </div>
     <div class="pd">
-      <div class="pdc"><p class="when">Nov 2026 · Brainerd in-service</p><h3>One Prompt Shop</h3><p>Teachers build a reusable AI skill for plans, decks, handouts, and Canvas modules, with extensions for sub plans and grade recovery. Includes a field guide comparing Claude, Gemini, and ChatGPT, an exit survey, and a shared showcase folder.</p></div>
-      <div class="pdc"><p class="when">Jan 2027 · District PD day</p><h3>ELPA21 Prep with Curriculum Resources</h3><p>Co-facilitated with Ginger Stickney for middle and high school teachers: they take the test tasks in a Canvas sandbox I built, peer score with ELPA21 rubrics, and link question types to myPerspectives.</p></div>
+      <div class="pdc"><p class="when">Jan 2027 · District PD day · ENL Teacher Leader Cadre</p><h3>ELPA21 Prep with Curriculum Resources</h3><p>Co-facilitated with Ginger Stickney for middle and high school teachers: they take the test tasks in a Canvas sandbox I built, peer score with ELPA21 rubrics, and link question types to myPerspectives.</p></div>
       <div class="pdc"><p class="when">Oct 2026 · Quality Circle</p><h3>The ILP Process</h3><p>A walkthrough of Individual Learning Plans so every Brainerd teacher knows which English learners they serve and how.</p></div>
     </div>
     <div class="systems-head"><p class="eyebrow">Classroom systems · All-terrain</p><h3>Designs that run without me at the front of the room</h3></div>
