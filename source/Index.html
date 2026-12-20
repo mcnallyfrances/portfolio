@@ -64,7 +64,7 @@ nav.top ul a:hover{opacity:1;text-decoration:underline}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border:2px solid var(--ink);border-radius:3px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
 .btn.solid{background:var(--cran);color:#FBF7EE}
-.hero-art{position:relative;padding-bottom:24%}
+.hero-art{position:relative;padding-bottom:7%}
 .hero-art .mallard{width:100%}
 .duck-btn{display:block;width:100%;padding:0;margin:0;border:0;background:none;cursor:pointer;border-radius:4px}
 .duck-btn:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
@@ -73,11 +73,14 @@ nav.top ul a:hover{opacity:1;text-decoration:underline}
 .quack{position:absolute;left:-2%;top:-9%;font-family:var(--display);font-weight:800;font-size:30px;text-transform:uppercase;color:var(--cran);background:var(--card);border:2px solid var(--ink);border-radius:3px;padding:2px 12px;box-shadow:3px 3px 0 var(--ink);opacity:0;transform:translateY(8px) rotate(-6deg);transition:opacity .2s,transform .2s;pointer-events:none}
 .quack.show{opacity:1;transform:translateY(0) rotate(-6deg)}
 @media (prefers-reduced-motion:reduce){.duck-btn.waddle .mallard{animation:none}.quack{transition:none}}
-.hero-art .photo{position:absolute;left:2%;bottom:0;width:27%;aspect-ratio:4/5;border:3px solid var(--ink);background:var(--teal-pale);border-radius:3px;overflow:hidden;box-shadow:6px 6px 0 var(--hunter)}
-.hero-art .photo img{width:100%;height:100%;object-fit:cover}
-.hero-art .photo span{display:grid;place-items:center;height:100%;font-size:13px;text-align:center;padding:8px;color:var(--muted)}
+.biorow{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:start;margin:0 0 22px}
+.biorow .bio{margin:0!important}
+.biorow .photo{width:100%;aspect-ratio:4/5;border:3px solid var(--ink);background:var(--teal-pale);border-radius:3px;overflow:hidden;box-shadow:5px 5px 0 var(--hunter)}
+.biorow .photo img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:560px){.biorow{grid-template-columns:minmax(0,1fr)}.biorow .photo{width:140px}}
+.biorow .photo span{display:grid;place-items:center;height:100%;font-size:13px;text-align:center;padding:8px;color:var(--muted)}
 .hero-art .tagline{position:absolute;right:0;bottom:2%;font-family:var(--latin);font-style:italic;font-size:15px;color:var(--muted);text-align:right}
-@media (max-width:880px){.hero-art{order:-1;width:100%;max-width:440px;margin:0 auto;padding-bottom:20%}.hero-art .photo{width:30%}.hero-art .tagline{left:34%;right:0;bottom:3%;font-size:14px}.hero h1{margin-top:0}}
+@media (max-width:880px){.hero-art{order:-1;width:100%;max-width:440px;margin:0 auto;padding-bottom:8%}.hero-art .tagline{left:0;right:0;bottom:1%;font-size:14px}.hero h1{margin-top:0}}
 .facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);margin-top:34px}
 @media (max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fact{padding:14px 18px;border-right:1px dashed var(--ink)}
@@ -295,7 +298,8 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <p class="eyebrow">ENL Specialist and ELA Teacher · HCS AI Advisory Committee · PEF STEM Fellow · PEF AI Innovation Fellow</p>
         <h1>Walk. Swim. <em>Fly.</em></h1>
         <p class="sub">A mallard is at home on land, on water, and in the air. I'm at home in the classroom, in the district office, and in the code.</p>
-        <p class="bio">I'm Frances McNally, the English as a New Language specialist and an ELA teacher at Brainerd High School in Chattanooga, and I serve on the Hamilton County Schools AI Advisory Committee. For more than 16 years, 14 of them in Abu Dhabi, I've designed learning for multilingual students, adults, and the teachers who serve them. Today I build AI tools that give teachers time back, lead professional learning teachers use the next day, and grow adoption by listening to the people who use what I build. My work connects Brainerd students and families with the city around them.</p>
+        <div class="biorow"><div class="photo">{{IMG:headshot.jpg|Frances McNally}}</div>
+        <p class="bio">I'm Frances McNally, the English as a New Language specialist and an ELA teacher at Brainerd High School in Chattanooga, and I serve on the Hamilton County Schools AI Advisory Committee. For more than 16 years, 14 of them in Abu Dhabi, I've designed learning for multilingual students, adults, and the teachers who serve them. Today I build AI tools that give teachers time back, lead professional learning that teachers put to work the next day, and grow adoption by listening to the people who use what I build. My work connects Brainerd students and families with the city around them.</p></div>
         <div class="btns">
           <a class="btn solid" href="#work">See my work</a>
           <a class="btn" href="#field-guide">Read the field guide</a>
@@ -305,7 +309,6 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <button type="button" class="duck-btn" id="duckBtn" aria-label="Linocut print of a mallard drake beside cattails. Tap to hear a mallard call."><img class="mallard" src="{{SRC:hero-mallard.png}}" alt=""></button>
         <span class="quack" id="quack" aria-hidden="true">Quack!</span>
         <audio id="duckCall" preload="none" src="{{SRC:mallard-call.mp3}}"></audio>
-        <div class="photo">{{IMG:headshot.jpg|Frances McNally}}</div>
         <p class="tagline">Anas platyrhynchos, Chattanooga variety</p>
       </div>
     </div>
@@ -337,11 +340,11 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
             <div><dt>The challenge</dt><dd>Brainerd ENL families want to support their students, but school messages, PowerSchool, ParentSquare, and parent conferences all happen in English. Since the pandemic, those family partnerships have been harder to build.</dd></div>
             <div><dt>My contribution</dt><dd>
               <ul>
-                <li>Wrote the proposal and earned approval from my executive principal and district ENL leadership</li>
-                <li>Designed an eleven-session curriculum: practical English plus a weekly connection to Brainerd's people, systems, and spaces</li>
-                <li>Ran recruitment like a sales pipeline: a call list for every ENL family, a log of each contact and follow-up, and a landing page families could explore before saying yes</li>
-                <li>Brought partners together (a bilingual co-instructor, NHS childcare volunteers, Culinary Arts, campus security, and admin guests) and removed barriers with free childcare, Uber gift cards, and funded attendance incentives, including a Chromebook for perfect attendance</li>
-                <li>Built the family website and a two-tap touchscreen sign-in under one bilingual brand, so families recognize the program everywhere</li>
+                <li>Wrote the proposal and earned approval from my executive principal and district ENL leadership.</li>
+                <li>Designed an eleven-session curriculum: practical English plus a weekly connection to Brainerd's people, systems, and spaces.</li>
+                <li>Ran recruitment like a sales pipeline: a call list for every ENL family, a log of each contact and follow-up, and a landing page families could explore before saying yes.</li>
+                <li>Brought partners together (a bilingual co-instructor, NHS childcare volunteers, Culinary Arts, campus security, and admin guests) and removed barriers with free childcare, Uber gift cards, and funded attendance incentives, including a Chromebook for perfect attendance.</li>
+                <li>Built the family website and a two-tap touchscreen sign-in under one bilingual brand, so families recognize the program everywhere.</li>
               </ul></dd></div>
             <div><dt>Results and impact</dt><dd><b>Early result:</b> 10 of the 15 families we reached by phone said they want to join the classes, from the first 26 families called. School approval came in October 2026, district approval on December 11, 2026, and classes begin January 7, 2027. Impact will be measured with a pre and post family engagement survey, attendance across all eleven sessions, and families attending Brainerd events afterward. The curriculum, sign-in, website, and funding are built so the program keeps running without me.</dd></div>
           </dl>
@@ -358,12 +361,12 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
             <div><dt>The challenge</dt><dd>Roosevelt's 1941 Four Freedoms speech opens English II Unit 3, and it is a hard first read for beginning English learners.</dd></div>
             <div><dt>My contribution</dt><dd>
               <ul>
-                <li>Adapted an idea from Anthony Neely, a middle school teacher who demoed a way to present difficult text at an AI Summit</li>
-                <li>Built an explorable, Minecraft-style 1941 town: students design their own character and walk from home through one zone for each freedom</li>
-                <li>In each zone, a radio plays Roosevelt's real voice with Original, In Other Words, and "How does this relate to me today?" tabs, plus a word bank and sentence stems for partner talk</li>
-                <li>Gave more than 40 townspeople and neighbors their own voices; earning stars in sixteen buildings unlocks real Library of Congress and National Archives photos as history cards</li>
-                <li>Added the game features students expect: a backpack, a crafting table that builds sentences from word blocks, badges, a mini-map, and build sites where students rebuild a home and plant a garden</li>
-                <li>Ends with DOK 2, 3, and 4 speaking prompts under the unit's essential question, with history cards as evidence; progress saves between classes on laptops, Chromebooks, tablets, and phones</li>
+                <li>Adapted an idea from Anthony Neely, a middle school teacher who demoed a way to present difficult text at an AI Summit.</li>
+                <li>Built an explorable, Minecraft-style 1941 town: students design their own character and walk from home through one zone for each freedom.</li>
+                <li>In each zone, a radio plays Roosevelt's real voice with Original, In Other Words, and "How does this relate to me today?" tabs, plus a word bank and sentence stems for partner talk.</li>
+                <li>Gave more than 40 townspeople and neighbors their own voices; earning stars in sixteen buildings unlocks real Library of Congress and National Archives photos as history cards.</li>
+                <li>Added the game features students expect: a backpack, a crafting table that builds sentences from word blocks, badges, a mini-map, and build sites where students rebuild a home and plant a garden.</li>
+                <li>Ends with DOK 2, 3, and 4 speaking prompts under the unit's essential question, with history cards as evidence; progress saves between classes on laptops, Chromebooks, tablets, and phones.</li>
               </ul></dd></div>
             <div><dt>Why it works</dt><dd>Students meet each freedom, hear it in Roosevelt's own voice, and say it with a partner before they read the full speech in Unit 3. The hardest text of the unit becomes the one they already know.</dd></div>
           </dl>
@@ -415,7 +418,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <a href="#evidence">See the paddling</a></article>
       <article class="trait"><span class="no">No. 3</span><h3>Dabbler</h3>
         <p class="fact-line">Mallards are dabbling ducks. They tip up in the shallows and try a little of everything until they find what's good.</p>
-        <p class="work"><b>In my work</b>I build in Claude, Gemini, ChatGPT, DreamBeans, Muse, and Google Apps Script, keep what saves teachers time, and drop the rest before anyone else has to sit through it.</p>
+        <p class="work"><b>In my work</b>I build in Claude, Gemini, ChatGPT, DreamBeans, Muse, and Google Apps Script, keep what saves teachers’ time, and drop the rest before anyone else has to sit through it.</p>
         <a href="#ai">Tools I've built</a></article>
       <article class="trait"><span class="no">No. 4</span><h3>One eye open</h3>
         <p class="fact-line">Mallards can rest half their brain at a time, keeping one eye open toward possible danger.</p>
@@ -448,7 +451,7 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
         <div class="body">
           <div style="display:flex;flex-direction:column;gap:14px">
             <div class="tags"><span class="tag duck">Dabbler</span><span class="tag">Professional learning</span><span class="tag">AI practice</span><span class="tag">Facilitation</span></div>
-            <h3>One Prompt Shop: AI teachers use the next day</h3>
+            <h3>One Prompt Shop: AI tools teachers built and used the next day</h3>
             <div class="stat"><b>3.7 to 4.3</b><span>average teacher confidence building class materials with AI, out of 5. No one's confidence dropped.</span></div>
             <div style="border:3px solid var(--ink);border-radius:3px;overflow:hidden;aspect-ratio:16/9" class="opsshot">{{IMG:canvas-studio.jpg|Canvas Studio}}</div>
             <div class="links"><a href="{{LINK:onePromptShop}}" target="_blank" rel="noopener">Try the interactive session tour</a><a href="#pd">More professional learning</a></div>
@@ -457,10 +460,10 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
             <div><dt>The challenge</dt><dd>Brainerd teachers were curious about AI but short on time, and most PD on the topic ended in a demo with nothing to take back to class.</dd></div>
             <div><dt>My contribution</dt><dd>
               <ul>
-                <li>Proposed a teacher-choice in-service model to my executive principal with the PEF AI Innovation Fellows team, plus a non-AI option</li>
-                <li>Designed a hands-on session where each teacher builds a Claude or Gemini skill, connects Google Drive, and adds their own standards, branding, and student needs</li>
-                <li>Built Canvas Studio, a tool that turns a standard into a sub plan, group station, or credit recovery module with a paper version</li>
-                <li>Required no prep from teachers: everything happened in the room</li>
+                <li>Proposed a teacher-choice in-service model to my executive principal with the PEF AI Innovation Fellows team, plus a non-AI option.</li>
+                <li>Designed a hands-on session where each teacher builds a Claude or Gemini skill, connects Google Drive, and adds their own standards, branding, and student needs.</li>
+                <li>Built Canvas Studio, a tool that turns a standard into a sub plan, group station, or credit recovery module with a paper version.</li>
+                <li>Required no prep from teachers: everything happened in the room.</li>
               </ul></dd></div>
             <div><dt>Results and impact</dt><dd>Teachers left with a working skill for plans, decks, handouts, and Canvas modules. One science teacher built a skill, connected Drive, added standards, and finished a lesson plan, slide deck, and student packet in a single session. Respondents ranged from science teachers to the Community Forward Coordinator, and their top requests (subject-specific example prompts and a follow-up work session) shape what I build next.</dd></div>
           </dl>
@@ -479,11 +482,11 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
             <div><dt>The challenge</dt><dd>Brainerd was back in Priority status even though our metrics were trending up. A data meeting suggested that English learners who were never tested were counting against the school, and the explanation shifted depending on who you asked. Next year's master schedule was about to be built on that premise.</dd></div>
             <div><dt>My contribution</dt><dd>
               <ul>
-                <li>Questioned the premise before it shaped scheduling, and asked which report and data source the claim came from</li>
+                <li>Questioned the premise before it shaped scheduling, and asked which report and data source the claim came from.</li>
                 <li>Read the Tennessee Federal Accountability Protocol myself and found the rule that decides the recently arrived exemption: fewer than 731 days in U.S. schools, counted to the last day of the spring testing window (Section 2.4.1.2, footnote 47)</li>
-                <li>Worked with the district ENL team and leadership to pin down when students count against a school: enrolled in an end-of-course tested class without testing, or graduating without taking at least one tested ELA end-of-course exam</li>
-                <li>Wrote a scheduling model with my ENL colleague: recently arrived learners in ENL courses, and every other English learner in English I or II with ENL support</li>
-                <li>Earned ELA certification, alongside my ENL colleague, so our sheltered classes carry English I through IV course codes and still count as ENL service</li>
+                <li>Worked with the district ENL team and leadership to pin down when students count against a school: enrolled in an end-of-course tested class without testing, or graduating without taking at least one tested ELA end-of-course exam.</li>
+                <li>Wrote a scheduling model with my ENL colleague: recently arrived learners in ENL courses, and every other English learner in English I or II with ENL support.</li>
+                <li>Earned ELA certification, alongside my ENL colleague, so our sheltered classes carry English I through IV course codes and still count as ENL service.</li>
               </ul></dd></div>
             <div><dt>Results and impact</dt><dd>Brainerd changed how it schedules English learners. Every student now counts in the English II accountability data set, only a small number of recently arrived students qualify for the exemption, and English learners take grade-level English with teachers certified in both ENL and ELA. The same question turned out to affect other high-ENL schools across the district.</dd></div>
           </dl>
@@ -501,11 +504,11 @@ footer .credit span{display:block;border-top:1px solid rgba(244,237,220,.18);pad
             <div><dt>The challenge</dt><dd>English learners must be monitored every quarter, and the evidence comes from their content teachers. The old system was an open spreadsheet of 84 names: teachers had to find each student and type a note, and it relied on teachers already knowing which of their students were English learners. Information on every student lived across four different platforms.</dd></div>
             <div><dt>My contribution</dt><dd>
               <ul>
-                <li>Rebuilt the process as a form that names each teacher and lists their own English learners by course, so it does the remembering of their roster for them</li>
-                <li>Asked for what compliance and early support need every time: current grade, risk of failing, accommodations, scaffolds, and evidence</li>
-                <li>Launched it at a PD session that also showed learning gaps and put an English learner's progress in front of the staff, because visibility is how I advocate for students</li>
-                <li>Used AI to summarize teacher comments into clean entries for our specialist documentation</li>
-                <li>Took teacher feedback to rework the entry again and cut paperwork further</li>
+                <li>Rebuilt the process as a form that names each teacher and lists their own English learners by course, so it does the remembering of their roster for them.</li>
+                <li>Asked for what compliance and early support need every time: current grade, risk of failing, accommodations, scaffolds, and evidence.</li>
+                <li>Launched it at a PD session that also showed learning gaps and put an English learner's progress in front of the staff, because visibility is how I advocate for students.</li>
+                <li>Used AI to summarize teacher comments into clean entries for our specialist documentation.</li>
+                <li>Took teacher feedback to rework the entry again and cut paperwork further.</li>
               </ul></dd></div>
             <div><dt>Results and impact</dt><dd>In the first quarter with the new form, teacher input rose from 97 notes to 164 student check-ins from 13 teachers. The share of English learners with any teacher input grew from 55% to about 89%, every check-in recorded a current grade, and teachers identified students at risk of failing while there was still time to help. Teachers told me it was easier to use than before.</dd></div>
           </dl>
