@@ -103,6 +103,37 @@ blockquote{margin:18px 0 0;padding:18px 22px;background:var(--pink-pale);border-
 .sig{font-family:Oswald,Verdana,sans-serif;font-size:22px;color:var(--pink);margin-top:16px;text-transform:uppercase}
 footer.site{text-align:center;padding:28px 16px 40px;color:var(--muted);font-size:15px;position:relative;z-index:1}
 footer.site a{color:var(--blue);font-weight:600}
+/* before you go */
+.leave{margin-top:26px;min-width:min(460px,100%);padding:14px 26px;border-radius:999px;border:0;background:var(--navy);color:#fff;cursor:pointer;box-shadow:6px 6px 0 var(--pink);font:600 clamp(22px,3vw,28px) Oswald,Verdana,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.leave small{display:block;font:500 15px Montserrat,Verdana,sans-serif;text-transform:none;letter-spacing:0;opacity:.9}
+.leave:active{transform:translate(3px,3px)}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:18px;margin-top:26px}
+@media (max-width:620px){.rates{grid-template-columns:minmax(0,280px)}}
+.rate{border:0;border-radius:22px;padding:20px 12px;cursor:pointer;font:600 clamp(24px,3vw,32px) Oswald,Verdana,sans-serif;text-transform:uppercase;line-height:1.05}
+.rate .dots{font:700 26px Montserrat,Verdana,sans-serif;letter-spacing:5px;margin-bottom:6px}
+.rate span{display:block;font:500 16px Montserrat,Verdana,sans-serif;text-transform:none;margin-top:6px}
+.rate.r3{background:var(--blue);color:#fff;box-shadow:6px 6px 0 var(--pink)}
+.rate.r2{background:var(--pink);color:#fff;box-shadow:6px 6px 0 var(--blue)}
+.rate.r1{background:#fff;color:var(--navy);border:3px solid var(--navy);box-shadow:6px 6px 0 #d9cfc2}
+.rate:active{transform:translate(3px,3px)}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:12px;margin-top:22px}
+@media (max-width:760px){.topics{grid-template-columns:repeat(2,minmax(0,220px))}}
+@media (max-width:480px){.topics{grid-template-columns:minmax(0,280px)}}
+.topic{text-align:left;border:0;border-left:8px solid var(--pink);border-radius:0 16px 16px 0;background:var(--card);padding:12px 14px;cursor:pointer;font:700 17px Montserrat,Verdana,sans-serif;color:var(--navy);box-shadow:0 2px 0 #d9cfc2}
+.topic span{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+.topic.other{border-left-color:var(--blue);background:var(--blue-pale)}
+.otherbox{width:min(520px,100%);margin-top:20px;display:grid;gap:12px}
+.otherbox textarea{font:17px Montserrat,Verdana,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--blue);min-height:96px;resize:none;width:100%}
+.listen{margin-top:10px;background:#fff;border:2px solid #d9cfc2;border-radius:999px;padding:6px 16px;font:600 14px Montserrat,Verdana,sans-serif;color:var(--navy);cursor:pointer}
+.teacher{max-width:960px;margin:26px auto 0;background:var(--card);border:3px solid var(--navy);border-radius:20px;padding:20px 24px;box-shadow:7px 7px 0 var(--blue)}
+.teacher h3{font-size:26px;color:var(--blue)}
+.teacher .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
+@media (max-width:620px){.teacher .grid{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:130px 1fr 28px;gap:8px;align-items:center;font-size:14.5px;margin:6px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--pink);min-width:2px}
+.bar:nth-child(odd) i{background:var(--blue)}
+.typed{font-size:14.5px;color:var(--muted);margin:8px 0 0}
+.typed q{color:var(--navy)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -130,6 +161,30 @@ footer.site a{color:var(--blue);font-weight:600}
               <button class="card" id="goSign"><img src="icon-signin.png" alt=""><b>Sign in</b><span>Registrarse</span></button>
               <button class="card alt" id="goNew"><img src="icon-new.png" alt=""><b>New student</b><span>Estudiante nuevo</span></button>
             </div>
+            <button class="leave" id="goLeave">Leaving? Before you go<small>¿Se va? Antes de irse, cuéntenos</small></button>
+          </div>
+          <div id="rate" hidden>
+            <h2>How was class today?</h2>
+            <p class="sub">¿Cómo estuvo la clase hoy?</p>
+            <button class="listen" data-say="rate">&#9654; Listen · Escuchar</button>
+            <div class="rates">
+              <button class="rate r3" data-rate="Very helpful"><div class="dots">&#9679;&#9679;&#9679;</div>Very helpful<span>Muy útil</span></button>
+              <button class="rate r2" data-rate="Helpful"><div class="dots">&#9679;&#9679;</div>Helpful<span>Útil</span></button>
+              <button class="rate r1" data-rate="Not yet"><div class="dots">&#9679;</div>Not yet<span>Todavía no</span></button>
+            </div>
+            <p class="sub" style="margin-top:18px">Anonymous · Anónimo</p>
+            <button class="back" data-home>Back · Regresar</button>
+          </div>
+          <div id="topic" hidden>
+            <h2>Next week I want to practice...</h2>
+            <p class="sub">La próxima semana quiero practicar...</p>
+            <button class="listen" data-say="topic">&#9654; Listen · Escuchar</button>
+            <div class="topics" id="topics"></div>
+            <div class="otherbox" id="otherBox" hidden>
+              <textarea id="otherText" maxlength="300" placeholder="Write here in any language · Escriba aquí en cualquier idioma"></textarea>
+              <button class="btn solid" type="button" id="sendOther">Send · Enviar</button>
+            </div>
+            <button class="back" id="topicBack">Back · Regresar</button>
           </div>
           <div id="sign" hidden>
             <h2>Tap your name</h2>
@@ -158,7 +213,16 @@ footer.site a{color:var(--blue);font-weight:600}
         <footer>We are so glad you are here. · Estamos muy felices de verle.</footer>
       </div>
     </div>
-    <p class="caption">Two taps to sign in, in English and Spanish, on a classroom touchscreen. The real version saves each sign-in to a private school Google Sheet, which builds the attendance record the district asked for.</p>
+    <p class="caption">Two taps to sign in, in English and Spanish, on a classroom touchscreen. The real version saves each sign-in to a private school Google Sheet, which builds the attendance record the district asked for. At the end of class, families tap <b>Before you go</b> to tell us how class went and what to practice next.</p>
+    <div class="teacher" id="teacher">
+      <p class="eyebrow">What the teachers see</p>
+      <h3>Parent voice, every Thursday</h3>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:15.5px">Try <b>Before you go</b> above and watch your answers appear. Feedback is anonymous. Each week the team reads the results, adjusts the next lesson, and opens class with a "You said, we did" slide so families see their ideas shape the program.</p>
+      <div class="grid">
+        <div><b style="color:var(--navy)">How was class today?</b><div id="tRate"></div></div>
+        <div><b style="color:var(--navy)">Next week I want to practice...</b><div id="tTopic"></div><div id="tTyped"></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -202,6 +266,7 @@ footer.site a{color:var(--blue);font-weight:600}
     <li><b>Learning by doing.</b> Families practice with the real tools and real situations they will meet, like parent-teacher conferences, and meet the people behind each office.</li>
     <li><b>Unreasonable hospitality.</b> Free childcare, ride support, a bilingual welcome, and Brainerd staff meeting families at 3:30 before class begins. The details tell families they belong here.</li>
     <li><b>Language plus connection.</b> Each session pairs a 90-minute English lesson with 30 minutes of connection to the school: its people, its systems, and its building.</li>
+    <li><b>Parent voice every week.</b> A two-tap, anonymous "Before you go" check at the end of class tells the team how the session landed and what families want next. The next class opens with "You said, we did."</li>
     <li><b>Trust first.</b> Outreach happens through personal phone calls inside the school community, so families feel safe saying yes.</li>
   </ul>
 </div></dialog>
@@ -260,7 +325,7 @@ footer.site a{color:var(--blue);font-weight:600}
 <script>
 var people=['Ana López','Samir Haddad','María Chávez','Thanh Nguyen','José Ramírez','Fatima Noor'];
 var $=function(id){return document.getElementById(id)};
-function show(id){['home','sign','new','thanks'].forEach(function(s){$(s).hidden=(s!==id)})}
+function show(id){['home','sign','new','thanks','rate','topic'].forEach(function(s){$(s).hidden=(s!==id)})}
 function thanks(name,isNew){
   $('thanksMsg').textContent=(isNew?'Welcome, ':'Welcome back, ')+name+'!';
   $('thanksSub').textContent=isNew?'¡Bienvenido a la clase!':'¡Qué bueno verle otra vez!';
@@ -271,6 +336,27 @@ $('goSign').onclick=function(){renderNames();show('sign')};
 $('goNew').onclick=function(){$('newForm').reset();show('new');$('fn').focus({preventScroll:true})};
 document.querySelectorAll('[data-home]').forEach(function(b){b.onclick=function(){show('home')}});
 $('newForm').onsubmit=function(e){e.preventDefault();var f=$('fn').value.trim(),l=$('ln').value.trim();if(!f||!l)return;people.push(f+' '+l);thanks(f,true)};
+/* before you go (sample data, nothing is saved) */
+var topicList=[["My child's school","La escuela de mi hijo/a"],["The doctor","El médico"],["Work","El trabajo"],["Phone calls","Llamadas por teléfono"],["Shopping and money","Compras y dinero"],["Forms","Formularios"]];
+var rateCounts={'Very helpful':6,'Helpful':3,'Not yet':1};
+var topicCounts={"My child's school":3,'The doctor':2,'Work':1,'Phone calls':4,'Shopping and money':0,'Forms':0};
+var typed=['Practice calling the attendance line'];
+var fbRate='';
+function bars(box,counts){box.innerHTML='';var max=Math.max.apply(null,Object.keys(counts).map(function(k){return counts[k]}).concat([1]));
+  Object.keys(counts).forEach(function(k){var r=document.createElement('div');r.className='bar';var a=document.createElement('span');a.textContent=k;var i=document.createElement('i');i.style.width=(counts[k]/max*100)+'%';var n=document.createElement('b');n.textContent=counts[k];r.appendChild(a);r.appendChild(i);r.appendChild(n);box.appendChild(r)})}
+function renderTeacher(){bars($('tRate'),rateCounts);bars($('tTopic'),topicCounts);var t=$('tTyped');t.innerHTML='';typed.slice(-3).forEach(function(x){var p=document.createElement('p');p.className='typed';p.appendChild(document.createTextNode('Typed: '));var q=document.createElement('q');q.textContent=x;p.appendChild(q);t.appendChild(p)})}
+function renderTopics(){var box=$('topics');box.innerHTML='';topicList.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='topic';b.textContent=t[0];var s=document.createElement('span');s.textContent=t[1];b.appendChild(s);b.onclick=function(){finish(t[0],'')};box.appendChild(b)});
+  var o=document.createElement('button');o.type='button';o.className='topic other';o.textContent='Something else: type it';var s=document.createElement('span');s.textContent='Otra cosa: escríbala';o.appendChild(s);o.onclick=function(){box.hidden=true;$('otherBox').hidden=false;$('otherText').focus({preventScroll:true})};box.appendChild(o)}
+function finish(topic,other){if(fbRate)rateCounts[fbRate]++;if(topic in topicCounts)topicCounts[topic]++;if(other)typed.push(other);renderTeacher();
+  $('thanksMsg').textContent='Thank you!';$('thanksSub').textContent='Your ideas shape our next class. · Sus ideas forman nuestra próxima clase.';show('thanks');setTimeout(function(){show('home')},3500)}
+$('goLeave').onclick=function(){fbRate='';show('rate')};
+document.querySelectorAll('[data-rate]').forEach(function(b){b.onclick=function(){fbRate=b.getAttribute('data-rate');renderTopics();$('topics').hidden=false;$('otherBox').hidden=true;$('otherText').value='';show('topic')}});
+$('topicBack').onclick=function(){show('rate')};
+$('sendOther').onclick=function(){var v=$('otherText').value.trim();if(!v){$('otherText').focus();return}finish('',v)};
+document.querySelectorAll('[data-say]').forEach(function(b){b.onclick=function(){if(!window.speechSynthesis)return;speechSynthesis.cancel();
+  var l=b.getAttribute('data-say')==='rate'?[['How was class today? Very helpful, helpful, or not yet?','en-US'],['¿Cómo estuvo la clase hoy? Muy útil, útil, o todavía no.','es-US']]:[['Next week I want to practice. Tap one.','en-US'],['La próxima semana quiero practicar. Toque una opción.','es-US']];
+  l.forEach(function(x){var u=new SpeechSynthesisUtterance(x[0]);u.lang=x[1];u.rate=.85;speechSynthesis.speak(u)})}});
+renderTeacher();
 /* program panels */
 document.querySelectorAll('[data-open]').forEach(function(t){t.onclick=function(){var d=$(t.getAttribute('data-open'));if(d.showModal)d.showModal();else d.setAttribute('open','')}});
 document.querySelectorAll('dialog').forEach(function(d){
