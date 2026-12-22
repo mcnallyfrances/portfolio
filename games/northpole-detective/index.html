@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#11152d" />
+  <title>North Pole Detective</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="gameShell">
+    <header>
+      <div>
+        <h1>❄ NORTH POLE DETECTIVE ❄</h1>
+        <p id="mission">Talk to Cupcake Jingles near Santa's Workshop.</p>
+      </div>
+      <div class="hud">
+        <button id="bagBtn" class="pixelBtn">🎒 BAG <span id="clueCount">0/4</span></button>
+        <button id="chartBtn" class="pixelBtn">🖍 CHART</button>
+      </div>
+    </header>
+
+    <section id="gameWrap" aria-label="North Pole game">
+      <canvas id="game" width="960" height="540"></canvas>
+      <div id="toast" aria-live="polite"></div>
+      <div id="prompt"></div>
+
+      <div id="dialogue" class="panel hidden">
+        <div class="portrait" id="portrait">🧝</div>
+        <div class="dialogueText">
+          <strong id="speaker"></strong>
+          <p id="speech"></p>
+          <button id="nextDialogue" class="pixelBtn">NEXT ▶</button>
+        </div>
+      </div>
+
+      <div id="bagPanel" class="panel modal hidden">
+        <button class="close pixelBtn">X</button>
+        <h2>DETECTIVE BAG</h2>
+        <div id="bagContents"></div>
+      </div>
+
+      <div id="chartPanel" class="panel modal hidden">
+        <button class="close pixelBtn">X</button>
+        <h2>SUSPECT CHART</h2>
+        <p class="small">Choose the highlighter, then tap an elf who does NOT match the newest clue.</p>
+        <button id="highlighterBtn" class="pixelBtn green">🖍 USE HIGHLIGHTER</button>
+        <div id="chart"></div>
+      </div>
+
+      <div id="evidencePanel" class="panel modal hidden">
+        <h2>🎅 SANTA'S EVIDENCE TABLE</h2>
+        <div id="evidence"></div>
+        <button id="accuseBtn" class="pixelBtn red">STAMP THE CULPRIT</button>
+      </div>
+
+      <div id="endingPanel" class="panel modal hidden">
+        <h2>CHRISTMAS IS SAVED!</h2>
+        <p>Scarlet Sugarplum admits she took the energy cookies. She chooses to have no cookies and works extra hard to help put things right.</p>
+        <p>The elves bake super-speed cookies, Pivot carries giant presents, and the detective fills her pockets with tiny presents.</p>
+        <p>✨ The giant tree lights up. Santa's sleigh glows. Everyone sings Christmas carols under the tree! ✨</p>
+        <button id="restartBtn" class="pixelBtn">PLAY AGAIN</button>
+      </div>
+
+    </section>
+
+    <div id="touchControls" aria-label="Touch controls">
+        <div class="dpad">
+          <button data-key="ArrowUp">▲</button>
+          <button data-key="ArrowLeft">◀</button>
+          <button data-key="ArrowDown">▼</button>
+          <button data-key="ArrowRight">▶</button>
+        </div>
+        <button id="actionBtn">A<br><small>ACT</small></button>
+      </div>
+
+    <footer>Move: WASD / arrows or tap where to walk · Interact: SPACE / E · Open bag/chart with buttons</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

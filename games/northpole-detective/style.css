@@ -1,0 +1,37 @@
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0b1025;color:#fff;font-family:"Courier New",monospace;image-rendering:pixelated}body{display:flex;justify-content:center;background:linear-gradient(#090d24,#152453)}#gameShell{width:min(1100px,100%);padding:10px}header{display:flex;gap:10px;justify-content:space-between;align-items:center;background:#171d3c;border:4px solid #fff;box-shadow:6px 6px 0 #050714;padding:8px 12px;margin-bottom:10px}h1{font-size:clamp(16px,3vw,28px);margin:0;text-shadow:3px 3px #b02a6b;color:#fff6bf}header p{margin:5px 0 0;font-size:12px}.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pixelBtn,#touchControls button{font:700 13px "Courier New",monospace;color:#fff;background:#2b5ba8;border:3px solid #fff;border-right-color:#0b214b;border-bottom-color:#0b214b;padding:9px;cursor:pointer;box-shadow:3px 3px 0 #050714}.pixelBtn:active,#touchControls button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #050714}.pixelBtn.green{background:#238b57}.pixelBtn.red{background:#b52d46}#gameWrap{position:relative;border:5px solid #fff;box-shadow:7px 7px 0 #050714;background:#000;overflow:hidden}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}#toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#121735e8;border:3px solid #fff;padding:8px 12px;opacity:0;transition:.2s;pointer-events:none;text-align:center;max-width:80%;font-weight:bold}#toast.show{opacity:1}#prompt{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#111a;border:2px solid #fff;padding:6px 10px;display:none;text-align:center}.panel{background:#171d3cf2;border:4px solid #fff;box-shadow:6px 6px 0 #050714}.hidden{display:none!important}#dialogue{position:absolute;left:4%;right:4%;bottom:4%;padding:12px;display:flex;gap:14px;z-index:5}.portrait{font-size:48px;min-width:64px;text-align:center}.dialogueText{flex:1}.dialogueText p{margin:6px 0 10px;line-height:1.4}.modal{position:absolute;z-index:10;inset:5%;overflow:auto;padding:16px}.close{float:right;padding:5px 9px}.small{font-size:12px}.clueCard{border:3px solid #f7d34a;background:#342a42;padding:10px;margin:8px 0}.clueCard strong{color:#ffe867}.chartGrid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:8px;margin-top:12px;min-width:700px}.suspect{position:relative;background:#273059;border:3px solid #fff;padding:8px;cursor:pointer}.suspect h3{font-size:13px;color:#ffe867;margin:0 0 8px}.suspect p{font-size:11px;margin:4px 0}.suspect.cleared{opacity:.6}.stamp{position:absolute;inset:35% 2% auto;transform:rotate(-10deg);border:4px solid #59f38a;color:#59f38a;font-size:14px;font-weight:bold;padding:4px;text-align:center;background:#10241ccc}.culpritStamp{border-color:#ff4d5d;color:#ff4d5d;font-size:22px}.highlightMode .suspect:not(.cleared){outline:5px dashed #f4ff55}.evidenceRow{border-bottom:2px dashed #fff;padding:10px;font-size:14px}footer{text-align:center;font-size:11px;padding:10px;color:#c9d6ff}#touchControls{display:none;justify-content:space-between;align-items:center;padding:12px 6px 4px}
+#touchControls,#touchControls *,canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{touch-action:manipulation}
+.dpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,58px);gap:6px}
+.dpad button{padding:0;font-size:22px!important}
+.dpad button.down,#actionBtn.down{background:#f2c84b!important;color:#171d3c!important;transform:translate(2px,2px)}
+.dpad button:nth-child(1){grid-column:2}
+.dpad button:nth-child(2){grid-row:2;grid-column:1}
+.dpad button:nth-child(3){grid-row:2;grid-column:2}
+.dpad button:nth-child(4){grid-row:2;grid-column:3}
+#actionBtn{width:86px;height:86px;border-radius:50%;background:#b52d46!important;font-size:20px!important}
+@media(pointer:coarse),(max-width:800px){
+ #touchControls{display:flex}
+ footer{display:none}
+ #gameShell{padding:6px}
+ header{padding:6px 8px;margin-bottom:6px;align-items:flex-start}
+ h1{font-size:16px}
+ header p{max-width:58vw;font-size:11px}
+ .hud .pixelBtn{padding:6px 7px;font-size:12px}
+ .modal{position:fixed;inset:8px;z-index:20}
+ #dialogue{position:fixed;left:8px;right:8px;bottom:8px;z-index:20}
+ .portrait{font-size:36px;min-width:44px}
+ #prompt{top:6px;bottom:auto;font-size:11px;padding:4px 8px;max-width:92%}
+ #toast{top:40px;font-size:12px}
+ .chartGrid{grid-template-columns:repeat(5,130px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ header{position:fixed;top:0;left:0;right:0;z-index:4;margin:0;border-width:0 0 3px;box-shadow:none;padding:4px 8px;align-items:center}
+ header p{display:none}
+ h1{font-size:14px}
+ #gameShell{padding:0;width:100%}
+ #gameWrap{width:calc((100dvh - 58px) * 16 / 9);max-width:100%;margin:42px auto 0;border-width:3px}
+ #touchControls{position:fixed;inset:auto 0 6px 0;padding:0 3px;pointer-events:none}
+ #touchControls button{pointer-events:auto}
+ .dpad{grid-template-columns:repeat(3,37px);grid-template-rows:repeat(2,40px);gap:3px}
+ #actionBtn{width:64px;height:64px}
+}
