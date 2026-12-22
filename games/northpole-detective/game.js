@@ -429,7 +429,7 @@ const intro=[
  ["Santa","Hmm. Scarlet Sugarplum is our ONLY reindeer shepherd."],
  ["Detective","That story doesn't fit. Time to search for clues!"]
 ];
-function dialogue(lines,done){state.dialogue=true;let i=0;const show=()=>{let [a,b]=lines[i];$("#speaker").textContent=a;$("#speech").textContent=b;$("#portrait").textContent=a==="Santa"?"🎅":a==="Detective"?"☃️":a==="Pivot"?"🐶":"🧝";$("#dialogue").classList.remove("hidden")};$("#nextDialogue").onclick=()=>{i++;if(i>=lines.length){$("#dialogue").classList.add("hidden");state.dialogue=false;done&&done()}else show()};show()}
+function dialogue(lines,done){state.dialogue=true;let i=0;const show=()=>{let [a,b]=lines[i];$("#speaker").textContent=a;$("#speech").textContent=b;$("#portrait").textContent=a.endsWith("collar")?"🔔":a==="Santa"?"🎅":a==="Detective"?"☃️":a==="Pivot"?"🐶":"🧝";$("#dialogue").classList.remove("hidden")};$("#nextDialogue").onclick=()=>{i++;if(i>=lines.length){$("#dialogue").classList.add("hidden");state.dialogue=false;done&&done()}else show()};show()}
 function startedMission(){$("#mission").textContent="Search inside the buildings for four sparkling clues. Pivot can detect traps."}
 function action(){
  if(state.dialogue){$("#nextDialogue").click();return}
