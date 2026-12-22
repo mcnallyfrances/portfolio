@@ -1,12 +1,14 @@
 (() => {
 const c=document.getElementById("game"),x=c.getContext("2d"); x.imageSmoothingEnabled=false;
 const W=c.width,H=c.height,T=32;
+const VW=1560; // the outdoor village is wider than one screen: the elf break area is on the right
 const $=s=>document.querySelector(s);
 const SAVE_KEY="northpole-detective-save-v1";
 const state={started:false,clues:[],cleared:new Set(),highlighter:false,dialogue:false,final:false,scene:"village"};
 const keys={};
-const player={x:460,y:430,w:24,h:30,speed:2.4,dir:"up"};
-const pivot={x:430,y:445};
+const SPAWN={x:430,y:470};
+const player={x:SPAWN.x,y:SPAWN.y,w:24,h:30,speed:2.4,dir:"up"};
+const pivot={x:SPAWN.x-30,y:SPAWN.y+12};
 const suspects=[
  {name:"Cupcake Jingles",fabric:"Green",hair:"Brown",hat:"Red",bell:"Yes",job:"Present maker"},
  {name:"Gumdrop Silver Bell",fabric:"Green",hair:"Yellow",hat:"Green",bell:"Yes",job:"Present maker"},
@@ -23,7 +25,7 @@ const clues=[
 ];
 const buildings=[
  {name:"Bedchamber",x:70,y:65,w:210,h:145,roof:"#d44b56",body:"#9a552f",doorX:160,enter:true},
- {name:"Santa's Workshop",x:340,y:45,w:280,h:175,roof:"#d83b46",body:"#8a4a2c",doorX:465,enter:false},
+ {name:"Santa's Workshop",x:340,y:45,w:280,h:175,roof:"#d83b46",body:"#8a4a2c",doorX:465,enter:true},
  {name:"Stable",x:680,y:65,w:210,h:145,roof:"#6a3f27",body:"#a36538",doorX:775,enter:true},
  {name:"Library",x:70,y:285,w:210,h:145,roof:"#c93644",body:"#9b5930",doorX:160,enter:true},
  {name:"Lockers",x:680,y:285,w:210,h:145,roof:"#338d65",body:"#98512e",doorX:775,enter:true}
@@ -33,7 +35,18 @@ const santa={name:"Santa",x:555,y:245};
 // Trip wire inside the stable. Only shows up when Pivot's collar scan is close.
 const trap={x:700,y:296,w:180,h:14};
 const reindeer=["Peppermint Pudding","Bingles the Jingles","Moonbeam Marshmallow","Sickle Moon","Cupcake Comet","Twizzle Taffy","Toffee Tumble","Icing Lacing"];
-let snow=Array.from({length:80},()=>({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2}));
+// Gentle snow: small flakes that drift side to side as they fall
+let snow=Array.from({length:150},()=>({x:Math.random()*VW,y:Math.random()*H,s:1+Math.floor(Math.random()*2.4),v:.18+Math.random()*.3,ph:Math.random()*6.3,a:.45+Math.random()*.45}));
+// Christmas trees (scale s). Each one has collision so nobody walks through or on top of it.
+const trees=[{x:480,y:350,s:1},{x:1100,y:215,s:.5},{x:1010,y:470,s:.45}];
+function treeSolids(t){const k=t.s,cx=t.x,cy=t.y;return[{x:cx-40*k,y:cy-95*k,w:80*k,h:40*k},{x:cx-80*k,y:cy-55*k,w:160*k,h:55*k},{x:cx-110*k,y:cy-5*k,w:220*k,h:75*k},{x:cx-12*k,y:cy+65*k,w:24*k,h:45*k}]}
+// Elf break area: picnic blanket with food baskets, and the North Pole basketball court
+const blanket={x:1010,y:300,w:170,h:110};
+const baskets=[{x:1030,y:318,w:34,h:26},{x:1128,y:368,w:34,h:26}];
+const court={x:1270,y:190,w:240,h:310};
+const hoops=[{x:1258,side:1},{x:1522,side:-1}];
+const hoopSolids=hoops.map(h=>({x:h.x-7,y:court.y+court.h/2+8,w:14,h:12}));
+const ball={x:court.x+court.w/2,y:court.y+court.h/2+20,vx:0,vy:0};
 
 // ---------- scenes ----------
 const EXIT={x:430,y:522,w:100,h:18};
@@ -41,28 +54,31 @@ const interiors={
  Stable:{wall:"#7a4a2c",trim:"#ef4f5f",solids:[{x:110,y:330,w:96,h:40},{x:330,y:430,w:96,h:40},{x:560,y:250,w:70,h:36},trap],draw:drawStableRoom},
  Library:{wall:"#5b2f3d",trim:"#58c96d",solids:[{x:240,y:330,w:150,h:48},{x:570,y:330,w:150,h:48}],draw:drawLibraryRoom},
  Bedchamber:{wall:"#3c2f5e",trim:"#f6db54",solids:bedSolids(),draw:drawBedRoom},
- Lockers:{wall:"#2d4a5e",trim:"#ef4f5f",solids:[{x:190,y:330,w:230,h:24},{x:540,y:330,w:230,h:24}],draw:drawLockerRoom}
+ Lockers:{wall:"#2d4a5e",trim:"#ef4f5f",solids:[{x:190,y:330,w:230,h:24},{x:540,y:330,w:230,h:24}],draw:drawLockerRoom},
+ // Santa's Workshop: open to explore. No mystery clue in here.
+ "Santa's Workshop":{wall:"#7a2430",trim:"#58c96d",solids:[{x:120,y:250,w:200,h:50},{x:640,y:250,w:200,h:50},{x:380,y:360,w:200,h:44}],draw:drawWorkshopRoom}
 };
 function bedSolids(){let s=[];for(let r=0;r<2;r++)for(let i=0;i<5;i++)s.push({x:50+i*100,y:210+r*120,w:64,h:38});s.push({x:620,y:190,w:130,h:84},{x:790,y:190,w:130,h:84});return s}
-function villageSolids(){return buildings.map(b=>({x:b.x,y:b.y+35,w:b.w,h:b.h-35})).concat([{x:468,y:418,w:24,h:40}])}
+function villageSolids(){return buildings.map(b=>({x:b.x,y:b.y+35,w:b.w,h:b.h-35})).concat(...trees.map(treeSolids),baskets,hoopSolids)}
 function solids(){return state.scene==="village"?villageSolids():interiors[state.scene].solids}
 function bounds(){
- if(state.scene==="village")return{x1:20,x2:W-20,y1:150,y2:H-25};
+ if(state.scene==="village")return{x1:20,x2:VW-20,y1:150,y2:H-25};
  const onMat=player.x>EXIT.x&&player.x<EXIT.x+EXIT.w;
  return{x1:30,x2:W-30,y1:165,y2:onMat?H-8:H-30};
 }
 const feet=(px,py)=>({x:px-10,y:py+6,w:20,h:14});
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function blocked(px,py){const f=feet(px,py);return solids().some(s=>hit(f,s))}
+const worldW=()=>state.scene==="village"?VW:W;
 
 function enterBuilding(b){
  state.scene=b.name;state.returnTo={x:b.doorX+17,y:b.y+b.h+12};
  player.x=480;player.y=488;pivot.x=450;pivot.y=500;
- toast(`Inside the ${b.name}. Gingerbread tiles: no more floating!`);
+ toast(`Inside ${b.name.startsWith("Santa")?"":"the "}${b.name}. Gingerbread tiles: no more floating!`);
  save();
 }
 function exitBuilding(){
- const r=state.returnTo||{x:460,y:430};
+ const r=state.returnTo||SPAWN;
  state.scene="village";player.x=r.x;player.y=r.y;pivot.x=r.x-30;pivot.y=r.y+12;save();
 }
 
@@ -74,14 +90,16 @@ const now=()=>performance.now();
 const floating=()=>state.scene==="village"; // magical snow floats you; gingerbread tiles stop it
 
 function drawSky(){
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#101d58");g.addColorStop(.55,"#193b75");g.addColorStop(1,"#a9d8ec");x.fillStyle=g;x.fillRect(0,0,W,H);
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#101d58");g.addColorStop(.55,"#193b75");g.addColorStop(1,"#a9d8ec");x.fillStyle=g;x.fillRect(0,0,VW,H);
  x.globalAlpha=.35;x.strokeStyle="#52f0c0";x.lineWidth=12;x.beginPath();x.moveTo(0,40);x.bezierCurveTo(250,120,350,0,600,60);x.bezierCurveTo(760,100,850,30,960,70);x.stroke();
- x.strokeStyle="#ff70c8";x.lineWidth=7;x.beginPath();x.moveTo(0,80);x.bezierCurveTo(230,10,420,120,650,35);x.stroke();x.globalAlpha=1;
+ x.strokeStyle="#ff70c8";x.lineWidth=7;x.beginPath();x.moveTo(0,80);x.bezierCurveTo(230,10,420,120,650,35);x.stroke();
+ x.strokeStyle="#52f0c0";x.lineWidth=10;x.beginPath();x.moveTo(960,70);x.bezierCurveTo(1150,10,1300,110,1560,40);x.stroke();x.globalAlpha=1;
 }
-function drawGround(){rect(0,150,W,H-150,"#dff4ff"); for(let i=0;i<16;i++){rect(445+i*8,220+i*14,18,18,i%3===0?"#e94458":i%3===1?"#5ecf76":"#f6db54")}}
+function drawGround(){rect(0,150,VW,H-150,"#dff4ff"); for(let i=0;i<16;i++){rect(445+i*8,220+i*14,18,18,i%3===0?"#e94458":i%3===1?"#5ecf76":"#f6db54")}}
 function drawBuilding(b){
  rect(b.x,b.y+35,b.w,b.h-35,b.body); rect(b.x-8,b.y+25,b.w+16,18,"#fff");
  x.fillStyle=b.roof;x.beginPath();x.moveTo(b.x-15,b.y+40);x.lineTo(b.x+b.w/2,b.y-10);x.lineTo(b.x+b.w+15,b.y+40);x.fill();
+ drawIcicles(b);
  for(let i=0;i<4;i++){rect(b.x+20+i*48,b.y+70,25,28,"#ffd85c");rect(b.x+22+i*48,b.y+72,9,24,"#ff9f43")}
  rect(b.doorX,b.y+b.h-48,34,48,"#4a2d2b"); txt(b.name,b.x+b.w/2,b.y+58,12,"#fff6b7","center");
  if(b.enter){rect(b.doorX+25,b.y+b.h-26,4,4,"#ffd85c")}
@@ -91,11 +109,23 @@ function drawBuilding(b){
   let s=Math.sin(now()/150)*3;txt("✦",b.doorX+17,b.y+b.h-56+s,18,"#ffe75d","center");
  }
 }
-function drawTree(){
- const cx=480,cy=350;x.fillStyle="#176c45";
- for(let i=0;i<4;i++){x.beginPath();x.moveTo(cx,cy-135+i*28);x.lineTo(cx-75-i*12,cy-35+i*35);x.lineTo(cx+75+i*12,cy-35+i*35);x.fill()}
- rect(cx-10,cy+65,20,45,"#6e402b");txt("★",cx,cy-140,28,"#ffe46a","center");
- for(let i=0;i<20;i++){let a=i*.9,r=15+(i%5)*15;rect(cx+Math.cos(a)*r-3,cy-55+Math.sin(a)*r*.8,7,7,i%2?"#ffdd55":"#f04d68")}
+function drawIcicles(b){
+ // pixel icicles hanging from the white frosting trim under each roof
+ const y0=b.y+43;
+ for(let ix=b.x-6,i=0;ix<b.x+b.w+4;ix+=11,i++){
+  const len=6+((i*37+b.x)%5)*3;
+  rect(ix,y0,5,len*.45,"#eaf8ff");rect(ix+1,y0+len*.45,3,len*.35,"#bfe6fb");rect(ix+2,y0+len*.8,1,len*.25,"#8fd0f2");
+  rect(ix+1,y0+1,1,len*.4,"#ffffff");
+  if((i+Math.floor(now()/900))%9===0)rect(ix+2,y0+len+2,1,2,"#bfe6fb"); // tiny twinkle drip
+ }
+}
+function drawTree(t={x:480,y:350,s:1}){
+ const cx=t.x,cy=t.y,k=t.s;x.fillStyle="#176c45";
+ for(let i=0;i<4;i++){x.beginPath();x.moveTo(cx,cy+(-135+i*28)*k);x.lineTo(cx+(-75-i*12)*k,cy+(-35+i*35)*k);x.lineTo(cx+(75+i*12)*k,cy+(-35+i*35)*k);x.fill()}
+ rect(cx-10*k,cy+65*k,20*k,45*k,"#6e402b");txt("★",cx,cy-140*k,Math.round(28*k)+4,"#ffe46a","center");
+ for(let i=0;i<20;i++){let a=i*.9,r=(15+(i%5)*15)*k;rect(cx+Math.cos(a)*r-3,cy-55*k+Math.sin(a)*r*.8,Math.max(4,7*k),Math.max(4,7*k),i%2?"#ffdd55":"#f04d68")}
+ // snow resting on the branches
+ for(let i=0;i<4;i++)rect(cx+(-60-i*12)*k,cy+(-38+i*35)*k,(120+i*24)*k,3,"#f4fbff");
 }
 function drawElf(px,py,col="#2fa65d",hat="#e53e51"){rect(px-8,py-12,16,20,col);rect(px-6,py-22,12,12,"#f2b78c");x.fillStyle=hat;x.beginPath();x.moveTo(px-9,py-20);x.lineTo(px,py-34);x.lineTo(px+9,py-20);x.fill();rect(px-8,py+8,6,9,"#4b2b32");rect(px+2,py+8,6,9,"#4b2b32")}
 function drawSanta(){rect(santa.x-12,santa.y-12,24,28,"#d83b46");rect(santa.x-9,santa.y-25,18,15,"#f0b58d");rect(santa.x-11,santa.y-10,22,7,"#fff");txt("SANTA",santa.x,santa.y-32,10,"#fff","center")}
@@ -109,9 +139,28 @@ function drawPlayer(){
  x.strokeStyle="#342c2b";x.lineWidth=3;x.beginPath();x.arc(px+17,py-12,7,0,7);x.stroke();x.beginPath();x.moveTo(px+22,py-7);x.lineTo(px+29,py);x.stroke()
 }
 function drawPivot(){
- pivot.x+=(player.x-30-pivot.x)*.06;pivot.y+=(player.y+12-pivot.y)*.06;
  let py=pivot.y+(floating()?Math.sin(now()/120)*1.2-3:0);x.fillStyle="#d8a66e";x.beginPath();x.arc(pivot.x,py,10,0,7);x.fill();x.beginPath();x.arc(pivot.x+8,py-8,8,0,7);x.fill();rect(pivot.x-8,py+6,4,8,"#9d724e");rect(pivot.x+5,py+6,4,8,"#9d724e");rect(pivot.x+2,py-1,14,3,"#d53b4f");txt("🔔",pivot.x+7,py+3,9,"#ffe65d","center");
 }
+function pivotFree(px,py){const f={x:px-8,y:py+4,w:16,h:10};return !solids().some(s=>hit(f,s))}
+function updatePivot(){
+ // Pivot follows, walking around trees, hay and furniture instead of through them
+ const tx=player.x-30,ty=player.y+12,nx=pivot.x+(tx-pivot.x)*.06,ny=pivot.y+(ty-pivot.y)*.06;
+ if(pivotFree(nx,pivot.y))pivot.x=nx;if(pivotFree(pivot.x,ny))pivot.y=ny;
+ if(Math.hypot(pivot.x-tx,pivot.y-ty)>110){pivot.x=player.x;pivot.y=player.y+4} // hop back to the detective if stuck
+}
+// ---------- reindeer collar whispers ----------
+function stallAt(){if(state.scene!=="Stable"||player.y>215)return -1;for(let i=0;i<8;i++){const cx=30+i*92+44;if(Math.abs(player.x-cx)<40)return i}return -1}
+function collarWhisper(i){
+ // The collars point toward clues the detective still needs (no new story facts).
+ const missing=clues.filter(q=>!state.clues.includes(q.id)),where={Stable:"right here in the Stable. Let Pivot scan for traps!",Bedchamber:"in the Bedchamber.",Library:"in the Library.",Lockers:"near the Lockers."};
+ let line;
+ if(!state.started)line="Psst... talk to Cupcake Jingles first.";
+ else if(missing.length){const q=missing[i%missing.length];line=`Psst... a clue is hiding ${where[q.scene]}`}
+ else if([0,1,2,3].some(k=>!state.cleared.has(k)))line="Psst... use your highlighter on the suspect chart.";
+ else line="Psst... take your evidence to Santa!";
+ dialogue([[`${reindeer[i]}'s collar`,"*jingle jingle* "+line]]);
+}
+function drawCollarGlow(){const i=stallAt();if(i<0)return;const cx=30+i*92+44-8+19*1.3,cy=150-30*1.3;x.globalAlpha=.5+Math.sin(now()/120)*.3;x.strokeStyle="#ffe867";x.lineWidth=2;for(let r=8;r<=16;r+=8){x.beginPath();x.arc(cx,cy,r,-.8,.8);x.stroke()}x.globalAlpha=1}
 function trapSeen(){return state.scene==="Stable"&&dist(trap.x+trap.w/2,trap.y+trap.h/2)<150}
 function drawTrap(){
  if(state.scene!=="Stable")return;
@@ -191,14 +240,100 @@ function drawLockerRoom(){
  interiors.Lockers.solids.forEach(b=>{rect(b.x,b.y,b.w,b.h,"#9b6440");rect(b.x,b.y,b.w,5,"#c88a5a");rect(b.x+10,b.y+b.h,8,12,"#5b3620");rect(b.x+b.w-18,b.y+b.h,8,12,"#5b3620")});
 }
 
+// ---------- elf break area ----------
+function drawBreakArea(){
+ // sign
+ rect(950,168,6,40,"#6e402b");rect(912,150,84,26,"#9b5930");rect(915,153,78,20,"#c88a5a");txt("ELF BREAK",954,168,10,"#fff6b7","center");
+ // picnic blanket (red and white checks)
+ for(let r=0;r<5;r++)for(let q=0;q<8;q++)rect(blanket.x+q*21.25,blanket.y+r*22,21.25,22,(r+q)%2?"#f4f4f4":"#d83b46");
+ x.strokeStyle="#9a2633";x.lineWidth=2;x.strokeRect(blanket.x,blanket.y,blanket.w,blanket.h);
+ // two elves on their break, sitting on the blanket
+ [[1090,338,"#2fa65d","#e53e51"],[1150,322,"#d83b46","#2fa65d"]].forEach(([ex,ey,col,hat])=>{rect(ex-8,ey-8,16,14,col);rect(ex-6,ey-18,12,12,"#f2b78c");x.fillStyle=hat;x.beginPath();x.moveTo(ex-9,ey-16);x.lineTo(ex,ey-30);x.lineTo(ex+9,ey-16);x.fill();rect(ex-10,ey+6,20,5,"#4b2b32")});
+ // baskets filled with food
+ baskets.forEach((b,i)=>{
+  rect(b.x+4,b.y-14,b.w-8,3,"#8a5a2a");rect(b.x+4,b.y-14,3,14,"#8a5a2a");rect(b.x+b.w-7,b.y-14,3,14,"#8a5a2a"); // handle
+  // food peeking out: apples, bread, oranges, candy canes
+  rect(b.x+3,b.y-6,9,9,"#e0283c");rect(b.x+7,b.y-8,2,3,"#4b2b32");
+  rect(b.x+12,b.y-7,13,8,"#d9a35a");rect(b.x+14,b.y-6,9,2,"#f0c987");
+  rect(b.x+24,b.y-5,8,8,"#f59a23");
+  if(i===1){rect(b.x+16,b.y-16,3,12,"#fff");rect(b.x+16,b.y-12,3,2,"#d83b46");rect(b.x+16,b.y-8,3,2,"#d83b46");rect(b.x+16,b.y-16,7,3,"#fff")}
+  rect(b.x,b.y,b.w,b.h,"#b07a3e");for(let v=0;v<b.w;v+=6)rect(b.x+v,b.y,3,b.h,"#9a6530");for(let hz=4;hz<b.h;hz+=8)rect(b.x,b.y+hz,b.w,2,"#c99052");
+ });
+ // basketball court: snowy ground, markings made from BLUE DYED SNOW
+ const c0=court,blue="#3f8fe0",mx=c0.x+c0.w/2,my=c0.y+c0.h/2;
+ rect(c0.x-6,c0.y-6,c0.w+12,c0.h+12,"#f7fcff");
+ for(let i=0;i<60;i++)rect(c0.x+(i*53)%c0.w,c0.y+(i*97)%c0.h,2,2,"#e3f1fb");
+ const line=(a,b,w,h)=>{rect(a,b,w,h,blue);for(let i=0;i<Math.max(w,h);i+=7)rect(a+(w>h?i:0),b+(w>h?0:i),2,2,"#7fb9f2")};
+ line(c0.x,c0.y,c0.w,4);line(c0.x,c0.y+c0.h-4,c0.w,4);line(c0.x,c0.y,4,c0.h);line(c0.x+c0.w-4,c0.y,4,c0.h);line(mx-2,c0.y,4,c0.h);
+ x.strokeStyle=blue;x.lineWidth=4;x.beginPath();x.arc(mx,my,32,0,7);x.stroke();
+ hoops.forEach(h=>{const fx=h.side>0?c0.x:c0.x+c0.w,dir=h.side;
+  x.strokeRect(dir>0?fx:fx-56,my-38,56,76); // key
+  x.beginPath();x.arc(fx+56*dir,my,30,dir>0?-Math.PI/2:Math.PI/2,dir>0?Math.PI/2:Math.PI*1.5);x.stroke(); // free-throw arc
+  x.beginPath();x.arc(fx,my,105,dir>0?-Math.PI/2:Math.PI/2,dir>0?Math.PI/2:Math.PI*1.5);x.stroke(); // three-point arc
+ });
+ txt("NORTH POLE COURT",mx,c0.y-12,10,"#fff6b7","center");
+}
+function drawHoop(h){
+ const my=court.y+court.h/2,px=h.x,rimX=h.x+26*h.side,rimY=my-58;
+ // pretzel-stick pole (brown with salt) and arm
+ rect(px-5,rimY-14,10,my+20-(rimY-14),"#a4622a");rect(px-5,rimY-14,3,my+20-(rimY-14),"#c98a46");
+ for(let i=0;i<10;i++)rect(px-3+(i%3)*3,rimY-8+i*9,2,2,"#ffffff");
+ rect(Math.min(px,rimX),rimY-14,Math.abs(rimX-px),6,"#a4622a");for(let i=0;i<4;i++)rect(Math.min(px,rimX)+4+i*6,rimY-13,2,2,"#fff");
+ // licorice net (black and red strands)
+ for(let i=0;i<5;i++){const nx=rimX-10+i*5;x.strokeStyle=i%2?"#2a1a1f":"#b0202e";x.lineWidth=2;x.beginPath();x.moveTo(nx,rimY+2);x.lineTo(rimX-5+i*2.5,rimY+24);x.stroke()}
+ x.strokeStyle="#2a1a1f";x.lineWidth=2;x.beginPath();x.moveTo(rimX-8,rimY+12);x.lineTo(rimX+8,rimY+12);x.stroke();
+ // circular gummy candy rim (shiny red ring)
+ x.strokeStyle="#ff4766";x.lineWidth=5;x.beginPath();x.ellipse(rimX,rimY,13,5,0,0,7);x.stroke();
+ x.strokeStyle="#ffb3c1";x.lineWidth=1.5;x.beginPath();x.ellipse(rimX-2,rimY-1,10,3,0,Math.PI,Math.PI*1.6);x.stroke();
+}
+function drawBall(){
+ // basketball = two gumdrops stuck together
+ const bx=ball.x,by=ball.y;
+ x.globalAlpha=.2;rect(bx-11,by+6,22,4,"#1a2a55");x.globalAlpha=1;
+ [[-6,"#ef4f5f","#ff9aa8"],[6,"#5ecf76","#b8f5c6"]].forEach(([o,col,hi])=>{x.fillStyle=col;x.beginPath();x.moveTo(bx+o-7,by+6);x.quadraticCurveTo(bx+o-7,by-9,bx+o,by-9);x.quadraticCurveTo(bx+o+7,by-9,bx+o+7,by+6);x.fill();rect(bx+o-3,by-5,2,3,hi);for(let i=0;i<3;i++)rect(bx+o-4+i*3,by+1-(i%2)*3,1,1,"#fff")});
+}
+let lastSwish=0;
+function updateBall(){
+ // push the gumdrop ball by walking into it; it rolls on the snowy court
+ const d=Math.hypot(ball.x-player.x,ball.y-(player.y+12));
+ if(d<20){const a=Math.atan2(ball.y-(player.y+12),ball.x-player.x);ball.vx=Math.cos(a)*4;ball.vy=Math.sin(a)*4}
+ ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.96;ball.vy*=.96;
+ if(ball.x<court.x+8||ball.x>court.x+court.w-8){ball.vx*=-1;ball.x=Math.max(court.x+8,Math.min(court.x+court.w-8,ball.x))}
+ if(ball.y<court.y+10||ball.y>court.y+court.h-8){ball.vy*=-1;ball.y=Math.max(court.y+10,Math.min(court.y+court.h-8,ball.y))}
+ const my=court.y+court.h/2;
+ hoops.forEach(h=>{if(Math.abs(ball.x-(h.x+26*h.side))<16&&Math.abs(ball.y-my)<18&&now()-lastSwish>1500){lastSwish=now();toast("SWISH! Through the licorice net!");ball.x=court.x+court.w/2;ball.y=my+20;ball.vx=ball.vy=0}});
+}
+function drawWorkshopRoom(){
+ // shelves of wrapped presents and toys along the back wall
+ for(let s=0;s<4;s++){const sx=40+s*225;rect(sx,26,205,128,"#5b3620");
+  for(let r=0;r<3;r++){rect(sx+4,64+r*40,197,4,"#3e2414");
+   for(let g=0;g<6;g++){const col=["#d83b46","#2fa65d","#f6db54","#6a7fdb","#f2f2f2","#b35ad6"][(g+r+s)%6],gx=sx+10+g*32,gh=18+((g+s)%3)*6,gy=64+r*40-gh;
+    rect(gx,gy,24,gh,col);rect(gx+10,gy,4,gh,"#fff");rect(gx,gy+gh/2-2,24,4,"#fff");if((g+r)%2)rect(gx+8,gy-4,8,4,"#fff")}}}
+ // workbenches with toys in progress
+ const sol=interiors["Santa's Workshop"].solids;
+ sol.forEach((b,i)=>{rect(b.x,b.y,b.w,b.h,"#8a5a34");rect(b.x,b.y,b.w,8,"#b07a4e");rect(b.x+8,b.y+b.h,10,12,"#5b3620");rect(b.x+b.w-18,b.y+b.h,10,12,"#5b3620");
+  if(i===0){rect(b.x+20,b.y-14,14,14,"#d83b46");rect(b.x+36,b.y-14,14,14,"#6a7fdb");rect(b.x+28,b.y-28,14,14,"#f6db54");txt("A",b.x+27,b.y-3,10,"#fff","center")}
+  if(i===1){rect(b.x+30,b.y-16,40,12,"#2fa65d");rect(b.x+60,b.y-26,10,10,"#2fa65d");rect(b.x+34,b.y-6,8,6,"#222");rect(b.x+56,b.y-6,8,6,"#222");rect(b.x+110,b.y-12,16,10,"#d83b46");rect(b.x+130,b.y-12,16,10,"#f6db54")}
+  if(i===2){for(let r=0;r<4;r++)rect(b.x+18+r*26,b.y-14,18,14,["#d83b46","#2fa65d","#f6db54","#6a7fdb"][r]);rect(b.x+130,b.y-10,40,6,"#f2f2f2");rect(b.x+150,b.y-16,6,16,"#d83b46")}
+ });
+ // a few workshop elves busy making toys
+ drawElf(220,240,"#2fa65d","#e53e51");drawElf(740,240,"#d83b46","#2fa65d");
+ txt("Explore, then use the EXIT mat to go back outside.",480,216,10,"#fff6b7","center");
+}
+
 function draw(){
  if(state.scene==="village"){
-  drawSky();drawGround();buildings.forEach(drawBuilding);drawTree();
+  drawSky();drawGround();drawBreakArea();buildings.forEach(drawBuilding);
   for(let i=0;i<7;i++){txt("∞",300+i*55,485,22,"#9a572e")}
-  drawElf(npc.x,npc.y);txt("Cupcake",npc.x,npc.y-38,10,"#fff","center");drawSanta();
- } else {const room=interiors[state.scene];drawRoomShell(room);room.draw();txt(state.scene.toUpperCase(),W/2,186,14,"#fff6b7","center")}
- drawClues();drawTrap();drawPlayer();drawPivot();
- if(state.scene==="village")snow.forEach(s=>{rect(s.x,s.y,s.s,s.s,"#fff");s.y+=.35;if(s.y>H){s.y=0;s.x=Math.random()*W}});
+  // draw trees, hoops, people, Pivot and the ball in depth order so walking behind a tree looks right
+  const items=[...trees.map(t=>({y:t.y+70*t.s,d:()=>drawTree(t)})),...hoops.map(h=>({y:court.y+court.h/2+20,d:()=>drawHoop(h)})),
+   {y:ball.y,d:drawBall},{y:npc.y+17,d:()=>{drawElf(npc.x,npc.y);txt("Cupcake",npc.x,npc.y-38,10,"#fff","center")}},{y:santa.y+16,d:drawSanta},
+   {y:player.y+20,d:drawPlayer},{y:pivot.y+14,d:drawPivot}];
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());
+  drawClues();
+  snow.forEach(f=>{const sx=f.x+Math.sin(now()/1400+f.ph)*6;x.globalAlpha=f.a;rect(sx,f.y,f.s,f.s,"#fff");x.globalAlpha=1;f.y+=f.v;if(f.y>H){f.y=-4;f.x=Math.random()*VW}});
+ } else {const room=interiors[state.scene];drawRoomShell(room);room.draw();txt(state.scene.toUpperCase(),W/2,186,14,"#fff6b7","center");
+  drawClues();drawTrap();drawCollarGlow();drawPlayer();drawPivot()}
 }
 
 // ---------- update / input ----------
@@ -207,8 +342,9 @@ function setPrompt(t){let p=$("#prompt");p.textContent=t;p.style.display=t?"bloc
 let lastBark=0;
 function move(dx,dy){
  const b=bounds(),l=Math.hypot(dx,dy),sx=dx/l*player.speed,sy=dy/l*player.speed;
- let nx=Math.max(b.x1,Math.min(b.x2,player.x+sx));if(!blocked(nx,player.y))player.x=nx;else bumped();
- let ny=Math.max(b.y1,Math.min(b.y2,player.y+sy));if(!blocked(player.x,ny))player.y=ny;else bumped();
+ const stuck=blocked(player.x,player.y); // never trap the detective inside an obstacle
+ let nx=Math.max(b.x1,Math.min(b.x2,player.x+sx));if(stuck||!blocked(nx,player.y))player.x=nx;else bumped();
+ let ny=Math.max(b.y1,Math.min(b.y2,player.y+sy));if(stuck||!blocked(player.x,ny))player.y=ny;else bumped();
  if(state.scene==="village"&&dy<0){
   const f=feet(player.x,player.y);
   const b2=buildings.find(b=>b.enter&&player.x>b.doorX+2&&player.x<b.doorX+32&&Math.abs(f.y-(b.y+b.h))<6);
@@ -224,7 +360,7 @@ function zoom(){return c.clientWidth&&c.clientWidth<700?1.6:1}
 let walkTarget=null;
 // Grid pathfinding (BFS) so tap-to-walk goes around buildings, beds and tables.
 function findPath(tx,ty){
- const G=12,cols=Math.ceil(W/G),rows=Math.ceil(H/G),bd=bounds();
+ const G=12,cols=Math.ceil(worldW()/G),rows=Math.ceil(H/G),bd=bounds();
  const ok=(i,j)=>{const px=i*G+G/2,py=j*G+G/2;return i>=0&&j>=0&&i<cols&&j<rows&&px>=bd.x1&&px<=bd.x2&&py>=bd.y1&&py<=bd.y2&&!blocked(px,py)};
  const si=Math.floor(player.x/G),sj=Math.floor(player.y/G),key=(i,j)=>j*cols+i;
  const prev=new Map([[key(si,sj),-1]]),q=[[si,sj]];let best=[si,sj],bestD=Math.hypot(player.x-tx,player.y-ty);
@@ -268,6 +404,7 @@ function update(){
   if(dx||dy){walkTarget=null;move(dx,dy)}
   else if(walkTarget)walkStep();
  }
+ updatePivot();if(state.scene==="village")updateBall();
  let p="";
  if(state.scene==="village"){
   if(dist(npc.x,npc.y)<55&&!state.started)p="SPACE: Talk to Cupcake Jingles";
@@ -275,9 +412,10 @@ function update(){
   else{const b=buildings.find(b=>b.enter&&Math.abs(player.x-(b.doorX+17))<30&&Math.abs(player.y-(b.y+b.h+12))<30);if(b)p=`▲ Walk up to enter the ${b.name}`}
  }
  if(!p){let q=nearClue();if(q)p=`SPACE: Inspect sparkling clue — ${q.at}`}
+ if(!p&&stallAt()>=0)p=`SPACE: Listen to ${reindeer[stallAt()]}'s collar`;
  if(!p&&state.scene!=="village"&&player.y>H-70&&Math.abs(player.x-480)<80)p="▼ Walk onto the mat to go outside";
  setPrompt(p);
- const z=zoom();cam.x=z>1?Math.max(0,Math.min(W-W/z,player.x-W/z/2)):0;cam.y=z>1?Math.max(0,Math.min(H-H/z,player.y-H/z/2)):0;
+ const z=zoom(),ww=worldW();cam.x=Math.max(0,Math.min(ww-W/z,player.x-W/z/2));cam.y=z>1?Math.max(0,Math.min(H-H/z,player.y-H/z/2)):0;
  x.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);draw();
  if(walkTarget){x.globalAlpha=.6;x.strokeStyle="#ffe75d";x.lineWidth=2;x.beginPath();x.arc(walkTarget.x,walkTarget.y+14,8,0,7);x.stroke();x.globalAlpha=1}
  x.setTransform(1,0,0,1,0,0);requestAnimationFrame(update)
@@ -300,13 +438,15 @@ function action(){
   if(dist(npc.x,npc.y)<55&&!state.started){dialogue(intro,()=>{state.started=true;startedMission();toast("Mystery started! Look for sparkles ✦ over the doors");save()});return}
   if(dist(santa.x,santa.y)<60&&state.clues.length===4){showEvidence();return}
  }
- let q=nearClue();if(q){if(!state.started){toast("Talk to Cupcake Jingles first.");return}collect(q)}
+ let q=nearClue();if(q){if(!state.started){toast("Talk to Cupcake Jingles first.");return}collect(q);return}
+ if(stallAt()>=0)collarWhisper(stallAt());
 }
 function collect(q){
  if(q.id==="hat"&&dist(trap.x+trap.w/2,trap.y+trap.h/2)<140){dialogue([["Pivot","WOOF! 🔔 My collar scan sees a hidden trip wire!"],["Detective","Good catch, Pivot. We'll carefully go around it and grab the clue."]],()=>finishCollect(q));return}
  finishCollect(q)
 }
-function missionAfterClue(){$("#mission").textContent=state.clues.length<4?"Open the chart and clear suspects who don't match. Then find the next clue.":"All clues found! Take the evidence to Santa."}
+const innocentsCleared=()=>[0,1,2,3].filter(k=>state.cleared.has(k)).length;
+function missionAfterClue(){$("#mission").textContent=state.clues.length<4?"Open the chart and clear suspects who don't match. Then find the next clue.":innocentsCleared()<4?"All clues found! Use the highlighter to clear the four other elves, then see Santa.":"Chart complete! Take the evidence to Santa."}
 function finishCollect(q){
  state.clues.push(q.id);toast(`CLUE FOUND: ${q.name}`);$("#clueCount").textContent=`${state.clues.length}/4`;
  missionAfterClue();renderBag();renderChart();save();
@@ -327,14 +467,21 @@ function validToClear(i){
 }
 function markSuspect(i){
  if(!state.highlighter||state.cleared.has(i))return;
- if(validToClear(i)){state.cleared.add(i);toast(`${suspects[i].name}: NOT THE CULPRIT`);state.highlighter=false;renderChart();save()}
+ if(validToClear(i)){state.cleared.add(i);state.highlighter=false;renderChart();save();missionAfterClue();
+  toast(innocentsCleared()===4?"All four other elves cleared! Show Santa the evidence.":`${suspects[i].name}: NOT THE CULPRIT`)}
  else toast("That elf still matches every clue you've found!")
 }
 function showEvidence(){
- $("#evidence").innerHTML=clues.map(q=>`<div class="evidenceRow">✦ <b>${q.name}</b> — ${q.detail}</div>`).join("")+'<div class="evidenceRow"><b>Only one elf matches all four clues...</b></div>';
+ const n=innocentsCleared(),ready=n===4;
+ $("#evidence").innerHTML=clues.map(q=>`<div class="evidenceRow">✦ <b>${q.name}</b> — ${q.detail}</div>`).join("")+
+  (ready?'<div class="evidenceRow"><b>Only one elf matches all four clues...</b></div>'
+        :`<div class="evidenceRow lockedNote"><b>Suspect chart: ${n}/4 other elves cleared.</b> Use the highlighter to mark all four NOT THE CULPRIT before you can stamp. <button id="goChartBtn" class="pixelBtn">🖍 OPEN CHART</button></div>`);
+ const b=$("#accuseBtn");b.disabled=!ready;b.textContent=ready?"STAMP THE CULPRIT":`🔒 STAMP THE CULPRIT (${n}/4 cleared)`;
+ const g=$("#goChartBtn");if(g)g.onclick=()=>{$("#evidencePanel").classList.add("hidden");renderChart();$("#chartPanel").classList.remove("hidden")};
  $("#evidencePanel").classList.remove("hidden")
 }
 function finish(){
+ if(innocentsCleared()<4){toast("Clear the four other elves on your chart first!");return}
  $("#evidencePanel").classList.add("hidden");toast("BWOMP BWOMP! 🔴 CULPRIT!");state.final=true;
  setTimeout(()=>{let p=$("#endingPanel");p.classList.remove("hidden");if(!p.querySelector(".culpritStamp"))p.insertAdjacentHTML("afterbegin",'<div class="stamp culpritStamp" style="position:relative;inset:auto;display:inline-block;margin:5px">SCARLET SUGARPLUM — CULPRIT</div>')},800)
 }
@@ -346,6 +493,7 @@ function load(){
   state.started=!!d.started;state.clues=(d.clues||[]).filter(id=>clues.some(q=>q.id===id));state.cleared=new Set(d.cleared||[]);
   state.scene=d.scene==="village"||interiors[d.scene]?d.scene:"village";state.returnTo=d.returnTo;
   if(typeof d.px==="number"){player.x=d.px;player.y=d.py;pivot.x=d.px-30;pivot.y=d.py+12}
+  if(blocked(player.x,player.y)){if(state.scene==="village"){player.x=SPAWN.x;player.y=SPAWN.y}else{player.x=480;player.y=488}pivot.x=player.x-30;pivot.y=player.y+12}
   $("#clueCount").textContent=`${state.clues.length}/4`;
   if(state.started){state.clues.length?missionAfterClue():startedMission();toast("Welcome back, Detective! Your case is saved.")}
  }catch(e){}
@@ -368,6 +516,6 @@ document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;
 document.querySelectorAll("#touchControls button").forEach(b=>{b.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});b.addEventListener("contextmenu",e=>e.preventDefault())});
 c.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 // test hook for automated playtests (harmless for players)
-window.__npd={state,player,clues,enter:n=>enterBuilding(buildings.find(b=>b.name===n)),exit:exitBuilding};
+window.__npd={state,player,pivot,ball,trees,treeSolids,blocked,clues,enter:n=>enterBuilding(buildings.find(b=>b.name===n)),exit:exitBuilding};
 load();renderBag();renderChart();update();
 })();

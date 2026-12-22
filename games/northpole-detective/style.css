@@ -35,3 +35,7 @@ body{touch-action:manipulation}
  .dpad{grid-template-columns:repeat(3,37px);grid-template-rows:repeat(2,40px);gap:3px}
  #actionBtn{width:64px;height:64px}
 }
+
+.pixelBtn:disabled{opacity:.55;filter:grayscale(.7);cursor:not-allowed;transform:none}
+.lockedNote{background:#fff4c2;color:#171d3c}
+.lockedNote .pixelBtn{margin-top:6px;display:inline-block}
