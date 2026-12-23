@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incline Crew Hoist Console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: heritage engine room. A wide panorama of the mountain on top, a radio strip, a cream strip-chart recorder beside a green enamel console, and a photo album with real-versus-game notes below. */
+:root{
+  --wall:#111715; --wall2:#18211d; --enamel:#1E4A3A; --enamel-d:#143328; --brass:#C9A24B; --brass-d:#8A6B22; --brass-l:#E8CE86;
+  --cream:#F3EBD8; --paper:#F1E7CF; --ink:#1B2430; --oxblood:#9A2F29; --signal:#FFB400; --go:#19C37D; --muted:#B9C6B8;
+  --display:'Alfa Slab One','Rockwell','Georgia',serif;
+  --label:'Barlow Condensed','Arial Narrow',sans-serif;
+  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,'Courier New',monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--wall); color:var(--cream); font-family:var(--body); font-size:16px; line-height:1.4;
+  padding-block:10px 28px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:radial-gradient(circle at 1px 1px,#1f2c26 1.2px,transparent 0),linear-gradient(#111715,#0d1210);
+  background-size:22px 22px,100% 100%;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.app.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--brass-d)}
+.brand{display:flex;align-items:center;gap:5px}
+.key{background:#F2F5F9;color:#0B1F3A;font-family:var(--mono);font-weight:700;border-radius:6px;box-shadow:0 3px 0 #6B7C93;padding:.12em .55em;font-size:.74rem;line-height:1.2}
+.plus{font-family:var(--mono);font-weight:700;color:var(--go);font-size:.9rem}
+.wordmark{display:flex;flex-direction:column;line-height:1;margin-right:auto}
+.wordmark h1{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0;color:var(--brass-l);letter-spacing:.01em;text-shadow:0 2px 0 #3a2d0d}
+.wordmark span{font-family:var(--label);font-weight:600;font-size:.82rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--brass-d);border-radius:999px;padding:.28em .95em;font-family:var(--label);font-weight:600;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;color:var(--brass-l)}
+.chip:hover{background:rgba(201,162,75,.14)}
+.chip[aria-pressed="false"]{color:#8d977f;border-color:#46513f}
+
+/* ---------- panorama ---------- */
+.pano{position:relative;height:clamp(120px,14vw,170px);border-radius:14px;overflow:hidden;border:3px solid var(--brass);box-shadow:inset 0 0 0 2px #0b0f0d,0 10px 26px rgba(0,0,0,.45)}
+.pano svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pano-tag{position:absolute;left:12px;top:10px;background:rgba(17,23,21,.78);border:1px solid var(--brass-d);border-radius:8px;padding:3px 10px;font-family:var(--label);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.85rem;color:var(--brass-l)}
+.cloud{animation:drift 90s linear infinite}
+.cloud.b{animation-duration:140s;animation-delay:-50s}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(1500px)}}
+
+/* ---------- radio ---------- */
+.radio{display:flex;align-items:center;gap:12px;background:#0e1411;border:2px solid var(--brass-d);border-radius:12px;padding:8px 12px;min-height:56px}
+.plate{font-family:var(--label);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:.82rem;color:#2b2108;background:linear-gradient(#E8CE86,#B38F3A);border-radius:5px;padding:3px 10px;box-shadow:inset 0 1px 0 #fff6,0 1px 0 #0008;white-space:nowrap}
+.radio .msg{flex:1;min-width:0}
+.radio .who{font-family:var(--label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem;color:var(--signal);display:block}
+.radio .txt{font-size:1.02rem}
+.radio .wave{display:flex;gap:3px;align-items:flex-end;height:22px}
+.radio .wave i{display:block;width:4px;background:var(--brass);border-radius:2px;height:5px}
+.radio.alert{border-color:#ff6b5e;animation:ring .7s ease-in-out infinite alternate}
+.radio.alert .wave i{background:#ff6b5e;animation:eq .5s ease-in-out infinite alternate}
+.radio.alert .wave i:nth-child(2){animation-delay:.12s}.radio.alert .wave i:nth-child(3){animation-delay:.24s}.radio.alert .wave i:nth-child(4){animation-delay:.06s}
+@keyframes eq{to{height:22px}}
+@keyframes ring{to{background:#2a1210}}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px;align-items:stretch}
+.frame{border:3px solid var(--brass);border-radius:14px;box-shadow:inset 0 0 0 2px #0b0f0d,0 10px 26px rgba(0,0,0,.4);position:relative;min-width:0}
+.chartbox{background:linear-gradient(#26332d,#1b2622);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chead .t{font-family:var(--display);font-size:1.15rem;color:var(--brass-l)}
+.chead .s{font-family:var(--mono);color:var(--signal);letter-spacing:.14em;font-size:1.05rem}
+.chead .r{margin-left:auto;font-family:var(--label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;color:var(--muted)}
+.paper{position:relative;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 18px rgba(80,60,20,.45),0 2px 0 #0007}
+#cv{width:100%;height:250px;display:block;background:var(--paper)}
+#toasts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.toast{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-family:var(--display);font-size:1.25rem;color:#0f6b46;text-shadow:0 1px 0 #fff8;animation:rise 1.3s ease-out forwards;white-space:nowrap}
+.toast.bad{color:var(--oxblood)}
+@keyframes rise{to{transform:translate(-50%,-70px);opacity:0}}
+.meters{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.meter{display:flex;align-items:center;gap:8px;flex:1;min-width:190px}
+.meter label{font-family:var(--label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.mbar{flex:1;height:12px;background:#0d1210;border:1px solid #46513f;border-radius:99px;overflow:hidden}
+.mbar i{display:block;height:100%;width:100%;background:var(--go);transition:width .15s,background .2s}
+.mval{font-family:var(--mono);font-size:.78rem;min-width:7.5em;color:var(--cream)}
+.hint{font-size:.9rem;color:var(--muted);margin:0}
+
+/* console */
+.console{background:linear-gradient(160deg,var(--enamel),var(--enamel-d));padding:12px;display:flex;flex-direction:column;gap:10px}
+.console::before,.console::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3e1a6,#8A6B22);box-shadow:0 1px 1px #000a}
+.console::before{left:8px;top:8px;box-shadow:0 1px 1px #000a,calc(100% + 0px) 0 0 transparent}
+.console::after{right:8px;top:8px}
+.cons-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.cwrap{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.gauge{width:190px;max-width:42vw;flex:0 0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.lever{display:flex;flex-direction:column;align-items:center;gap:6px}
+.quad{position:relative;width:108px;height:226px;background:linear-gradient(90deg,#9b7b30,#E8CE86 40%,#B38F3A);border-radius:12px;border:2px solid #4a3a12;box-shadow:inset 0 0 6px #0008,0 5px 10px #0007;touch-action:none;cursor:ns-resize}
+.quad .slot{position:absolute;left:50%;top:20px;bottom:20px;width:16px;margin-left:-8px;background:#14120b;border-radius:8px;box-shadow:inset 0 2px 5px #000}
+.quad .tk{position:absolute;left:0;width:100%;font-family:var(--mono);font-weight:700;font-size:.66rem;color:#2b2108}
+.quad .tk span{position:absolute;left:8px;transform:translateY(-50%)}
+.quad .tk em{position:absolute;right:8px;width:12px;height:2px;background:#2b2108;transform:translateY(-50%)}
+.knob{position:absolute;left:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7e4,#d8c9a2 45%,#7a6a3f);border:2px solid #3a2f12;box-shadow:0 6px 8px #0009;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:#1b1a12;font-size:.95rem;pointer-events:none}
+.knob::after{content:"";position:absolute;left:50%;top:50%;width:90px;height:3px;background:#0005;z-index:-1;transform:translate(-50%,-50%)}
+.gtick{position:absolute;left:4px;right:4px;height:3px;background:var(--go);box-shadow:0 0 8px var(--go);display:none;border-radius:2px}
+.lnum{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+.btns{display:flex;flex-direction:column;gap:10px;min-width:150px}
+.btn{border:2px solid #0b3a28;border-radius:12px;background:linear-gradient(#27c98a,#14935f);color:#04271a;padding:.7em 1.1em;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:1.1rem;box-shadow:0 5px 0 #0b5a3b,0 8px 12px #0006;transition:transform .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0b5a3b}
+.btn.ghost{background:transparent;color:var(--cream);border-color:var(--brass-d);box-shadow:none}
+.btn.paperbtn{background:transparent;color:var(--ink);border-color:#8c7c55;box-shadow:none}
+.stepper{display:flex;gap:8px}
+.stepper button{flex:1;background:#0e1411;border:2px solid var(--brass-d);border-radius:10px;padding:.55em .3em;font-family:var(--label);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-l)}
+.stepper button:active{background:#27402f}
+.estop{position:relative;border:0;background:transparent;padding:0;text-align:center;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.estop .cap{display:block;width:96px;height:96px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 38% 30%,#ff9a8f,#e0382c 45%,#8d1b13);border:6px solid #1a1a14;box-shadow:0 0 0 6px var(--signal),0 0 0 9px #1a1a14,0 8px 0 #4a0f0a,0 14px 16px #000a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.15rem;line-height:1.05;transition:transform .06s}
+.estop:active .cap{transform:translateY(5px);box-shadow:0 0 0 6px var(--signal),0 0 0 9px #1a1a14,0 3px 0 #4a0f0a}
+.estop small{display:block;margin-top:14px;font-size:.72rem;color:var(--muted);letter-spacing:.1em}
+.lamps{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.lamp{display:flex;align-items:center;gap:6px;font-family:var(--label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem;color:var(--muted)}
+.lamp i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b5b52,#1c2520);border:2px solid #b9a45d;display:inline-block}
+.lamp.on i{background:radial-gradient(circle at 35% 30%,#b6ffd9,#19c37d);box-shadow:0 0 10px #19c37d}
+.lamp.warn i{background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffb400);box-shadow:0 0 10px #ffb400}
+.lamp.bad i{background:radial-gradient(circle at 35% 30%,#ffc2bb,#ff4b3c);box-shadow:0 0 10px #ff4b3c}
+
+/* ---------- album ---------- */
+.album{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px}
+.mount{background:#2a2a22;padding:12px;display:flex;flex-direction:column;gap:8px}
+.photo{position:relative;aspect-ratio:16/10;background:#14120b;border:6px solid #e9dfc6;box-shadow:0 4px 10px #000a;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo .pc{position:absolute;width:26px;height:26px;background:#5a4b2a;z-index:2}
+.pc.tl{left:-1px;top:-1px;clip-path:polygon(0 0,100% 0,0 100%)}.pc.tr{right:-1px;top:-1px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.pc.bl{left:-1px;bottom:-1px;clip-path:polygon(0 0,0 100%,100% 100%)}.pc.br{right:-1px;bottom:-1px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+#ph-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px;color:#c9bf9d;font-size:.95rem}
+#ph-empty b{font-family:var(--display);font-weight:400;color:var(--brass-l);font-size:1.1rem}
+.ptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ptools input[type=text]{flex:1;min-width:150px;background:#14120b;border:1px solid #5b4d28;border-radius:8px;padding:.4em .65em;font-size:.9rem;color:var(--cream)}
+.notes{padding:14px 16px;background:linear-gradient(#26332d,#1b2622);display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.notes h3{font-family:var(--display);font-weight:400;font-size:1.05rem;color:var(--brass-l);margin:0 0 6px}
+.notes ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:.93rem}
+.notes .k{font-family:var(--label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem;color:var(--signal);display:block;margin-bottom:2px}
+
+/* ---------- overlays: operator's log ---------- */
+.ov{position:fixed;inset:0;background:rgba(6,10,8,.84);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20;overflow:auto}
+.card{background:var(--paper);color:var(--ink);border:4px solid var(--brass);border-radius:16px;max-width:660px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 50px #000a;display:flex;flex-direction:column}
+.card .hd{background:linear-gradient(#1E4A3A,#143328);color:var(--brass-l);padding:12px 18px;border-bottom:3px solid var(--brass)}
+.card .hd small{display:block;font-family:var(--label);font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);font-size:.78rem}
+.card h2{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0;line-height:1.1}
+.card .bd{padding:14px 18px 4px;display:flex;flex-direction:column;gap:10px}
+.card p{margin:0}
+.card ol,.card ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.card .label{font-family:var(--label);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:.82rem;color:#7a5a12;margin:4px 0 0}
+.card kbd{font-family:var(--mono);font-size:.82rem;background:#fff9e8;border:1px solid #8c7c55;border-bottom-width:3px;border-radius:5px;padding:0 .35em}
+.actions{position:sticky;bottom:0;background:var(--paper);padding:12px 18px 16px;display:flex;gap:10px;flex-wrap:wrap;border-top:2px solid #d4c496;margin-top:6px}
+.note{font-size:.84rem;color:#5b5236}
+.big-stars{font-size:2.4rem;color:#c98a00;letter-spacing:.25em;font-family:var(--mono);text-shadow:0 2px 0 #fff8}
+.chk{display:flex;flex-direction:column;gap:8px}
+.chk button{text-align:left;background:#fff9e8;border:2px solid #8c7c55;border-radius:10px;padding:.7em .9em;font-weight:500;color:var(--ink)}
+.chk button.done{border-color:#14935f;background:#d9f2e4}
+.chk button.shake{animation:shake .25s}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:.84rem;color:#4b4430}
+.soon{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.soon div{border:2px dashed #b3a26d;border-radius:10px;padding:8px 10px;font-size:.88rem;color:#5b5236}
+.soon b{display:block;color:var(--ink);font-family:var(--label);letter-spacing:.08em;text-transform:uppercase}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr}
+  .album{grid-template-columns:1fr}
+  .pano{height:clamp(120px,32vw,190px)}
+}
+@media (max-width:560px){
+  .wordmark h1{font-size:1.35rem}
+  #cv{height:210px}
+  .notes{grid-template-columns:1fr}
+  .soon{grid-template-columns:1fr}
+  .quad{height:190px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .pano,.album,.radio .wave,.tools{display:none}
+  .radio{min-height:0;padding:4px 10px}
+  .radio .txt{font-size:.9rem}
+  .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #cv{height:150px}
+  .quad{height:150px;width:96px}
+  .estop .cap{width:84px;height:84px;font-size:.9rem}
+  .gauge{width:120px}
+  .top{padding-bottom:4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand" aria-label="Ctrl + Alt + Create"><span class="key">Ctrl</span><span class="plus">+</span><span class="key">Alt</span><span class="plus">+</span><span class="key">Create</span></div>
+    <div class="wordmark"><h1>Incline Crew</h1><span>Hoist console prototype</span></div>
+    <nav class="tools" aria-label="Game options">
+      <button class="chip" id="b-help" type="button">How to play</button>
+      <button class="chip" id="b-listen" type="button">Listen</button>
+      <button class="chip" id="b-voice" type="button" aria-pressed="false">Radio voice: off</button>
+      <button class="chip" id="b-sound" type="button" aria-pressed="true">Sound: on</button>
+    </nav>
+  </header>
+
+  <section class="pano" id="pano" aria-label="Illustration of the track with two cars. When one goes up, the other comes down.">
+    <svg id="pano-svg" role="img" aria-label="Side view of the Incline track, trestles, stations and two cars"></svg>
+    <div class="pano-tag" id="pano-tag">Morning shift</div>
+  </section>
+
+  <section class="radio" id="radio" aria-live="polite">
+    <span class="plate">Radio</span>
+    <div class="msg"><span class="who" id="radio-who">Dispatch</span><span class="txt" id="radio-t">Waiting for the start of your shift.</span></div>
+    <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </section>
+
+  <main class="stage">
+    <section class="frame chartbox" aria-label="Speed path">
+      <div class="chead"><span class="t" id="tname">Trip 1 of 3</span><span class="s" id="starsline">&#9734; &#9734; &#9734;</span><span class="r" id="riders">24 riders aboard</span></div>
+      <div class="paper">
+        <canvas id="cv" aria-label="Strip chart of speed along the track. Keep the dot inside the green path."></canvas>
+        <div id="toasts"></div>
+      </div>
+      <div class="meters">
+        <div class="meter"><label for="m-comf">Ride comfort</label><div class="mbar" id="m-comf" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="comf-i"></i></div><span class="mval" id="comf-v">Smooth</span></div>
+        <div class="meter"><label for="m-path">On the path</label><div class="mbar" id="m-path" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="path-i" style="width:0"></i></div><span class="mval" id="path-v">0%</span></div>
+      </div>
+      <p class="hint" id="chint">Press Dispatch, then raise the lever to follow the green path.</p>
+    </section>
+
+    <section class="frame console" aria-label="Hoist console">
+      <div class="cons-head"><span class="plate">Hoist console</span><span class="lnum" id="lnum">Lever 0.0 mph</span></div>
+      <div class="cwrap">
+        <svg class="gauge" id="gauge" viewBox="0 0 200 200" role="img" aria-label="Speed gauge in miles per hour"></svg>
+        <div class="lever">
+          <div class="quad" id="quad" role="slider" tabindex="0" aria-label="Speed lever" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <div class="slot"></div><div id="ticks"></div>
+            <div class="gtick" id="gtick"></div>
+            <div class="knob" id="knob">0.0</div>
+          </div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="b-go" type="button">Dispatch</button>
+          <div class="stepper"><button type="button" id="b-dn" aria-label="Lever slower">Slower</button><button type="button" id="b-up" aria-label="Lever faster">Faster</button></div>
+          <button class="estop" id="b-stop" type="button" aria-label="Emergency stop"><span class="cap">STOP</span><small>or press Space</small></button>
+        </div>
+      </div>
+      <div class="lamps">
+        <span class="lamp on" id="l-brake"><i></i>Brakes</span>
+        <span class="lamp" id="l-radio"><i></i>Radio call</span>
+        <span class="lamp" id="l-zone"><i></i>Stop zone</span>
+      </div>
+    </section>
+  </main>
+
+  <section class="album" aria-label="Photo and field notes">
+    <div class="frame mount">
+      <div class="photo">
+        <img id="photo" alt="The engine room of the Lookout Mountain Incline Railway" src="photos/engine-room.jpg" hidden>
+        <span class="pc tl"></span><span class="pc tr"></span><span class="pc bl"></span><span class="pc br"></span>
+        <div id="ph-empty"><b>Engine room photo</b><span>Tap Add photo to choose one from this device.</span></div>
+      </div>
+      <div class="ptools">
+        <label class="chip" for="file" style="cursor:pointer">Add photo</label>
+        <input class="sr" type="file" id="file" accept="image/*">
+        <input type="text" id="caption" maxlength="120" placeholder="Photo credit and date" aria-label="Photo credit and date">
+      </div>
+    </div>
+    <div class="frame notes">
+      <div>
+        <h3>From the real Incline</h3>
+        <ul>
+          <li>Two counterbalanced cars share one cable. One goes up as the other comes down.</li>
+          <li>The cars meet at a passing loop near the middle.</li>
+          <li>The track is almost a mile long, with a steepest grade of 72.7% and 6 trestles.</li>
+          <li>Two 100 horsepower electric motors turn the drums that move the cable.</li>
+          <li>Each car has a stepped floor and its own emergency brakes.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Added for the game</h3>
+        <ul>
+          <li>A trip lasts under a minute here. A real ride takes about 10 minutes.</li>
+          <li>The path chart, comfort meter, and one-lever control are simplified.</li>
+          <li>The radio calls and warm-up checks are made up to practice safe habits.</li>
+        </ul>
+        <p class="hint" style="margin-top:8px">Incline staff have not reviewed this prototype yet.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- start -->
+<div class="ov" id="ov-start">
+  <div class="card" role="dialog" aria-labelledby="t-start">
+    <div class="hd"><small>Operator's log</small><h2 id="t-start">You are the hoist operator</h2></div>
+    <div class="bd">
+      <p id="start-why">In the engine room, the hoist operator controls the motors that move both Incline cars. Riders can feel every jolt, so you keep the car on a smooth, safe path. Listen to the radio, and stop any time something looks wrong.</p>
+      <p class="label">Your first shift</p>
+      <ol>
+        <li>Finish the quick warm-up checks.</li>
+        <li>Press Dispatch.</li>
+        <li>Raise the lever slowly to follow the green path on the chart.</li>
+        <li>Stop the car inside the stop zone at the platform.</li>
+      </ol>
+      <p class="label">Controls</p>
+      <ul>
+        <li><b>Touch:</b> drag the lever up and down. Tap the big red STOP button to stop fast.</li>
+        <li><b>Keyboard:</b> <kbd>Up</kbd> and <kbd>Down</kbd> (or <kbd>W</kbd> and <kbd>S</kbd>) move the lever. <kbd>Space</kbd> is STOP. <kbd>Enter</kbd> dispatches.</li>
+      </ul>
+      <p class="note">Prototype inspired by the Lookout Mountain Incline Railway. Simplified for learning. Not an official CARTA game.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="b-new" type="button">Start my shift</button>
+      <button class="btn ghost paperbtn" id="b-cont" type="button" hidden>Continue my shift</button>
+      <button class="btn ghost paperbtn" id="b-easy" type="button" aria-pressed="false">Easy mode: off</button>
+    </div>
+  </div>
+</div>
+
+<!-- checklist -->
+<div class="ov" id="ov-check" hidden>
+  <div class="card" role="dialog" aria-labelledby="t-check">
+    <div class="hd"><small>Before the first trip</small><h2 id="t-check">Warm-up checks</h2></div>
+    <div class="bd">
+      <p>Tap the checks in the order you would do them. Step <b id="chk-n">1</b> of 3.</p>
+      <div class="chk" id="chk"></div>
+      <p class="note" id="chk-msg" aria-live="polite">Hint: start with what you can see.</p>
+      <p class="note">Game checklist, simplified. It is not the real Incline procedure.</p>
+    </div>
+    <div class="actions"></div>
+  </div>
+</div>
+
+<!-- help -->
+<div class="ov" id="ov-help" hidden>
+  <div class="card" role="dialog" aria-labelledby="t-help">
+    <div class="hd"><small>Field guide</small><h2 id="t-help">How to play</h2></div>
+    <div class="bd">
+      <ul>
+        <li>The chart shows speed (up and down) along the track (left to right). Keep the dot inside the green path.</li>
+        <li>The two cars balance each other. When one goes up, the other comes down, so the motors never lift a full car alone.</li>
+        <li>Move the lever gently. Quick moves jolt the riders and lower your comfort meter.</li>
+        <li>Start slowing down early, well before the platform.</li>
+        <li>Radio calls can come at any time. Read them and act fast.</li>
+        <li>Stopping is always safe. Press STOP if you think something is wrong.</li>
+        <li>Stars: 1 for arriving safely, 1 for staying on the path, 1 for a safe, smooth trip.</li>
+      </ul>
+    </div>
+    <div class="actions"><button class="btn" id="b-help-x" type="button">Back to the console</button></div>
+  </div>
+</div>
+
+<!-- trip end -->
+<div class="ov" id="ov-end" hidden>
+  <div class="card" role="dialog" aria-labelledby="t-end">
+    <div class="hd"><small id="end-small">Trip report</small><h2 id="t-end">Trip complete</h2></div>
+    <div class="bd">
+      <div class="big-stars" id="end-stars" aria-live="polite"></div>
+      <p id="end-msg"></p>
+      <div class="stat" id="end-stat"></div>
+      <p class="note" id="end-learn"></p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="b-next" type="button">Next trip</button>
+      <button class="btn ghost paperbtn" id="b-retry" type="button">Try this trip again</button>
+    </div>
+  </div>
+</div>
+
+<!-- report -->
+<div class="ov" id="ov-report" hidden>
+  <div class="card" role="dialog" aria-labelledby="t-rep">
+    <div class="hd"><small>End of shift</small><h2 id="t-rep">Shift report</h2></div>
+    <div class="bd">
+      <div class="big-stars" id="rep-stars"></div>
+      <p id="rep-msg"></p>
+      <p class="label">Did you know?</p>
+      <ul id="rep-facts"></ul>
+      <p class="label">More jobs on the crew (coming soon)</p>
+      <div class="soon">
+        <div><b>Car operator</b>Load riders and talk to both stations.</div>
+        <div><b>Track crew</b>Walk the line and fix what wears out.</div>
+        <div><b>Engine room crew</b>Inspect motors, drums, cable, and brakes.</div>
+        <div><b>Shutdown crew</b>Rebuild the track in the winter.</div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn" id="b-again" type="button">Play another shift</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var SAVE='caa-incline-hoist-v2';
+  var K=0.45, CRUISE=8, MAXV=10;
+  var TRIPS=[
+    {band:1.0,event:null,riders:24,tag:'Morning shift',sky:['#F7D6A0','#9CC3DE'],sun:['#FFE9A8',0.18]},
+    {band:0.8,event:'hold',riders:42,tag:'Midday shift',sky:['#8EC4EE','#D8ECF8'],sun:['#FFF6C8',0.5]},
+    {band:0.65,event:'obstruction',riders:36,tag:'Evening shift',sky:['#E8896A','#4A4575'],sun:['#FFD29A',0.84]}
+  ];
+  var FACTS=[
+    'The Incline track is almost a mile long and climbs about 1,450 feet. Its steepest grade is 72.7%. (ASME landmark record)',
+    'Two cars share one cable. The car going down helps pull the car going up. (ridetheincline.com)',
+    'Two 100 horsepower electric motors turn the drums that move the cable. They replaced steam engines in 1911. (ASME landmark record)',
+    'A real trip takes about 10 minutes at just under 10 mph, and each car holds 42 riders. (ridetheincline.com FAQ)',
+    'Every year an engineer inspects about a mile of track, 6 bridges, 2 stations, and both cars. (CSR Engineering)'
+  ];
+
+  /* ---------- save ---------- */
+  var save={stars:[0,0,0],next:0,easy:false,sound:true,voice:false,caption:''};
+  try{var raw=localStorage.getItem(SAVE); if(raw){var s=JSON.parse(raw); if(s&&typeof s==='object')for(var k in save)if(k in s)save[k]=s[k]}}catch(e){}
+  function persist(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
+
+  /* ---------- state ---------- */
+  var G={screen:'start',trip:0,phase:'idle',p:0,v:0,u:0,t:0,lock:0,estop:false,inT:0,totT:0,trail:[],ev:null,late:false,overrun:false,shortMsg:false,estopAt:-99,comfort:100,streak:0,bestStreak:0,clack:0,prevV:0,kind:''};
+  var checkStep=0;
+  var CHK=['Confirm both cars are at their stations','Radio check with the car operator','Test the brakes'];
+
+  /* ---------- sound and voice ---------- */
+  var AC=null, hum=null;
+  function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+  function beep(f,d,type,vol){
+    if(!save.sound)return; var c=ac(); if(!c)return;
+    try{var o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=vol||0.05;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d);o.stop(c.currentTime+d)}catch(e){}
+  }
+  function ping(){beep(880,.12,'square',.04);setTimeout(function(){beep(660,.12,'square',.04)},140)}
+  function alarm(){beep(220,.25,'sawtooth',.06);setTimeout(function(){beep(220,.25,'sawtooth',.06)},300)}
+  function chime(){beep(523,.15,'sine',.06);setTimeout(function(){beep(784,.25,'sine',.06)},150)}
+  function thunk(){beep(90,.3,'triangle',.12)}
+  function startHum(){
+    if(!save.sound||hum)return; var c=ac(); if(!c)return;
+    try{var o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+      o1.type='sawtooth';o2.type='triangle';f.type='lowpass';f.frequency.value=200;g.gain.value=0.0001;
+      o1.connect(f);o2.connect(f);f.connect(g);g.connect(c.destination);o1.start();o2.start();hum={o1:o1,o2:o2,g:g}}catch(e){}
+  }
+  function setHum(v){if(!hum)return;try{hum.o1.frequency.value=36+v*5;hum.o2.frequency.value=54+v*7.5;hum.g.gain.value=v>0.05?0.012+v*0.003:0.0001}catch(e){}}
+  function stopHum(){if(!hum)return;try{hum.o1.stop();hum.o2.stop()}catch(e){}hum=null}
+  function speak(t){try{if(!window.speechSynthesis)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=.95;window.speechSynthesis.speak(u)}catch(e){}}
+
+  /* ---------- small helpers ---------- */
+  function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  function targetSpeed(p){
+    if(p<0.12)return CRUISE*smooth(p/0.12);
+    if(p<0.80)return CRUISE;
+    if(p<0.97)return CRUISE*(1-smooth((p-0.80)/0.17));
+    return 0;
+  }
+  function bandW(){return TRIPS[G.trip].band*(save.easy?1.5:1)}
+  function upCar(){return G.trip%2===0?1:2}
+  function starTxt(n){var o='',i;for(i=0;i<3;i++)o+=(i<n?'\u2605':'\u2606')+(i<2?' ':'');return o}
+  function show(id,on){$(id).hidden=!on}
+  function shake(){var a=$('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+  function toast(text,bad){
+    var d=document.createElement('span');d.className='toast'+(bad?' bad':'');d.textContent=text;
+    d.style.left=(30+Math.random()*40)+'%';$('toasts').appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},1400);
+  }
+
+  /* ---------- radio ---------- */
+  function radio(who,text,alert){
+    $('radio-who').textContent=who;$('radio-t').textContent=text;
+    $('radio').className='radio'+(alert?' alert':'');
+    $('l-radio').className='lamp'+(alert?' bad':'');
+    if(save.voice)speak(who+'. '+text);
+  }
+
+  /* ---------- gauge ---------- */
+  (function buildGauge(){
+    var cx=100,cy=104,r=70,s='',i;
+    function pt(a,rad){var t=(a-90)*Math.PI/180;return [cx+rad*Math.cos(t),cy+rad*Math.sin(t)]}
+    s+='<defs><radialGradient id="bz" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F6E3A0"/><stop offset=".5" stop-color="#C9A24B"/><stop offset="1" stop-color="#6e5316"/></radialGradient></defs>';
+    s+='<circle cx="100" cy="104" r="96" fill="url(#bz)" stroke="#3a2d0d" stroke-width="3"/>';
+    s+='<circle cx="100" cy="104" r="84" fill="#F3EBD8" stroke="#6e5316" stroke-width="3"/>';
+    [[28,40],[172,40],[28,168],[172,168]].forEach(function(q){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.2" fill="#8A6B22" stroke="#3a2d0d"/>'});
+    for(i=0;i<=20;i++){
+      var a=-120+i*12,p1=pt(a,r),p2=pt(a,r-(i%2?6:12));
+      s+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="#1B2430" stroke-width="'+(i%2?1.2:2.4)+'"/>';
+      if(i%2===0){var tx=pt(a,r-24);s+='<text x="'+tx[0]+'" y="'+(tx[1]+4)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="12" fill="#1B2430">'+(i/2)+'</text>'}
+    }
+    var ra=pt(120,r-2),rb=pt(120,r+4);
+    s+='<path d="M'+pt(108,r+3)[0]+' '+pt(108,r+3)[1]+' A '+(r+3)+' '+(r+3)+' 0 0 1 '+pt(120,r+3)[0]+' '+pt(120,r+3)[1]+'" stroke="#9A2F29" stroke-width="5" fill="none"/>';
+    s+='<text x="100" y="132" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" letter-spacing="1.5" font-size="8" fill="#1B2430">HOIST SPEED</text>';
+    s+='<text x="100" y="146" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="10" fill="#1B2430">MPH</text>';
+    s+='<text id="gnum" x="100" y="166" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="14" fill="#9A2F29">0.0</text>';
+    s+='<g id="lmark"><polygon points="100,28 94,14 106,14" fill="#FFB400" stroke="#1B2430" stroke-width="1.2" transform="translate(0 4)"/></g>';
+    s+='<g id="needle"><line x1="100" y1="116" x2="100" y2="46" stroke="#9A2F29" stroke-width="3.4" stroke-linecap="round"/><line x1="100" y1="104" x2="100" y2="124" stroke="#9A2F29" stroke-width="3.4" stroke-linecap="round"/></g>';
+    s+='<circle cx="100" cy="104" r="8" fill="#1B2430" stroke="#C9A24B" stroke-width="2"/>';
+    $('gauge').innerHTML=s;
+  })();
+  function drawGauge(){
+    $('needle').setAttribute('transform','rotate('+(-120+G.v*24)+' 100 104)');
+    $('lmark').setAttribute('transform','rotate('+(-120+G.u*24)+' 100 104)');
+    $('gnum').textContent=G.v.toFixed(1);
+  }
+
+  /* ---------- panorama ---------- */
+  var P={W:0,H:0},TRESTLES=[0.07,0.16,0.25,0.34,0.62,0.72];
+  function elev(s){return Math.pow(s,2.1)}
+  function PX(s){return P.x0+(P.x1-P.x0)*s}
+  function PY(s){return P.yb-(P.yb-P.yt)*elev(s)}
+  function gap(s){return 8+46*Math.pow(1-s,1.6)}
+  function buildPano(){
+    var box=$('pano');P.W=box.clientWidth||900;P.H=box.clientHeight||190;
+    P.x0=Math.max(70,P.W*0.08);P.x1=P.W-Math.max(70,P.W*0.08);P.yb=P.H-Math.max(36,P.H*0.22);P.yt=Math.max(30,P.H*0.2);
+    var W=P.W,H=P.H,i,s='',t=TRIPS[G.trip]||TRIPS[0];
+    var sc=Math.max(0.72,Math.min(1.25,W/1000));P.sc=sc;
+    s+='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="sky0" stop-color="'+t.sky[1]+'"/><stop offset="1" id="sky1" stop-color="'+t.sky[0]+'"/></linearGradient>';
+    s+='<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C6B3F"/><stop offset="1" stop-color="#27402B"/></linearGradient></defs>';
+    s+='<rect width="'+W+'" height="'+H+'" fill="url(#sky)"/>';
+    s+='<circle id="sun" cx="'+(W*t.sun[1])+'" cy="'+(H*0.3)+'" r="'+(22*sc)+'" fill="'+t.sun[0]+'" opacity=".95"/>';
+    s+='<g class="cloud" opacity=".85"><ellipse cx="60" cy="'+(H*0.2)+'" rx="46" ry="12" fill="#fff"/><ellipse cx="92" cy="'+(H*0.2-6)+'" rx="30" ry="10" fill="#fff"/></g>';
+    s+='<g class="cloud b" opacity=".7"><ellipse cx="60" cy="'+(H*0.38)+'" rx="38" ry="9" fill="#fff"/><ellipse cx="84" cy="'+(H*0.38-5)+'" rx="24" ry="8" fill="#fff"/></g>';
+    var r1='M0 '+H,r2='M0 '+H;
+    for(i=0;i<=40;i++){var x=W*i/40;r1+=' L'+x+' '+(H*0.52+H*0.10*Math.sin(x/(W*0.09))+H*0.05*Math.sin(x/(W*0.037)));r2+=' L'+x+' '+(H*0.66+H*0.07*Math.sin(x/(W*0.07)+1.7)+H*0.03*Math.sin(x/(W*0.03)))}
+    s+='<path d="'+r1+' L'+W+' '+H+' Z" fill="#7D9AA8" opacity=".55"/>';
+    s+='<path d="'+r2+' L'+W+' '+H+' Z" fill="#5E8068" opacity=".8"/>';
+    var hp='M'+PX(0)+' '+H+' ',pts=[];
+    for(i=0;i<=40;i++){var q=i/40;pts.push(PX(q)+' '+(PY(q)+gap(q)))}
+    hp+=pts.map(function(z){return 'L'+z}).join(' ')+' L'+(PX(1)+30)+' '+(PY(1)+8)+' L'+W+' '+(PY(1)+8)+' L'+W+' '+H+' Z';
+    s+='<path d="M0 '+H+' L0 '+(PY(0)+gap(0))+' L'+PX(0)+' '+(PY(0)+gap(0))+' '+hp.slice(hp.indexOf('L'))+'" fill="url(#hill)"/>';
+    /* trestles */
+    TRESTLES.forEach(function(q){
+      var x=PX(q),y=PY(q),g=gap(q),w=12*sc;
+      s+='<g stroke="#5b3c1c" stroke-width="'+(2.4*sc)+'" stroke-linecap="round">';
+      s+='<line x1="'+(x-w)+'" y1="'+(y+g)+'" x2="'+(x-w*0.6)+'" y2="'+y+'"/><line x1="'+(x+w)+'" y1="'+(y+g)+'" x2="'+(x+w*0.6)+'" y2="'+y+'"/>';
+      s+='<line x1="'+(x-w*0.8)+'" y1="'+(y+g*0.55)+'" x2="'+(x+w*0.8)+'" y2="'+(y+g*0.55)+'" stroke-width="'+(1.6*sc)+'"/>';
+      s+='<line x1="'+(x-w)+'" y1="'+(y+g)+'" x2="'+(x+w*0.8)+'" y2="'+(y+g*0.55)+'" stroke-width="'+(1.2*sc)+'"/><line x1="'+(x+w)+'" y1="'+(y+g)+'" x2="'+(x-w*0.8)+'" y2="'+(y+g*0.55)+'" stroke-width="'+(1.2*sc)+'"/></g>';
+    });
+    /* track */
+    var tp=[];for(i=0;i<=60;i++)tp.push(PX(i/60)+','+PY(i/60));
+    s+='<polyline points="'+tp.join(' ')+'" fill="none" stroke="#3a2a15" stroke-width="'+(7*sc)+'" stroke-linecap="round"/>';
+    s+='<polyline points="'+tp.join(' ')+'" fill="none" stroke="#C9B58A" stroke-width="'+(2.2*sc)+'" stroke-dasharray="'+(5*sc)+' '+(4*sc)+'"/>';
+    /* passing loop */
+    var a1=PX(0.44),a2=PX(0.56);
+    s+='<g stroke="#C9B58A" stroke-width="'+(2*sc)+'" fill="none"><path d="M'+a1+' '+PY(0.44)+' Q '+PX(0.5)+' '+(PY(0.5)-10*sc)+' '+a2+' '+PY(0.56)+'"/></g>';
+    s+='<text x="'+PX(0.5)+'" y="'+(PY(0.5)+30*sc)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" letter-spacing="2" font-size="'+(11*sc)+'" fill="#fff" stroke="#0007" stroke-width="3" paint-order="stroke">PASSING LOOP</text>';
+    /* stations */
+    function station(x,y,flip,label){
+      var w=40*sc,h=24*sc,xl=flip?x-w+6*sc:x-6*sc;
+      var o='<g><rect x="'+xl+'" y="'+(y-h)+'" width="'+w+'" height="'+h+'" fill="#7a5230" stroke="#2b1a0b" stroke-width="1.5"/>';
+      o+='<polygon points="'+(xl-4*sc)+','+(y-h)+' '+(xl+w/2)+','+(y-h-14*sc)+' '+(xl+w+4*sc)+','+(y-h)+'" fill="#9A2F29" stroke="#2b1a0b" stroke-width="1.5"/>';
+      o+='<rect x="'+(xl+6*sc)+'" y="'+(y-h+6*sc)+'" width="'+(8*sc)+'" height="'+(9*sc)+'" fill="#FFE9A8"/><rect x="'+(xl+w-14*sc)+'" y="'+(y-h+6*sc)+'" width="'+(8*sc)+'" height="'+(9*sc)+'" fill="#FFE9A8"/></g>';
+      o+='<text x="'+(flip?Math.max(8,xl-4*sc):xl)+'" y="'+(y+14*sc)+'" text-anchor="start" font-family="Barlow Condensed,sans-serif" font-weight="700" letter-spacing="1.5" font-size="'+(11*sc)+'" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">'+label+'</text>';
+      return o;
+    }
+    s+=station(PX(0)-6*sc,PY(0)+2,true,'BOTTOM STATION');
+    s+=station(PX(1)+6*sc,PY(1)+2,false,'TOP STATION');
+    s+='<text x="'+(W-10)+'" y="'+(H-8)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-weight="600" letter-spacing="1.5" font-size="11" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">ILLUSTRATION, NOT TO SCALE</text>';
+    s+='<g id="car1"></g><g id="car2"></g>';
+    $('pano-svg').setAttribute('viewBox','0 0 '+W+' '+H);
+    $('pano-svg').innerHTML=s;
+  }
+  function skyFor(){
+    var t=TRIPS[G.trip];
+    var a=$('sky0'),b=$('sky1'),sun=$('sun');
+    if(a){a.setAttribute('stop-color',t.sky[1]);b.setAttribute('stop-color',t.sky[0]);sun.setAttribute('fill',t.sun[0]);sun.setAttribute('cx',P.W*t.sun[1])}
+    $('pano-tag').textContent=t.tag+' \u00b7 '+t.riders+' riders aboard';
+    $('riders').textContent=t.riders+' riders aboard';
+  }
+  function carSVG(s,label,color){
+    var d=0.012,x=PX(s),y=PY(s),dx=PX(Math.min(1,s+d))-PX(Math.max(0,s-d)),dy=PY(Math.min(1,s+d))-PY(Math.max(0,s-d));
+    var tan=-dy/dx,ang=Math.atan(tan),cs=Math.cos(ang),sn=Math.sin(ang),sc=P.sc||1,w=10*sc,h=13*sc,n=4,o='',i;
+    for(i=0;i<n;i++){
+      var off=(i-(n-1)/2)*w, cx=x+off*cs, cy=y-off*sn;
+      var bl=cy+(w/2)*tan, br=cy-(w/2)*tan, top=br-h-(1.5*sc);
+      o+='<polygon points="'+(cx-w/2)+','+bl+' '+(cx-w/2)+','+top+' '+(cx+w/2)+','+top+' '+(cx+w/2)+','+br+'" fill="'+color+'" stroke="#2b1a0b" stroke-width="'+(1.3*sc)+'"/>';
+      o+='<rect x="'+(cx-w/2+2*sc)+'" y="'+(top+3*sc)+'" width="'+(w-4*sc)+'" height="'+(h*0.4)+'" fill="#FFE9A8" stroke="#2b1a0b" stroke-width=".8"/>';
+    }
+    o+='<circle cx="'+(x-(n/2)*w*cs*0.9)+'" cy="'+(y+(n/2)*w*sn*0.9-1)+'" r="'+(2.4*sc)+'" fill="#1b1a12"/><circle cx="'+(x+(n/2)*w*cs*0.9)+'" cy="'+(y-(n/2)*w*sn*0.9-1)+'" r="'+(2.4*sc)+'" fill="#1b1a12"/>';
+    o+='<text x="'+x+'" y="'+(y-h-8*sc)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="'+(11*sc)+'" fill="#fff" stroke="#0009" stroke-width="3" paint-order="stroke">'+label+'</text>';
+    return o;
+  }
+  function drawPano(){
+    if(!P.W)return;
+    var up=upCar(),p=Math.max(0,Math.min(1,G.p));
+    $('car'+up).innerHTML=carSVG(p,'CAR '+up,'#B9772E');
+    $('car'+(3-up)).innerHTML=carSVG(1-p,'CAR '+(3-up),'#8C5A2B');
+  }
+
+  /* ---------- strip chart ---------- */
+  var cv=$('cv'),c2=cv.getContext('2d'),CW=0,CH=0,DPR=1;
+  function resizeChart(){DPR=window.devicePixelRatio||1;CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);drawChart()}
+  function drawChart(){
+    var c=c2;if(!CW)return;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,CW,CH);
+    var L=34,R=12,T=14,B=26,w=CW-L-R,h=CH-T-B,i,v;
+    function X(p){return L+w*p}
+    function Y(s){return T+h*(1-s/MAXV)}
+    c.fillStyle='#F1E7CF';c.fillRect(0,0,CW,CH);
+    c.lineWidth=1;
+    for(i=0;i<=40;i++){c.strokeStyle=i%5===0?'#C7B488':'#E1D3AC';c.beginPath();c.moveTo(L+w*i/40,T);c.lineTo(L+w*i/40,T+h);c.stroke()}
+    c.font='11px JetBrains Mono, monospace';c.textBaseline='middle';c.textAlign='right';c.fillStyle='#5a4e2f';
+    for(v=0;v<=10;v+=1){c.strokeStyle=v%2===0?'#C7B488':'#E1D3AC';c.beginPath();c.moveTo(L,Y(v));c.lineTo(L+w,Y(v));c.stroke();if(v%2===0)c.fillText(v,L-6,Y(v))}
+    c.save();c.translate(10,T+h/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('MPH',0,0);c.restore();
+    /* stop zone */
+    c.fillStyle='rgba(255,180,0,.28)';c.fillRect(X(.95),T,X(1)-X(.95),h);
+    c.save();c.beginPath();c.rect(X(.95),T,X(1)-X(.95),h);c.clip();c.strokeStyle='rgba(180,120,0,.55)';c.lineWidth=1;
+    for(i=-h;i<(X(1)-X(.95));i+=7){c.beginPath();c.moveTo(X(.95)+i,T+h);c.lineTo(X(.95)+i+h,T);c.stroke()}
+    c.restore();
+    c.fillStyle='#7a5200';c.textAlign='center';c.font='700 10px JetBrains Mono, monospace';c.fillText('STOP',(X(.95)+X(1))/2,T+9);
+    /* labels */
+    c.font='11px JetBrains Mono, monospace';c.fillStyle='#5a4e2f';
+    c.textAlign='left';c.fillText('START',L,T+h+14);c.textAlign='center';c.fillStyle='#0f6b46';c.fillText('LOOP',X(.5),T+h+14);c.strokeStyle='rgba(15,107,70,.5)';c.setLineDash([3,4]);c.beginPath();c.moveTo(X(.5),T);c.lineTo(X(.5),T+h);c.stroke();c.setLineDash([]);
+    c.textAlign='right';c.fillStyle='#5a4e2f';c.fillText('PLATFORM',L+w,T+h+14);
+    /* band */
+    var wb=bandW(),N=80,pp;
+    c.beginPath();
+    for(i=0;i<=N;i++){pp=i/N;c.lineTo(X(pp),Y(Math.min(MAXV,targetSpeed(pp)+wb)))}
+    for(i=N;i>=0;i--){pp=i/N;c.lineTo(X(pp),Y(Math.max(0,targetSpeed(pp)-wb)))}
+    c.closePath();c.fillStyle='rgba(25,150,100,.26)';c.fill();c.strokeStyle='#14764f';c.lineWidth=2;c.stroke();
+    if(G.ev&&G.ev.grace){c.fillStyle='rgba(154,47,41,.12)';c.fillRect(L,T,w,h)}
+    /* trace */
+    c.lineWidth=3;c.lineCap='round';
+    for(i=1;i<G.trail.length;i++){var a=G.trail[i-1],b=G.trail[i];c.strokeStyle=b.ok?'#1B2430':'#B3261E';c.beginPath();c.moveTo(X(a.p),Y(a.v));c.lineTo(X(b.p),Y(b.v));c.stroke()}
+    /* pen */
+    var pr=Math.max(0,Math.min(1,G.p));
+    c.fillStyle='#C9A24B';c.strokeStyle='#1B2430';c.lineWidth=2;c.beginPath();c.arc(X(pr),Y(G.v),7,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle='#1B2430';c.beginPath();c.arc(X(pr),Y(G.v),2.2,0,Math.PI*2);c.fill();
+    if(save.easy&&G.phase==='run'){c.fillStyle='#14935f';c.beginPath();c.arc(X(pr),Y(targetSpeed(pr)),3.5,0,Math.PI*2);c.fill()}
+  }
+
+  /* ---------- lever ---------- */
+  var q=$('quad');
+  (function ticks(){var o='';for(var i=0;i<=10;i+=2){var top=20+(q.clientHeight-40||186)*(1-i/10);o+='<div class="tk" data-i="'+i+'"><em></em><span>'+i+'</span></div>'}$('ticks').innerHTML=o})();
+  function layTicks(){var H=q.clientHeight;Array.prototype.forEach.call($('ticks').children,function(n){var i=+n.getAttribute('data-i');var t=20+(H-40)*(1-i/10);n.style.top=t+'px';n.firstChild.style.top='0';n.lastChild.style.top='0'})}
+  function setLever(u){
+    if(G.t<G.lock&&G.phase==='run')return;
+    G.u=Math.max(0,Math.min(MAXV,Math.round(u*10)/10));drawLever();
+  }
+  function drawLever(){
+    var H=q.clientHeight,top=20+(H-40)*(1-G.u/MAXV);
+    $('knob').style.top=top+'px';$('knob').textContent=G.u.toFixed(1);
+    $('lnum').textContent='Lever '+G.u.toFixed(1)+' mph'+((G.t<G.lock&&G.phase==='run')?' (locked)':'');
+    q.setAttribute('aria-valuenow',G.u.toFixed(1));
+    var tk=$('gtick');
+    if(save.easy&&G.phase==='run'){tk.style.display='block';tk.style.top=(20+(H-40)*(1-targetSpeed(G.p)/MAXV)-1)+'px'}else tk.style.display='none';
+  }
+  function fromPointer(e){var r=q.getBoundingClientRect(),f=(e.clientY-r.top-20)/(r.height-40);setLever((1-Math.max(0,Math.min(1,f)))*MAXV)}
+  var drag=false;
+  q.addEventListener('pointerdown',function(e){drag=true;try{q.setPointerCapture(e.pointerId)}catch(x){}fromPointer(e);e.preventDefault()});
+  q.addEventListener('pointermove',function(e){if(drag)fromPointer(e)});
+  q.addEventListener('pointerup',function(){drag=false});
+  q.addEventListener('pointercancel',function(){drag=false});
+  function hold(btn,fn){
+    var timer=null;function stop(){if(timer){clearInterval(timer);timer=null}}
+    btn.addEventListener('pointerdown',function(e){fn();stop();timer=setInterval(fn,140);e.preventDefault()});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){btn.addEventListener(ev,stop)});
+  }
+  hold($('b-up'),function(){setLever(G.u+0.5)});
+  hold($('b-dn'),function(){setLever(G.u-0.5)});
+
+  document.addEventListener('keydown',function(e){
+    var tag=(e.target&&e.target.tagName)||'';
+    if(tag==='INPUT'&&e.target.type==='text')return;
+    var k=e.key;
+    if(G.screen==='play'){
+      if(k==='ArrowUp'||k==='w'||k==='W'){setLever(G.u+0.5);e.preventDefault()}
+      else if(k==='ArrowDown'||k==='s'||k==='S'){setLever(G.u-0.5);e.preventDefault()}
+      else if(k===' '){e.preventDefault();emergencyStop()}
+      else if(k==='Enter'&&G.phase==='ready'){e.preventDefault();startTrip()}
+    }
+  });
+
+  /* ---------- flow ---------- */
+  function openOnly(id){['ov-start','ov-check','ov-help','ov-end','ov-report'].forEach(function(x){show(x,x===id)})}
+  function resetTrip(){
+    G.p=0;G.v=0;G.u=0;G.t=0;G.lock=0;G.estop=false;G.inT=0;G.totT=0;G.trail=[];G.late=false;G.overrun=false;G.shortMsg=false;G.estopAt=-99;G.comfort=100;G.streak=0;G.bestStreak=0;G.clack=0;G.prevV=0;
+    G.ev=TRIPS[G.trip].event?{name:TRIPS[G.trip].event,state:'armed',grace:false,t0:0,t1:0,t2:0}:null;
+    G.phase='ready';stopHum();
+    $('tname').textContent='Trip '+(G.trip+1)+' of 3';
+    $('starsline').textContent=starTxt(save.stars[G.trip]);
+    $('b-go').hidden=false;
+    $('l-zone').className='lamp';$('l-brake').className='lamp on';
+    $('chint').textContent='Press Dispatch, then raise the lever slowly to follow the green path.';
+    meters();skyFor();
+    radio('Car operator','Car '+upCar()+' to hoist: doors closed, '+TRIPS[G.trip].riders+' riders seated. Ready when you are.',false);
+    drawLever();drawGauge();drawPano();drawChart();
+  }
+  function startShift(from){G.trip=from;G.screen='play';openOnly('');resetTrip()}
+  function startTrip(){
+    if(G.phase!=='ready')return;
+    G.phase='run';$('b-go').hidden=true;ping();startHum();
+    $('chint').textContent='Ease the lever up. Smooth is safe.';
+    last=performance.now();
+  }
+  function emergencyStop(){
+    if(G.phase!=='run'||G.estop)return;
+    G.estop=true;G.estopAt=G.t;G.u=0;G.lock=G.t+2.2;thunk();shake();drawLever();
+    $('l-brake').className='lamp warn';$('chint').textContent='Emergency stop. Stopping is always safe.';
+  }
+  $('b-stop').addEventListener('click',emergencyStop);
+  $('b-go').addEventListener('click',startTrip);
+
+  function meters(){
+    var c=Math.round(G.comfort);
+    $('comf-i').style.width=c+'%';$('comf-i').style.background=c>=70?'#19C37D':(c>=40?'#FFB400':'#FF6B5E');
+    $('comf-v').textContent=c>=80?'Smooth':(c>=50?'A little bumpy':'Rough');
+    $('m-comf').setAttribute('aria-valuenow',c);
+    var pct=G.totT>0?Math.round(G.inT/G.totT*100):0;
+    $('path-i').style.width=pct+'%';$('path-v').textContent=pct+'%';$('m-path').setAttribute('aria-valuenow',pct);
+  }
+
+  /* ---------- update ---------- */
+  var last=0;
+  function update(dt){
+    G.t+=dt;var ev=G.ev;
+    var tgt=G.estop?0:G.u,prev=G.v;
+    if(G.estop){G.v=Math.max(0,G.v-7*dt)}
+    else{var mx=tgt>G.v?1.3:2.2,ac=Math.max(-mx,Math.min(mx,(tgt-G.v)/0.9));G.v+=ac*dt;if(tgt===0&&G.v<0.05)G.v=0}
+    if(G.v<0.001)G.v=0;
+    G.p+=G.v*K*dt/100;
+    /* comfort */
+    var a=(G.v-prev)/dt;
+    if(!G.estop&&G.phase==='run'&&!(ev&&ev.grace)){
+      if(a>1.0)G.comfort-=(a-1.0)*25*dt;else if(a<-1.7)G.comfort-=(-a-1.7)*25*dt;
+      G.comfort=Math.max(0,Math.min(100,G.comfort));
+    }
+    /* clack + hum */
+    G.clack+=G.v*dt;if(G.clack>1.5&&G.v>0.5){G.clack=0;beep(150,.03,'square',.015)}
+    setHum(G.v);
+    if(G.estop&&G.v<=0.05&&G.t>G.estopAt+0.6){G.estop=false;$('l-brake').className='lamp on'}
+    /* events */
+    if(ev){
+      if(ev.name==='hold'){
+        if(ev.state==='armed'&&G.p>=0.45){ev.state='call';ev.t0=G.t;ev.grace=true;radio('Car operator','Car '+upCar()+' to hoist: hold please, I need a moment. Slow to a stop.',true);alarm()}
+        else if(ev.state==='call'){
+          if(G.v<=0.4){ev.state='holding';ev.t1=G.t;if(G.t-ev.t0>5)G.late=true;radio('Car operator','Holding. Thank you. Stand by.',false);$('l-radio').className='lamp warn'}
+          else if(G.t-ev.t0>5&&!ev.lateMark){ev.lateMark=true;G.late=true;toast('Late response',true)}
+          if(G.t-ev.t0>8&&!G.estop){G.estop=true;G.estopAt=G.t;G.u=0;G.lock=G.t+2;thunk();shake();radio('Safety system','Safety brake applied because the hold call was not answered.',true)}
+        }else if(ev.state==='holding'){if(G.t-ev.t1>3){ev.state='clear';ev.t2=G.t;radio('Car operator','All clear. Resume when ready.',false);chime();$('l-radio').className='lamp on'}}
+        else if(ev.state==='clear'){if(G.t-ev.t2>4){ev.state='done';ev.grace=false;$('l-radio').className='lamp'}}
+      }else if(ev.name==='obstruction'){
+        if(ev.state==='armed'&&G.p>=0.30){ev.state='call';ev.t0=G.t;ev.grace=true;radio('Upper station','Obstruction on the track! Emergency stop now!',true);alarm()}
+        else if(ev.state==='call'){
+          if(G.estop&&G.estopAt>=ev.t0){ev.state='holding';ev.t1=G.t;if(G.estopAt-ev.t0>2.5)G.late=true;radio('Upper station','Copy, you are stopped. Checking the track.',false);$('l-radio').className='lamp warn';toast(G.late?'Stopped (a bit late)':'Quick stop!',G.late)}
+          else if(G.t-ev.t0>2.5){G.late=true;G.estop=true;G.estopAt=G.t;G.u=0;G.lock=G.t+2;thunk();shake();radio('Safety system','Safety brake applied. Next time, press STOP right away.',true)}
+        }else if(ev.state==='holding'){
+          if(G.v<=0.05&&G.t-ev.t1>3){ev.state='clear';ev.t2=G.t;radio('Upper station','Track is clear. Resume when ready.',false);chime();$('l-radio').className='lamp on'}
+        }else if(ev.state==='clear'){if(G.t-ev.t2>4){ev.state='done';ev.grace=false;$('l-radio').className='lamp'}}
+      }
+    }
+    /* scoring */
+    var scoring=!G.estop&&!(ev&&ev.grace)&&G.t>=G.lock&&G.p<0.95;
+    var ok=Math.abs(G.v-targetSpeed(G.p))<=bandW();
+    if(scoring&&(G.v>0||G.p>0.01)){
+      G.totT+=dt;
+      if(ok){G.inT+=dt;var before=G.streak;G.streak+=dt;if(G.streak>G.bestStreak)G.bestStreak=G.streak;
+        [5,10,20].forEach(function(m){if(before<m&&G.streak>=m){toast('On the path '+m+' s!',false);beep(660+m*8,.1,'sine',.05)}})}
+      else G.streak=0;
+    }
+    G.trail.push({p:G.p,v:G.v,ok:ok||!scoring});if(G.trail.length>2400)G.trail.shift();
+    $('l-zone').className='lamp'+(G.p>=0.95?' warn':'');
+    /* end of track */
+    if(G.p>=1){G.p=1;finishTrip('overrun');return}
+    if(G.p>=0.93&&G.v<=0.15&&(!ev||ev.state==='done'||ev.state==='armed')){
+      if(G.p>=0.95)finishTrip('ok');
+      else if(!G.shortMsg){G.shortMsg=true;radio('Platform','A little farther, please. Creep up to the stop zone.',false)}
+    }
+  }
+
+  function finishTrip(kind){
+    G.phase='end';G.kind=kind;stopHum();
+    var pct=G.totT>0?G.inT/G.totT:0,n=0,msg='',ev=G.ev;
+    if(kind==='overrun'){
+      n=0;G.overrun=true;thunk();alarm();shake();
+      msg='The car reached the end of the track too fast. The safety brake stopped it. Start slowing down earlier next time.';
+    }else{
+      n=1;if(pct>=0.75)n++;if(!G.late&&G.comfort>=70&&pct>=0.6)n++;chime();
+      if(G.late)msg='You arrived safely, but a radio call was answered late. Quick, calm responses protect everyone.';
+      else if(n===3)msg='Smooth and safe. The riders barely noticed the trip.';
+      else if(G.comfort<70)msg='You arrived safely. Moving the lever more gently keeps the riders comfortable.';
+      else msg='You arrived safely. Try to stay inside the green path for a smoother ride.';
+    }
+    save.stars[G.trip]=Math.max(save.stars[G.trip],n);
+    save.next=Math.min(2,G.trip+(kind==='overrun'?0:1));persist();
+    $('end-small').textContent='Trip '+(G.trip+1)+' report';
+    $('t-end').textContent=kind==='overrun'?'Safety brake tripped':'Trip complete';
+    $('end-stars').textContent=starTxt(n);
+    $('end-msg').textContent=msg;
+    $('end-stat').innerHTML='<span>On the path: <b>'+Math.round(pct*100)+'%</b></span><span>Comfort: <b>'+Math.round(G.comfort)+'</b></span><span>Best streak: <b>'+Math.round(G.bestStreak)+' s</b></span><span>Radio calls: <b>'+(ev?(G.late?'late':'on time'):'none')+'</b></span>';
+    var learn=['Why two cars? They balance each other on the cable. When one goes up, the other comes down, so the motors only move the difference in weight.','Stopping first and asking questions later is the safe choice.','Slow, steady stops matter most when something is in the way.'][G.trip];
+    $('end-learn').textContent=learn;
+    $('b-next').textContent=(G.trip>=2&&kind!=='overrun')?'See my shift report':'Next trip';
+    $('b-next').hidden=(kind==='overrun');
+    $('starsline').textContent=starTxt(save.stars[G.trip]);
+    drawChart();meters();
+    setTimeout(function(){openOnly('ov-end')},kind==='overrun'?500:800);
+  }
+  $('b-next').addEventListener('click',function(){if(G.trip>=2){report();return}startShift(G.trip+1)});
+  $('b-retry').addEventListener('click',function(){startShift(G.trip)});
+  function report(){
+    var total=save.stars[0]+save.stars[1]+save.stars[2];
+    $('rep-stars').textContent=total+' / 9 \u2605';
+    $('rep-msg').textContent=total>=8?'Top crew. The riders are in safe hands.':total>=5?'Solid shift. Go for the full stars next time.':'You finished the shift. Practice the smooth start and the early slow down.';
+    var f=FACTS.slice();f.sort(function(){return Math.random()-.5});
+    $('rep-facts').innerHTML='';f.slice(0,3).forEach(function(t){var li=document.createElement('li');li.textContent=t;$('rep-facts').appendChild(li)});
+    openOnly('ov-report');
+  }
+  $('b-again').addEventListener('click',function(){save.stars=[0,0,0];save.next=0;persist();toStart()});
+
+  /* ---------- checklist ---------- */
+  function buildCheck(){
+    checkStep=0;$('chk-n').textContent=1;$('chk-msg').textContent='Hint: start with what you can see.';
+    var box=$('chk');box.innerHTML='';
+    [2,0,1].forEach(function(idx){
+      var b=document.createElement('button');b.type='button';b.textContent=CHK[idx];
+      b.addEventListener('click',function(){
+        if(b.classList.contains('done'))return;
+        if(idx===checkStep){
+          b.classList.add('done');checkStep++;ping();
+          if(checkStep>=3){$('chk-msg').textContent='Checks complete.';chime();setTimeout(function(){startShift(G.trip)},500)}
+          else{$('chk-n').textContent=checkStep+1;$('chk-msg').textContent=['','Next, make sure you can talk to the crew.','Last, make sure the car can stop.'][checkStep]}
+        }else{
+          b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');beep(180,.2,'square',.05);
+          $('chk-msg').textContent=['Try again: first confirm where the cars are.','Try again: the radio check comes second.','Try again: brakes are last.'][checkStep];
+        }
+      });
+      box.appendChild(b);
+    });
+  }
+  function toStart(){
+    G.screen='start';G.phase='idle';stopHum();
+    var sum=save.stars[0]+save.stars[1]+save.stars[2];
+    $('b-cont').hidden=!(sum>0&&sum<9&&save.stars.indexOf(0)>-1);
+    $('b-easy').textContent='Easy mode: '+(save.easy?'on':'off');$('b-easy').setAttribute('aria-pressed',save.easy?'true':'false');
+    openOnly('ov-start');
+  }
+  $('b-new').addEventListener('click',function(){ac();save.stars=[0,0,0];save.next=0;persist();G.trip=0;buildCheck();openOnly('ov-check')});
+  $('b-cont').addEventListener('click',function(){ac();G.trip=save.next;startShift(G.trip)});
+  $('b-easy').addEventListener('click',function(){save.easy=!save.easy;persist();$('b-easy').textContent='Easy mode: '+(save.easy?'on':'off');$('b-easy').setAttribute('aria-pressed',save.easy?'true':'false');drawChart()});
+
+  /* ---------- header buttons ---------- */
+  $('b-help').addEventListener('click',function(){openOnly('ov-help')});
+  $('b-help-x').addEventListener('click',function(){if(G.screen==='start')openOnly('ov-start');else openOnly('')});
+  $('b-listen').addEventListener('click',function(){speak($('start-why').textContent+' Finish the warm-up checks, press Dispatch, raise the lever to follow the green path, and stop inside the stop zone.')});
+  function syncToggles(){
+    $('b-sound').textContent='Sound: '+(save.sound?'on':'off');$('b-sound').setAttribute('aria-pressed',save.sound?'true':'false');
+    $('b-voice').textContent='Radio voice: '+(save.voice?'on':'off');$('b-voice').setAttribute('aria-pressed',save.voice?'true':'false');
+  }
+  $('b-sound').addEventListener('click',function(){save.sound=!save.sound;persist();syncToggles();if(save.sound)ping();else stopHum()});
+  $('b-voice').addEventListener('click',function(){save.voice=!save.voice;persist();syncToggles();if(!save.voice){try{window.speechSynthesis.cancel()}catch(e){}}});
+
+  /* ---------- photo ---------- */
+  var img=$('photo');
+  img.addEventListener('load',function(){img.hidden=false;$('ph-empty').hidden=true});
+  img.addEventListener('error',function(){img.hidden=true;$('ph-empty').hidden=false});
+  if(img.complete&&img.naturalWidth){img.hidden=false;$('ph-empty').hidden=true}
+  $('file').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;img.src=URL.createObjectURL(f)});
+  $('caption').value=save.caption||'';
+  $('caption').addEventListener('input',function(){save.caption=$('caption').value;persist()});
+
+  /* ---------- loop ---------- */
+  var tick=0;
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000||0);last=now;
+    if(G.phase==='run'&&!document.hidden)update(dt);
+    if(G.phase==='run'||G.phase==='ready'){drawGauge();drawPano();drawChart();drawLever();if((tick++%6)===0)meters()}
+    requestAnimationFrame(frame);
+  }
+  function relayout(){resizeChart();buildPano();layTicks();skyFor();drawPano();drawLever()}
+  window.addEventListener('resize',relayout);
+  window.InclineDebug={G:G,targetSpeed:targetSpeed,setLever:setLever,start:startTrip,estop:emergencyStop,save:save};
+
+  syncToggles();toStart();
+  relayout();resetTrip();G.screen='start';openOnly('ov-start');
+  var sum0=save.stars[0]+save.stars[1]+save.stars[2];$('b-cont').hidden=!(sum0>0&&sum0<9&&save.stars.indexOf(0)>-1);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){relayout()});
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
