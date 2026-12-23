@@ -39,3 +39,26 @@ body{touch-action:manipulation}
 .pixelBtn:disabled{opacity:.55;filter:grayscale(.7);cursor:not-allowed;transform:none}
 .lockedNote{background:#fff4c2;color:#171d3c}
 .lockedNote .pixelBtn{margin-top:6px;display:inline-block}
+#choices{max-width:min(94vw,540px);background:#192649;color:#fff4d5;border:5px solid #ffc96c;text-align:center;box-shadow:0 10px #080f24}
+#choices::backdrop{background:#091431ad}
+#choices button{margin:6px;min-height:44px}
+#choices h2{margin:5px 0 15px}
+#prompt{pointer-events:none;background:#132443ee;color:#fff4ce}
+#bagPanel{background:#55302b;border-color:#ffc46a}
+#bagContents{background:#fff1ce;color:#39242e;padding:14px}
+#bagContents .clueCard{background:#fff1ce;color:#39242e;border-color:#b68254}
+.stamp{animation:stamp .32s ease-out}
+@keyframes stamp{from{transform:rotate(-25deg) scale(1.7);opacity:.2}}
+#toast{z-index:40}
+@media(max-width:700px){header{flex-wrap:wrap}header p{max-width:100%}.hud{justify-content:center}#toast{font-size:12px;width:90%}}
+#shopBtn{color:#ffdc6b;background:#784227}
+#quiz{width:min(94vw,465px);max-height:95dvh;overflow:auto;text-align:center;border:9px solid;border-image:repeating-linear-gradient(45deg,#b62642 0 10px,#fff 10px 20px) 9;background:#fff3d4;color:#322238;padding:16px;font:bold 18px/1.35 system-ui}
+#quiz::backdrop{background:#091431de}
+#roomName{color:#9e2241}
+#story,#feedback{margin:10px 0}
+#feedback{font-size:16px;color:#115448;min-height:44px}
+#sum{background:#392543;color:white;padding:8px;font:bold clamp(21px,6vw,32px) monospace}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 auto 14px;max-width:330px}
+#pad button{font-size:19px;min-height:46px;touch-action:manipulation}
+#pad button:last-child{background:#12664b}
+@media(max-height:520px) and (min-width:620px){#quiz{width:95vw;padding-right:47%;min-height:275px}#pad{position:absolute;right:3%;top:12px;width:43%}}

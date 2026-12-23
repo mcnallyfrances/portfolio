@@ -1,7 +1,7 @@
 (() => {
 const c=document.getElementById("game"),x=c.getContext("2d"); x.imageSmoothingEnabled=false;
 const W=c.width,H=c.height,T=32;
-const VW=1560; // the outdoor village is wider than one screen: the elf break area is on the right
+const VW=1930; // the outdoor village is wider than one screen: the elf break area is on the right
 const $=s=>document.querySelector(s);
 const SAVE_KEY="northpole-detective-save-v1";
 const state={started:false,clues:[],cleared:new Set(),highlighter:false,dialogue:false,final:false,scene:"village"};
@@ -24,6 +24,7 @@ const clues=[
  {id:"hair",name:"Yellow Hair",detail:"A strand of yellow hair was found near the lockers.",at:"Lockers",scene:"Lockers",x:860,y:440}
 ];
 const buildings=[
+ {name:"Christmas Kitchen",x:1600,y:78,w:240,h:170,roof:"#b83257",body:"#914528",doorX:1703,enter:true},
  {name:"Bedchamber",x:70,y:65,w:210,h:145,roof:"#d44b56",body:"#9a552f",doorX:160,enter:true},
  {name:"Santa's Workshop",x:340,y:45,w:280,h:175,roof:"#d83b46",body:"#8a4a2c",doorX:465,enter:true},
  {name:"Stable",x:680,y:65,w:210,h:145,roof:"#6a3f27",body:"#a36538",doorX:775,enter:true},
@@ -51,6 +52,7 @@ const ball={x:court.x+court.w/2,y:court.y+court.h/2+20,vx:0,vy:0};
 // ---------- scenes ----------
 const EXIT={x:430,y:522,w:100,h:18};
 const interiors={
+ "Christmas Kitchen":{wall:"#853748",trim:"#58c96d",draw:drawKitchen,solids:[{x:38,y:150,w:695,h:106},{x:40,y:343,w:185,h:97},{x:732,y:343,w:186,h:97}]},
  Stable:{wall:"#7a4a2c",trim:"#ef4f5f",solids:[{x:110,y:330,w:96,h:40},{x:330,y:430,w:96,h:40},{x:560,y:250,w:70,h:36},trap],draw:drawStableRoom},
  Library:{wall:"#5b2f3d",trim:"#58c96d",solids:[{x:240,y:330,w:150,h:48},{x:570,y:330,w:150,h:48}],draw:drawLibraryRoom},
  Bedchamber:{wall:"#3c2f5e",trim:"#f6db54",solids:bedSolids(),draw:drawBedRoom},
@@ -71,7 +73,7 @@ const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function blocked(px,py){const f=feet(px,py);return solids().some(s=>hit(f,s))}
 const worldW=()=>state.scene==="village"?VW:W;
 
-function enterBuilding(b){
+function openRoom(b){
  state.scene=b.name;state.returnTo={x:b.doorX+17,y:b.y+b.h+12};
  player.x=480;player.y=488;pivot.x=450;pivot.y=500;
  toast(`Inside ${b.name.startsWith("Santa")?"":"the "}${b.name}. Gingerbread tiles: no more floating!`);
@@ -97,9 +99,14 @@ function drawSky(){
 }
 function drawGround(){rect(0,150,VW,H-150,"#dff4ff"); for(let i=0;i<16;i++){rect(445+i*8,220+i*14,18,18,i%3===0?"#e94458":i%3===1?"#5ecf76":"#f6db54")}}
 function drawBuilding(b){
+ if(b.name===kitchen){
+ rect(1780,55,26,60,"#92382f");rect(1776,52,34,8,"white");
+ for(let i=0;i<5;i++){let p=(now()/55+i*10)%50;x.globalAlpha=.6-p/90;dot(1793+Math.sin(p/10)*7,51-p,5+p/6,cream)}x.globalAlpha=1
+ }
  rect(b.x,b.y+35,b.w,b.h-35,b.body); rect(b.x-8,b.y+25,b.w+16,18,"#fff");
  x.fillStyle=b.roof;x.beginPath();x.moveTo(b.x-15,b.y+40);x.lineTo(b.x+b.w/2,b.y-10);x.lineTo(b.x+b.w+15,b.y+40);x.fill();
  drawIcicles(b);
+ for(let j=8;j<b.w;j+=16)dot(b.x+j,b.y+36,3+Math.sin(now()/420+j),j%32===8?gold:"#ffc7cd");
  for(let i=0;i<4;i++){rect(b.x+20+i*48,b.y+70,25,28,"#ffd85c");rect(b.x+22+i*48,b.y+72,9,24,"#ff9f43")}
  rect(b.doorX,b.y+b.h-48,34,48,"#4a2d2b"); txt(b.name,b.x+b.w/2,b.y+58,12,"#fff6b7","center");
  if(b.enter){rect(b.doorX+25,b.y+b.h-26,4,4,"#ffd85c")}
@@ -126,8 +133,9 @@ function drawTree(t={x:480,y:350,s:1}){
  for(let i=0;i<20;i++){let a=i*.9,r=(15+(i%5)*15)*k;rect(cx+Math.cos(a)*r-3,cy-55*k+Math.sin(a)*r*.8,Math.max(4,7*k),Math.max(4,7*k),i%2?"#ffdd55":"#f04d68")}
  // snow resting on the branches
  for(let i=0;i<4;i++)rect(cx+(-60-i*12)*k,cy+(-38+i*35)*k,(120+i*24)*k,3,"#f4fbff");
+ if(k===1)trimTree(cx,cy);
 }
-function drawElf(px,py,col="#2fa65d",hat="#e53e51"){rect(px-8,py-12,16,20,col);rect(px-6,py-22,12,12,"#f2b78c");x.fillStyle=hat;x.beginPath();x.moveTo(px-9,py-20);x.lineTo(px,py-34);x.lineTo(px+9,py-20);x.fill();rect(px-8,py+8,6,9,"#4b2b32");rect(px+2,py+8,6,9,"#4b2b32")}
+function drawElf(px,py,col="#2fa65d",hat="#e53e51"){rect(px-8,py-12,16,20,col);rect(px-6,py-22,12,12,"#f2b78c");x.fillStyle=hat;x.beginPath();x.moveTo(px-9,py-20);x.lineTo(px,py-34);x.lineTo(px+9,py-20);x.fill();rect(px-8,py-22,16,3,"#78422a");rect(px-4,py-18,2,3,ink);rect(px+3,py-18,2,3,ink);dot(px,py-34,3,gold);dot(px+11,py-9+Math.sin(now()/200)*4,4,"#fac095");rect(px-8,py+8,6,9,"#4b2b32");rect(px+2,py+8,6,9,"#4b2b32")}
 function drawSanta(){rect(santa.x-12,santa.y-12,24,28,"#d83b46");rect(santa.x-9,santa.y-25,18,15,"#f0b58d");rect(santa.x-11,santa.y-10,22,7,"#fff");txt("SANTA",santa.x,santa.y-32,10,"#fff","center")}
 function drawPlayer(){
  let bob=floating()?Math.sin(now()/180)*1.5-3:0,px=player.x,py=player.y+bob;
@@ -135,11 +143,36 @@ function drawPlayer(){
  x.fillStyle="#fff";x.beginPath();x.arc(px,py,13,0,7);x.fill();x.beginPath();x.arc(px,py-20,10,0,7);x.fill();
  rect(px-11,py-7,22,22,"#c49b73");rect(px-13,py-31,26,5,"#b9916c");rect(px-8,py-40,16,10,"#b9916c");
  rect(px-13,py-14,26,4,"#e8434e");rect(px-5,py-14,5,4,"#fff");rect(px+4,py-14,5,4,"#47a968");
- rect(px-10,py+12,8,8,"#49342c");rect(px+2,py+12,8,8,"#49342c");
+ const stride=moving>now()?Math.sin(now()/65)*3:0;
+ rect(px-10,py+12+stride,8,8,"#49342c");rect(px+2,py+12-stride,8,8,"#49342c");
+ rect(px-9,py-35,18,4,ink);rect(px+6,py-38,5,5,berry);
+ for(let j of [-1,1]){rect(px+4*j-1,py-25,3,now()%3000<150?1:4,ink);rect(px+j*7-2,py-19,4,3,"#ff9ea0")}
+ rect(px,py-21,8,3,"#ee7027");rect(px-18,py+1,13,12,"#874821");rect(px-14,py-4,4,10,gold);
+ rect(px-11,py-13,5,15,berry);rect(px-11,py-6,5,3,pine);dot(px+2,py,2,ink);dot(px+2,py+7,2,ink);
  x.strokeStyle="#342c2b";x.lineWidth=3;x.beginPath();x.arc(px+17,py-12,7,0,7);x.stroke();x.beginPath();x.moveTo(px+22,py-7);x.lineTo(px+29,py);x.stroke()
 }
+
 function drawPivot(){
- let py=pivot.y+(floating()?Math.sin(now()/120)*1.2-3:0);x.fillStyle="#d8a66e";x.beginPath();x.arc(pivot.x,py,10,0,7);x.fill();x.beginPath();x.arc(pivot.x+8,py-8,8,0,7);x.fill();rect(pivot.x-8,py+6,4,8,"#9d724e");rect(pivot.x+5,py+6,4,8,"#9d724e");rect(pivot.x+2,py-1,14,3,"#d53b4f");txt("🔔",pivot.x+7,py+3,9,"#ffe65d","center");
+ let a=pivot.x,b=pivot.y+(floating()?-3:0)+Math.sin(now()/100)*1.5;
+ if(now()<joy)b-=Math.abs(Math.sin(now()/120))*12;
+ if(now()<feed)b+=4;
+ const fur="#ecae60",dark="#ae632e";
+ dot(a-15,b-5+Math.sin(now()/75)*5,6,fur);
+ for(let j of [-7,6]){rect(a+j-3,b+4,7,10,dark);rect(a+j-3,b+10,7,4,fur)}
+ dot(a,b,11,fur);rect(a-3,b,22,5,berry);dot(a+8,b+5,4,gold);
+ for(let j of [-1,1]){dot(a+8+j*12,b-9,7,dark);dot(a+8+j*13,b-5,6,dark)}
+ dot(a+8,b-11,13,fur);
+ for(let i=0;i<5;i++)dot(a-1+i*4.5,b-19-Math.sin(i*.8)*3,5,"#ffd48a");
+ for(let j of [-1,1]){dot(a+8+j*6,b-11,3,ink);dot(a+9+j*6,b-12,1,"white")}
+ dot(a+8,b-5,7,cream);dot(a+8,b-7,3,ink);rect(a+6,b-2,4,4,"#f47989");
+ if(fetchUntil>now())txt("✦",a+12,b+3,18,gold,"center");
+ if(now()<joy){spark(a,b-20)}
+ if(now()<feed){
+ if(treat==="Doggy donut"){dot(a+10,b+3,8,"#ffa1bc");dot(a+10,b+3,3,dark)}
+ else dot(a+10,b+3,5,"#965728");
+ txt("♥ ♥ ♥",a,b-32-(now()%700)/40,17,berry,"center")
+ }
+ if(trapSeen()){rect(a+12,b+6,11,5,fur);label("Woof!",a,b-39)}
 }
 function pivotFree(px,py){const f={x:px-8,y:py+4,w:16,h:10};return !solids().some(s=>hit(f,s))}
 function updatePivot(){
@@ -321,13 +354,14 @@ function drawWorkshopRoom(){
  txt("Explore, then use the EXIT mat to go back outside.",480,216,10,"#fff6b7","center");
 }
 
-function draw(){
+function paintWorld(){
  if(state.scene==="village"){
-  drawSky();drawGround();drawBreakArea();buildings.forEach(drawBuilding);
+  drawSky();drawGround();
+ tracks.forEach(({a,b,t},i)=>{if(now()-t<3500)rect(a+(i%2?4:-6),b+17,5,7,"#a3c6df")});drawBreakArea();label("Kitchen →",813,492);label("Kitchen →",1430,490);buildings.forEach(drawBuilding);
   for(let i=0;i<7;i++){txt("∞",300+i*55,485,22,"#9a572e")}
   // draw trees, hoops, people, Pivot and the ball in depth order so walking behind a tree looks right
   const items=[...trees.map(t=>({y:t.y+70*t.s,d:()=>drawTree(t)})),...hoops.map(h=>({y:court.y+court.h/2+20,d:()=>drawHoop(h)})),
-   {y:ball.y,d:drawBall},{y:npc.y+17,d:()=>{drawElf(npc.x,npc.y);txt("Cupcake",npc.x,npc.y-38,10,"#fff","center")}},{y:santa.y+16,d:drawSanta},
+   {y:ball.y,d:drawBall},{y:npc.y+17,d:()=>{drawElf(npc.x,npc.y);label("Cupcake",npc.x,npc.y-46)}},{y:santa.y+16,d:drawSanta},
    {y:player.y+20,d:drawPlayer},{y:pivot.y+14,d:drawPivot}];
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());
   drawClues();
@@ -337,10 +371,18 @@ function draw(){
 }
 
 // ---------- update / input ----------
+function draw(){
+ paintWorld();
+ if(state.final)for(let i=0;i<70;i++)rect(cam.x+i*73%W,cam.y+(now()/6+i*109)%H,5,9,[berry,gold,"#8cffb6"][i%3])
+}
 function nearClue(){return clues.find(q=>q.scene===state.scene&&!state.clues.includes(q.id)&&dist(q.x,q.y)<48)}
 function setPrompt(t){let p=$("#prompt");p.textContent=t;p.style.display=t?"block":"none"}
 let lastBark=0;
 function move(dx,dy){
+ moving=now()+95;
+ if(state.scene==="village"&&(!tracks.length||dist(tracks.at(-1).a,tracks.at(-1).b)>18)){
+ tracks.push({a:player.x,b:player.y,t:now()});if(tracks.length>18)tracks.shift()
+ }
  const b=bounds(),l=Math.hypot(dx,dy),sx=dx/l*player.speed,sy=dy/l*player.speed;
  const stuck=blocked(player.x,player.y); // never trap the detective inside an obstacle
  let nx=Math.max(b.x1,Math.min(b.x2,player.x+sx));if(stuck||!blocked(nx,player.y))player.x=nx;else bumped();
@@ -387,7 +429,11 @@ function tapWorld(e){
 }
 c.addEventListener("pointerdown",e=>{
  e.preventDefault();if(state.dialogue||anyModal())return;
- const p=tapWorld(e);let tx=p.x,ty=p.y-14,act=false,extra=[];
+ const p=tapWorld(e);
+ if(state.scene===kitchen){
+ const target=stations.find(([a,b])=>Math.abs(p.x-a)<94&&p.y<b+24&&p.y>b-205);
+ if(target){let [a,b]=target;walkTarget={path:findPath(a,b),stuck:0,act:true,x:a,y:b};return}
+ }let tx=p.x,ty=p.y-14,act=false,extra=[];
  // tapping a clue, Cupcake or Santa walks there and acts on arrival
  const spots=clues.filter(q=>q.scene===state.scene&&!state.clues.includes(q.id)).map(q=>({x:q.x,y:q.y+10}));
  if(state.scene==="village")spots.push({x:npc.x,y:npc.y+34},{x:santa.x,y:santa.y+34});
@@ -399,6 +445,7 @@ c.addEventListener("pointerdown",e=>{
  walkTarget={path:findPath(tx,ty).concat(extra),stuck:0,act,x:tx,y:ty};
 });
 function update(){
+ for(const id of ["#mapBtn","#bagBtn","#chartBtn","#shopBtn"])$(id).disabled=state.dialogue||anyModal()||state.final;
  if(!state.dialogue&&!anyModal()){
   let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   if(dx||dy){walkTarget=null;move(dx,dy)}
@@ -414,13 +461,19 @@ function update(){
  if(!p){let q=nearClue();if(q)p=`SPACE: Inspect sparkling clue — ${q.at}`}
  if(!p&&stallAt()>=0)p=`SPACE: Listen to ${reindeer[stallAt()]}'s collar`;
  if(!p&&state.scene!=="village"&&player.y>H-70&&Math.abs(player.x-480)<80)p="▼ Walk onto the mat to go outside";
+ if(state.scene===kitchen&&player.y<=470){
+ let i=station();
+ let step=({dough:"Cut shapes",cut:"Decorate",iced:"Open microwave",open:"Place on sparkles",ready:"Take treats",baking:"Baking…",flying:"Watch!"})[stage]||"Choose recipe";
+ if(i>=0)p="ACT • "+(i===0&&!["open","iced","ready","baking","flying"].includes(stage)||i===1&&stage==="open"||i===2&&stage==="ready"?step:stations[i][2]);
+ if(!p)p=step;
+ }
  setPrompt(p);
  const z=zoom(),ww=worldW();cam.x=Math.max(0,Math.min(ww-W/z,player.x-W/z/2));cam.y=z>1?Math.max(0,Math.min(H-H/z,player.y-H/z/2)):0;
  x.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);draw();
  if(walkTarget){x.globalAlpha=.6;x.strokeStyle="#ffe75d";x.lineWidth=2;x.beginPath();x.arc(walkTarget.x,walkTarget.y+14,8,0,7);x.stroke();x.globalAlpha=1}
  x.setTransform(1,0,0,1,0,0);requestAnimationFrame(update)
 }
-function anyModal(){return !$("#bagPanel").classList.contains("hidden")||!$("#chartPanel").classList.contains("hidden")||!$("#evidencePanel").classList.contains("hidden")||!$("#endingPanel").classList.contains("hidden")}
+function anyModal(){return quiz.open|| $("#choices").open|| !$("#bagPanel").classList.contains("hidden")||!$("#chartPanel").classList.contains("hidden")||!$("#evidencePanel").classList.contains("hidden")||!$("#endingPanel").classList.contains("hidden")}
 const intro=[
  ["Cupcake Jingles","Detective! Someone stole our energy cookies. Without them, the elves are falling behind!"],
  ["Detective","Tell me everything you know."],
@@ -434,6 +487,7 @@ function startedMission(){$("#mission").textContent="Search inside the buildings
 function action(){
  if(state.dialogue){$("#nextDialogue").click();return}
  if(anyModal())return;
+ if(state.scene===kitchen&&station()>=0){cook(station());return}
  if(state.scene==="village"){
   if(dist(npc.x,npc.y)<55&&!state.started){dialogue(intro,()=>{state.started=true;startedMission();toast("Mystery started! Look for sparkles ✦ over the doors");save()});return}
   if(dist(santa.x,santa.y)<60&&state.clues.length===4){showEvidence();return}
@@ -447,17 +501,18 @@ function collect(q){
 }
 const innocentsCleared=()=>[0,1,2,3].filter(k=>state.cleared.has(k)).length;
 function missionAfterClue(){$("#mission").textContent=state.clues.length<4?"Open the chart and clear suspects who don't match. Then find the next clue.":innocentsCleared()<4?"All clues found! Use the highlighter to clear the four other elves, then see Santa.":"Chart complete! Take the evidence to Santa."}
-function finishCollect(q){
+function finishCollect(q){joy=now()+1200;fetchUntil=joy;chime();
  state.clues.push(q.id);toast(`CLUE FOUND: ${q.name}`);$("#clueCount").textContent=`${state.clues.length}/4`;
  missionAfterClue();renderBag();renderChart();save();
 }
 function toast(t){let e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
 function renderBag(){
+ $("#starCount").textContent="★ "+stars+" to spend • "+earned+" earned";
  let h=state.clues.length?state.clues.map(id=>{let q=clues.find(c=>c.id===id);return `<div class="clueCard"><strong>✦ ${q.name}</strong><br>${q.detail}</div>`}).join(""):"<p>Your bag is empty. Find sparkling clues!</p>";
  $("#bagContents").innerHTML=h
 }
 function renderChart(){
- let html='<div class="chartGrid">'+suspects.map((s,i)=>`<div class="suspect ${state.cleared.has(i)?"cleared":""}" data-i="${i}"><h3>${s.name}</h3><p>Dress: ${s.fabric}</p><p>Hair: ${s.hair}</p><p>Hat: ${s.hat}</p><p>Shoe bell: ${s.bell}</p>${state.cleared.has(i)?'<div class="stamp">NOT THE CULPRIT</div>':""}</div>`).join("")+"</div>";
+ let html='<div class="chartGrid">'+suspects.map((s,i)=>`<div class="suspect ${state.cleared.has(i)?"cleared":""}" data-i="${i}"><svg width="54" height="62" viewBox="0 0 40 48" shape-rendering="crispEdges"><path fill="${s.fabric==="Green"?pine:berry}" d="M10 28h20l5 13H5Z"/><path fill="${s.hair==="Yellow"?gold:"#8b5037"}" d="M7 15h26v${13+i}H7Z"/><rect x="11" y="16" width="18" height="13" fill="#ffc693"/><path fill="${s.hat==="Green"?pine:s.hat==="Blue"?"#4a95ed":berry}" d="M4 16L${8+i*6} 1 36 16Z"/><path stroke="white" stroke-width="3" d="M5 16h30"/><path stroke="#301e2b" stroke-width="3" d="M16 20v4m8-4v4M9 44h8m6 0h8"/><circle cx="31" cy="44" r="${s.bell==="Yes"?3:0}" fill="gold"/></svg><h3>${s.name}</h3><p>Dress: ${s.fabric}</p><p>Hair: ${s.hair}</p><p>Hat: ${s.hat}</p><p>Shoe bell: ${s.bell}</p>${state.cleared.has(i)?'<div class="stamp">NOT THE CULPRIT</div>':""}</div>`).join("")+"</div>";
  $("#chart").innerHTML=html;$("#chartPanel").classList.toggle("highlightMode",state.highlighter);
  document.querySelectorAll(".suspect").forEach(el=>el.onclick=()=>markSuspect(+el.dataset.i))
 }
@@ -466,7 +521,8 @@ function validToClear(i){
  return (found.includes("hat")&&s.hat!=="Green")||(found.includes("bell")&&s.bell!=="No")||(found.includes("fabric")&&s.fabric!=="Green")||(found.includes("hair")&&s.hair!=="Yellow");
 }
 function markSuspect(i){
- if(!state.highlighter||state.cleared.has(i))return;
+ if(!state.highlighter)return;
+ if(state.cleared.has(i)){state.cleared.delete(i);renderChart();save();missionAfterClue();return}
  if(validToClear(i)){state.cleared.add(i);state.highlighter=false;renderChart();save();missionAfterClue();
   toast(innocentsCleared()===4?"All four other elves cleared! Show Santa the evidence.":`${suspects[i].name}: NOT THE CULPRIT`)}
  else toast("That elf still matches every clue you've found!")
@@ -482,15 +538,15 @@ function showEvidence(){
 }
 function finish(){
  if(innocentsCleared()<4){toast("Clear the four other elves on your chart first!");return}
- $("#evidencePanel").classList.add("hidden");toast("BWOMP BWOMP! 🔴 CULPRIT!");state.final=true;
+ $("#evidencePanel").classList.add("hidden");toast("BWOMP BWOMP! 🔴 CULPRIT!");state.final=true;chime();
  setTimeout(()=>{let p=$("#endingPanel");p.classList.remove("hidden");if(!p.querySelector(".culpritStamp"))p.insertAdjacentHTML("afterbegin",'<div class="stamp culpritStamp" style="position:relative;inset:auto;display:inline-block;margin:5px">SCARLET SUGARPLUM — CULPRIT</div>')},800)
 }
 
 // ---------- save / load (localStorage) ----------
-function save(){try{if(state.final)return;localStorage.setItem(SAVE_KEY,JSON.stringify({started:state.started,clues:state.clues,cleared:[...state.cleared],scene:state.scene,returnTo:state.returnTo,px:player.x,py:player.y}))}catch(e){}}
+function save(){try{if(state.final)return;localStorage.setItem(SAVE_KEY,JSON.stringify({stars,decor,earned,secret,started:state.started,clues:state.clues,cleared:[...state.cleared],scene:state.scene,returnTo:state.returnTo,px:player.x,py:player.y}))}catch(e){}}
 function load(){
  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(!d)return;
-  state.started=!!d.started;state.clues=(d.clues||[]).filter(id=>clues.some(q=>q.id===id));state.cleared=new Set(d.cleared||[]);
+  stars=d.stars||0;decor=d.decor||0;earned=d.earned||0;wallet();secret=!!d.secret;state.started=!!d.started;state.clues=(d.clues||[]).filter(id=>clues.some(q=>q.id===id));state.cleared=new Set(d.cleared||[]);
   state.scene=d.scene==="village"||interiors[d.scene]?d.scene:"village";state.returnTo=d.returnTo;
   if(typeof d.px==="number"){player.x=d.px;player.y=d.py;pivot.x=d.px-30;pivot.y=d.py+12}
   if(blocked(player.x,player.y)){if(state.scene==="village"){player.x=SPAWN.x;player.y=SPAWN.y}else{player.x=480;player.y=488}pivot.x=player.x-30;pivot.y=player.y+12}
@@ -501,7 +557,10 @@ function load(){
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 
 const keyName=k=>k.length===1?k.toLowerCase():k;
-document.addEventListener("keydown",e=>{const k=keyName(e.key);keys[k]=true;if([" ","e","Enter"].includes(k)){e.preventDefault();action()}if(k.startsWith("Arrow"))e.preventDefault()});
+document.addEventListener("keydown",e=>{if(quiz.open){
+ if(/^\d$/.test(e.key)||["Enter","Backspace"].includes(e.key)){e.preventDefault();if(!e.repeat)solve(e.key)}
+ return
+ }if(e.key==="Escape"&&!$("#choices").open){document.querySelectorAll(".modal:not(#endingPanel)").forEach(m=>m.classList.add("hidden"));return}if($("#choices").open||anyModal()&&e.target.tagName==="BUTTON")return;const k=keyName(e.key);keys[k]=true;if([" ","e","Enter"].includes(k)){e.preventDefault();action()}if(k.startsWith("Arrow"))e.preventDefault()});
 document.addEventListener("keyup",e=>keys[keyName(e.key)]=false);
 window.addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
 $("#bagBtn").onclick=()=>{renderBag();$("#bagPanel").classList.remove("hidden")};
@@ -517,5 +576,182 @@ document.querySelectorAll("#touchControls button").forEach(b=>{b.addEventListene
 c.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 // test hook for automated playtests (harmless for players)
 window.__npd={state,player,pivot,ball,trees,treeSolids,blocked,clues,enter:n=>enterBuilding(buildings.find(b=>b.name===n)),exit:exitBuilding};
-load();renderBag();renderChart();update();
+// The kitchen is optional. Its discoveries never count as evidence.
+const kitchen="Christmas Kitchen";
+let moving=0,tracks=[],fetchUntil=0;
+let batch="",stage="",flight=0,secret=false,feed=0,treat="",joy=0,colour="#fff",music=false,sound=true,audio;
+const cream="#fff4d5",berry="#c73551",pine="#167762",ink="#322238",gold="#ffd05a";
+function note(hz,delay=0,ambient=false){
+ if(!(ambient?music:sound)||!window.AudioContext)return;
+ audio??=new AudioContext();
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
+ o.frequency.value=hz;o.connect(g);g.connect(audio.destination);
+ g.gain.setValueAtTime(ambient?.025:.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.start(t);o.stop(t+.6);
+}
+function chime(){[523,659,784,1047].forEach((f,i)=>note(f,i*.095))}
+let beat=0;
+setInterval(()=>{if(music&&!document.hidden)note([392,523,659,587,523,392,440,494,523,659,784,659,587,494,440,392][beat++%16],0,true)},480);
+function dot(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(Math.round(a),Math.round(b),r,0,7);x.fill()}
+function label(s,a,b){
+ const w=s.length*9+22;rect(a-w/2,b-17,w,25,ink);txt(s,a,b,15,cream,"center")
+}
+function spark(a,b){
+ for(let i=0;i<13;i++){let p=now()/370+i*2.4;txt("✦",a+Math.cos(p)*49,b+Math.sin(p*1.5)*19,9+i%4*3,[gold,cream,"#ff9bce"][i%3],"center")}
+}
+function gnome(a,b,i){
+ b+=Math.sin(now()/280+i)*2;
+ rect(a-20,b-38,40,36,i?pine:berry);
+ for(let j of [-1,1]){rect(a+j*12-7,b-4,14,9,ink);dot(a+j*21,b-21+Math.sin(now()/180)*5,6,"#ffc296")}
+ rect(a-14,b-28,28,27,cream);
+ for(let j=-12;j<=12;j+=6)rect(a+j,b-15,3,14,i?"#f29491":"#78c4ad");
+ for(let j=-2;j<=2;j++)dot(a+j*7,b-33-Math.abs(j)*4,10,"white");
+ for(let j=0;j<10;j++)rect(a-22+j*2+i*j,b-58-j*4,44-j*4,5,i?berry:pine);
+ dot(a+i*10,b-96,6,gold);rect(a-24,b-59,48,7,cream);dot(a,b-49,10,"#ffab80")
+}
+function biscuit(a,b,iced=true){
+ const dough="#ce813a";
+ if(batch==="Gingerbread men"){
+  for(const [u,v,r] of [[0,-16,11],[0,1,10],[-13,-3,6],[13,-3,6],[-7,14,7],[7,14,7]])dot(a+u,b+v,r,dough);
+  for(let j of [-4,4])dot(a+j,b-18,2,ink)
+ }else{dot(a,b,21,"#a5572c");dot(a,b-2,19,"#efa958")}
+ for(let i=-1;i<2;i++)dot(a+(batch==="Cookies"?i*10:0),b+i*6,3,iced?colour:ink)
+}
+function drawKitchen(){
+ const t=now();
+ for(let i=0;i<30;i++){rect(i*32,0,3,150,"#602838");dot(i*32+15,19+7*Math.sin(i*.7),5,[cream,gold,"#8af5bd"][i%3])}
+ for(let a of [104,476,856]){
+  rect(a-54,40,108,95,cream);rect(a-49,45,98,85,"#224775");
+  for(let j=0;j<13;j++)rect(a-45+j*7,48+(t/38+j*51)%78,3,3,"white");
+  rect(a-3,40,6,95,cream);rect(a-54,83,108,6,cream)
+ }
+ for(let [a,b,w] of [[46,222,210],[302,222,142],[568,222,153],[42,416,182],[734,416,181]]){
+  rect(a,b-20,w,56,"#6b3228");rect(a-4,b-36,w+8,26,"#e69b57");rect(a-4,b-37,w+8,6,cream);
+  for(let i=12;i<w-30;i+=44){rect(a+i,b,35,28,"#ab5534");dot(a+i+17,b+6,3,gold)}
+ }
+ gnome(98,180,0);gnome(810,242,1);rect(122,172,78,18,cream);rect(124+Math.sin(t/240)*15,164,72,10,"#b06234");
+ rect(318,113,110,75,cream);rect(327,123,74,55,ink);rect(409,125,12,12,pine);dot(415,157,6,berry);
+ if(stage==="open"){rect(281,127,45,65,"#74b9c9");spark(362,165)}
+ rect(579,76,131,112,berry);rect(588,109,113,72,ink);rect(596,118,97,54,stage==="baking"?"#ff8b38":"#704038");
+ for(let i=0;i<4;i++)dot(602+i*28,93,7,cream);
+ if(stage==="flying"){
+  let f=Math.min(1,(t-flight)/2100),a=363+281*f,b=158-99*Math.sin(f*Math.PI);
+  spark(a,b);biscuit(a,b);if(f===1){stage="baking";flight=t;note(330)}
+ }
+ if(stage==="baking"||stage==="ready"){biscuit(644,147);if(stage==="baking"&&t-flight>2200){stage="ready";chime();toast("Ding! Take your treats from the oven.")}}
+ if(stage==="dough")dot(183,163,18,"#e5ad68");else if(stage==="cut"||stage==="iced")biscuit(183,167,stage==="iced");
+ label("Baking table",150,243);label("Microwave",373,243);label("Oven",645,243);
+ rect(62,350,140,32,pine);dot(109,352,21,berry);dot(109,350,16,"#81421f");dot(161,350,19,"#ffa1bc");dot(161,350,7,pine);
+ label("Pivot's treats",133,436);
+
+ if(secret){
+  rect(754,372,136,10,cream);
+  for(let i=0;i<8;i++)txt("∞",777+i*13,374,34,gold,"center");
+  for(let j=0;j<4;j++)for(let i=0;i<4-j;i++){let a=782+i*26+j*13+2*Math.sin(t/300+j),b=350-j*21;dot(a,b,14,"#7f3022");dot(a,b-3,11,"#be4723");dot(a-4,b-7,3,cream)}
+  label("Mimi’s Meatballs",823,436);label("Passage ✦",824,294)
+ }else{rect(753,304,137,76,ink);rect(764,311,115,69,pine);dot(822,345,13,gold);txt("✦",822,351,18,cream,"center")}
+}
+const stations=[[150,285,"Bake"],[373,285,"Open microwave"],[645,285,"Check oven"],[133,468,"Feed Pivot"],[823,468,"Golden button"]];
+function station(){return stations.findIndex(([a,b])=>dist(a,b)<68)}
+function cook(i){
+ if(i===4&&secret){menu("Behind the platter",["Secret passage to Santa’s Workshop"],()=>enterBuilding(buildings.find(b=>b.name==="Santa's Workshop")));return}
+ if(i===4){secret=true;save();chime();toast("You found Mimi’s Meatballs!");return}
+ if(i===3){menu("Pivot’s treats",["Dog food • free","Doggy donut • shop"],(v,j)=>{if(j){shop();return}treat="Dog food";feed=now()+2600;joy=now()+900;chime()});return}
+ if(i===0){
+ if(!stage)menu("Choose a recipe",["Cookies","Gingerbread men"],v=>{batch=v;stage="dough";toast("Dough ready! Use the table again to cut shapes.")});
+ else if(stage==="dough"){stage="cut";note(550);toast("Shapes cut! Choose icing at the table.")}
+ else if(stage==="cut")menu("Icing & sprinkles",["Pink","Mint","Snow"],(v,j)=>{colour=["#ff86be","#6af8b3","white"][j];stage="iced";toast("Open the microwave!")});
+ else toast("Finish this batch first.");return}
+ if(i===1&&stage==="iced"){stage="open";chime();toast("Place the treats on the sparkles!");return}
+ if(i===1&&stage==="open"){stage="flying";flight=now();chime();return}
+ if(i===2&&stage==="ready"){toast(batch+" baked! The gnomes cheer!");stage="";joy=now()+1100;chime();return}
+ toast(!stage?"Start at the baking table.":stage==="ready"?"Collect your treats at the oven.":stage==="baking"||stage==="flying"?"Watch the oven!":"Follow the highlighted step.")
+}
+function menu(title,choices,select){
+ walkTarget=null;const d=$("#choices");d.replaceChildren();let h=document.createElement("h2");h.textContent=title;d.append(h);
+ choices.forEach((v,i)=>{let b=document.createElement("button");b.className="pixelBtn";b.textContent=v;b.onclick=()=>{d.close();select(v,i)};d.append(b)});
+ let close=document.createElement("button");close.textContent="Back";close.className="pixelBtn red";close.onclick=()=>d.close();d.append(close);d.showModal()
+}
+$("#mapBtn").onclick=()=>menu("Village • choose a door",["Cupcake & Santa",...buildings.map(b=>b.name),"Picnic & court","Sound effects "+(sound?"✓":"–"),"Music "+(music?"✓":"–")],(_,i)=>{
+ if(i===8){sound=!sound;note(520);return}if(i===9){music=!music;return}
+ walkTarget=null;state.returnTo=i===0?{x:390,y:275}:i===7?{x:1130,y:320}:{x:buildings[i-1].doorX+17,y:buildings[i-1].y+buildings[i-1].h+16};
+ exitBuilding();toast("Walk up to enter • tap a door to go inside")
+});
+
+// Earn one star per successful doorway challenge. A resumed room is already unlocked.
+let stars=0,decor=0,earned=0,question=null,entry="",lastSum="";
+const themes={
+ "Christmas Kitchen":["gnomes","gingerbread cookies"],"Santa's Workshop":["elves","toy trains"],
+ Bedchamber:["elves","Christmas stockings"],Library:["librarians","Christmas books"],
+ Lockers:["elves","striped candy canes"],Stable:["reindeer","silver bells"]
+};
+function problem(room){
+ const [who,what]=themes[room],pick=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ let a,b,minus=false,missing=false,hint;
+ switch(earned%8){
+ case 0: a=pick(2,9)*10+pick(1,9);b=a-10*pick(1,Math.floor(a/10));minus=true;hint="The ones match. Subtract the tens first.";break;
+ case 1: a=pick(1,7)*10+pick(1,9);b=10*pick(1,9-Math.floor(a/10));hint="Add the tens. The ones stay the same.";break;
+ case 2: a=b=pick(2,19);minus=true;hint="Imagine crossing out every single one.";break;
+ case 3: a=pick(1,6)*10+pick(2,9);b=10-a%10+10*pick(0,2);hint="Pair the ones to make another ten.";break;
+ case 4: a=pick(3,9)*10+pick(0,4);b=pick(1,Math.floor(a/10)-1)*10+pick(5,9);minus=true;hint="Trade one ten for ten ones before subtracting.";break;
+ case 5: a=pick(11,59);b=pick(2,100-a);missing=true;hint="Start at the smaller number and count up to the total.";break;
+ case 6: a=pick(1,5)*10+pick(3,9);b=pick(1,3)*10+pick(10-a%10,9);hint="Add the ones. Turn ten ones into a ten.";break;
+ default: a=pick(35,99);b=pick(11,a-1);minus=true;hint="Subtract the tens in the second number, then its ones.";
+ }
+ const total=minus?a-b:a+b;
+ const story="The "+who+" have "+a+" "+what+". "+(minus?"They give away "+b+". How many are left?":missing?"Santa brings more. Now they have "+total+". How many did Santa bring?":"Santa brings "+b+" more. How many do they have now?");
+ return {story,hint,answer:missing?b:total,equation:missing?a+" + ___ = "+total:a+(minus?" − ":" + ")+b+" = ___"};
+}
+const quiz=$("#quiz");
+function pauseWalk(){walkTarget=null;for(const k in keys)keys[k]=false}
+function enterBuilding(b){
+ if(question||state.final)return;
+ pauseWalk();
+ let q=problem(b.name);
+ for(let i=0;i<8&&q.equation===lastSum;i++)q=problem(b.name);
+ lastSum=q.equation;question={...q,b};entry="";
+ $("#roomName").textContent=b.name+"  •  ★ +1";
+ $("#story").textContent=q.story;
+ $("#feedback").textContent="Solve it to open the door.";
+ showSum();quiz.showModal()
+}
+function showSum(){$("#sum").textContent=question.equation.replace("___",entry||"___")}
+function solve(key){
+ if(!question)return;
+ if(key==="Backspace"){entry=entry.slice(0,-1);showSum();return}
+ if(/^\d$/.test(key)){if(entry.length<3)entry+=key;showSum();return}
+ if(key!=="Enter"||!entry)return;
+ if(Number(entry)!==question.answer){$("#feedback").textContent="Try again! "+question.hint;entry="";showSum();return}
+ const b=question.b;question=null;quiz.close();pauseWalk();stars++;earned++;wallet();
+ openRoom(b);joy=now()+1300;chime();toast("★ +1 golden star! Welcome to "+b.name)
+}
+function backOut(){
+ question=null;quiz.close();pauseWalk();
+ if(state.scene==="village")player.y+=24
+}
+quiz.addEventListener("cancel",e=>{e.preventDefault();backOut()});
+$("#backOut").onclick=backOut;
+for(const key of ["1","2","3","4","5","6","7","8","9","Backspace","0","Enter"]){
+ const btn=document.createElement("button");btn.className="pixelBtn";btn.textContent=key==="Enter"?"Check":key==="Backspace"?"Erase":key;btn.onclick=()=>solve(key);$("#pad").append(btn)
+}
+function wallet(){$("#shopBtn").textContent="★ "+stars+" SHOP"}
+const ornaments=["Wrapped sweets","Twinkling lights","Velvet bows"];
+function shop(){
+ pauseWalk();
+ menu("Star shop • ★ "+stars,["Doggy donut • ★ 1",...ornaments.map((v,i)=>v+(decor&(1<<i)?" ✓":" • ★ 2"))],(_,i)=>{
+ const bit=i?1<<(i-1):0,price=i?2:1;
+ if(decor&bit){toast("Already on the big tree!");return}
+ if(stars<price){toast("Solve another room puzzle to earn a star!");return}
+ stars-=price;decor|=bit;wallet();save();chime();joy=now()+1400;
+ if(!i){treat="Doggy donut";feed=now()+2800;toast("Pivot loves her donut! ♥")}
+ else toast(ornaments[i-1]+" added to the big village tree!")
+ })
+}
+$("#shopBtn").onclick=shop;
+function trimTree(a,b){
+ if(decor&1)for(const d of [-1,1])txt("🍬",a+54*d,b+32,28,cream,"center");
+ if(decor&2)for(let j=-5;j<=5;j++)dot(a+j*11,b-6-j*j*.8,4+Math.sin(now()/200+j),[gold,"#91ffff","#ff92c0"][(j+6)%3]);
+ if(decor&4)for(const d of [-1,1])txt("🎀",a+d*26,b-61,26,berry,"center")
+}
+
+load();wallet();renderBag();renderChart();update();
 })();

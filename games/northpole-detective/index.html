@@ -15,6 +15,8 @@
         <p id="mission">Talk to Cupcake Jingles near Santa's Workshop.</p>
       </div>
       <div class="hud">
+        <button id="shopBtn" class="pixelBtn">★ 0 SHOP</button>
+        <button id="mapBtn" class="pixelBtn">MAP ♪</button>
         <button id="bagBtn" class="pixelBtn">🎒 BAG <span id="clueCount">0/4</span></button>
         <button id="chartBtn" class="pixelBtn">🖍 CHART</button>
       </div>
@@ -37,13 +39,13 @@
       <div id="bagPanel" class="panel modal hidden">
         <button class="close pixelBtn">X</button>
         <h2>DETECTIVE BAG</h2>
-        <div id="bagContents"></div>
+        <p id="starCount"></p><div id="bagContents"></div>
       </div>
 
       <div id="chartPanel" class="panel modal hidden">
         <button class="close pixelBtn">X</button>
         <h2>SUSPECT CHART</h2>
-        <p class="small">Choose the highlighter, then tap an elf who does NOT match the newest clue.</p>
+        <p class="small">Choose the highlighter, then tap an elf who does NOT match any clue. Highlight again to undo.</p>
         <button id="highlighterBtn" class="pixelBtn green">🖍 USE HIGHLIGHTER</button>
         <div id="chart"></div>
       </div>
@@ -76,6 +78,15 @@
 
     <footer>Move: WASD / arrows or tap where to walk · Interact: SPACE / E · Open bag/chart with buttons</footer>
   </main>
+  <dialog id="quiz" aria-labelledby="roomName">
+    <strong id="roomName"></strong>
+    <p id="story"></p>
+    <div id="sum" aria-live="polite"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <div id="pad"></div>
+    <button id="backOut" class="pixelBtn red">Go back</button>
+  </dialog>
+  <dialog id="choices"></dialog>
   <script src="game.js"></script>
 </body>
 </html>
