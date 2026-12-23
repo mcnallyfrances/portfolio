@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incline Crew Tour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: heritage frame around one big canvas (map and rooms), a find-it strip and badge shelf under it, and a touch pad that only shows on touch screens. */
+:root{--wall:#111715;--enamel:#1E4A3A;--enamel-d:#143328;--brass:#C9A24B;--brass-d:#8A6B22;--brass-l:#E8CE86;--cream:#F3EBD8;--paper:#F1E7CF;--ink:#1B2430;--oxblood:#9A2F29;--signal:#FFB400;--go:#19C37D;--muted:#B9C6B8;
+--display:'Alfa Slab One','Rockwell',Georgia,serif;--label:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--wall);color:var(--cream);font-family:var(--body);font-size:16px;line-height:1.4;padding-block:10px 28px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));background-image:radial-gradient(circle at 1px 1px,#1f2c26 1.2px,transparent 0);background-size:22px 22px;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--brass-d)}
+.brand{display:flex;align-items:center;gap:5px}
+.key{background:#F2F5F9;color:#0B1F3A;font-family:var(--mono);font-weight:700;border-radius:6px;box-shadow:0 3px 0 #6B7C93;padding:.12em .55em;font-size:.74rem;line-height:1.2}
+.plus{font-family:var(--mono);font-weight:700;color:var(--go);font-size:.9rem}
+.wordmark{display:flex;flex-direction:column;line-height:1;margin-right:auto}
+.wordmark h1{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0;color:var(--brass-l);text-shadow:0 2px 0 #3a2d0d}
+.wordmark span{font-family:var(--label);font-weight:600;font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--brass-d);border-radius:999px;padding:.28em .95em;font-family:var(--label);font-weight:600;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;color:var(--brass-l);text-decoration:none;display:inline-block}
+.chip:hover{background:rgba(201,162,75,.14)}
+.chip[aria-pressed="false"]{color:#8d977f;border-color:#46513f}
+.frame{border:3px solid var(--brass);border-radius:14px;box-shadow:inset 0 0 0 2px #0b0f0d,0 10px 26px rgba(0,0,0,.4);position:relative;min-width:0;overflow:hidden;background:#0d1210}
+#cv{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none;background:#2d4a2f}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.plate{font-family:var(--label);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.85rem;color:#2b2108;background:linear-gradient(#E8CE86,#B38F3A);border-radius:5px;padding:3px 10px;box-shadow:inset 0 1px 0 #fff6,0 1px 0 #0008;white-space:nowrap}
+.hud .chip{pointer-events:auto;background:rgba(17,23,21,.8)}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.box{background:linear-gradient(#26332d,#1b2622);border:2px solid var(--brass-d);border-radius:12px;padding:8px 12px;flex:1;min-width:240px}
+.box h2{font-family:var(--label);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.8rem;color:var(--signal);margin:0 0 6px}
+.finds{display:flex;flex-direction:column;gap:4px}
+.find{display:flex;gap:8px;align-items:flex-start;font-size:.95rem;color:var(--cream)}
+.find i{flex:0 0 18px;height:18px;margin-top:2px;border-radius:50%;border:2px solid var(--brass);display:inline-block;position:relative}
+.find.on{color:#8fe3bb}
+.find.on i{background:var(--go);border-color:var(--go)}
+.find.on i::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #04271a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--label);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem;color:#8d977f;text-align:center;width:72px}
+.badge b{width:46px;height:46px;border-radius:50%;border:3px dashed #46513f;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:400;font-size:1.2rem;color:#46513f}
+.badge.on{color:var(--brass-l)}
+.badge.on b{border:3px solid #3a2d0d;background:radial-gradient(circle at 35% 30%,#F6E3A0,#C9A24B 55%,#8A6B22);color:#3a2d0d;box-shadow:0 3px 0 #3a2d0d}
+#demo{display:none;gap:14px;flex-wrap:wrap;align-items:center}
+#demo.on{display:flex}
+#demo label{font-family:var(--label);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:.82rem;color:var(--muted)}
+#demo input[type=range]{width:170px;accent-color:#C9A24B}
+.ld{display:flex;align-items:center;gap:6px}
+.ld button{width:34px;height:34px;border-radius:8px;background:#0e1411;border:2px solid var(--brass-d);font-weight:700;color:var(--brass-l)}
+.ld b{font-family:var(--mono);min-width:2.2em;text-align:center}
+.effort{flex:1;min-width:200px}
+.ebar{height:12px;background:#0d1210;border:1px solid #46513f;border-radius:99px;overflow:hidden;margin-top:4px}
+.ebar i{display:block;height:100%;width:0;background:var(--go);transition:width .15s,background .2s}
+.pad{display:none;gap:10px;justify-content:space-between;align-items:flex-end;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse){.pad{display:flex}}
+.pad.show{display:flex}
+.pad .grp{display:flex;gap:8px;flex-wrap:wrap}
+.pb{min-width:68px;height:64px;border-radius:14px;border:2px solid #0b3a28;background:linear-gradient(#27c98a,#14935f);color:#04271a;font-family:var(--label);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:1rem;box-shadow:0 5px 0 #0b5a3b;touch-action:none}
+.pb:active,.pb.dn{transform:translateY(4px);box-shadow:0 1px 0 #0b5a3b}
+.pb.alt{background:linear-gradient(#E8CE86,#B38F3A);border-color:#3a2d0d;box-shadow:0 5px 0 #6e5316;color:#2b2108}
+.dpad{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(2,64px);gap:6px}
+.dpad .u{grid-column:2;grid-row:1}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+.ov{position:fixed;inset:0;background:rgba(6,10,8,.84);display:flex;align-items:center;justify-content:center;padding:12px;z-index:20;overflow:auto}
+.card{background:var(--paper);color:var(--ink);border:4px solid var(--brass);border-radius:16px;max-width:660px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 50px #000a;display:flex;flex-direction:column}
+.card .hd{background:linear-gradient(#1E4A3A,#143328);color:var(--brass-l);padding:12px 18px;border-bottom:3px solid var(--brass)}
+.card .hd small{display:block;font-family:var(--label);font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);font-size:.78rem}
+.card h2{font-family:var(--display);font-weight:400;font-size:1.6rem;margin:0;line-height:1.1}
+.card .bd{padding:14px 18px 4px;display:flex;flex-direction:column;gap:10px}
+.card p{margin:0}
+.card ol,.card ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.card .label{font-family:var(--label);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:.82rem;color:#7a5a12;margin:4px 0 0}
+.card kbd{font-family:var(--mono);font-size:.82rem;background:#fff9e8;border:1px solid #8c7c55;border-bottom-width:3px;border-radius:5px;padding:0 .35em}
+.actions{position:sticky;bottom:0;background:var(--paper);padding:12px 18px 16px;display:flex;gap:10px;flex-wrap:wrap;border-top:2px solid #d4c496;margin-top:6px}
+.note{font-size:.84rem;color:#5b5236}
+.src{font-family:var(--mono);font-size:.78rem;color:#5b5236;border-left:4px solid var(--brass);padding-left:8px}
+.btn{border:2px solid #0b3a28;border-radius:12px;background:linear-gradient(#27c98a,#14935f);color:#04271a;padding:.6em 1.1em;font-family:var(--label);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:1.05rem;box-shadow:0 5px 0 #0b5a3b;text-decoration:none;display:inline-block;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0b5a3b}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#8c7c55;box-shadow:none}
+.qs{display:flex;flex-direction:column;gap:8px}
+.qs button{text-align:left;background:#fff9e8;border:2px solid #8c7c55;border-radius:10px;padding:.65em .9em;font-weight:500;color:var(--ink)}
+.qs button.asked{border-color:#14935f;background:#d9f2e4}
+.qs button.mys{border-style:dashed}
+.say{background:#fff9e8;border:2px solid #d4c496;border-radius:10px;padding:10px 12px}
+.big-badge{width:92px;height:92px;border-radius:50%;margin:0 auto;border:4px solid #3a2d0d;background:radial-gradient(circle at 35% 30%,#F6E3A0,#C9A24B 55%,#8A6B22);color:#3a2d0d;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:2.2rem;box-shadow:0 5px 0 #3a2d0d}
+@media (max-width:640px){.wordmark h1{font-size:1.3rem}.dpad{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,56px)}.pb{min-width:60px;height:56px}}
+@media (max-width:640px){.hud{left:6px;right:6px;top:6px}.hud .chip{font-size:.74rem;padding:.12em .55em}.plate{font-size:.66rem;padding:2px 6px;letter-spacing:.08em}}
+@media (max-height:520px) and (orientation:landscape){.frame{display:flex;justify-content:center;background:#0d1210}#cv{width:auto;max-width:100%;height:calc(100vh - 64px)}.top .tools{display:none}.shelf{display:none}.top{padding-bottom:4px}.pad{position:fixed;left:10px;right:10px;bottom:6px;z-index:5;pointer-events:none}.pad .grp{pointer-events:auto}.pb{opacity:.82}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand" aria-label="Ctrl + Alt + Create"><span class="key">Ctrl</span><span class="plus">+</span><span class="key">Alt</span><span class="plus">+</span><span class="key">Create</span></div>
+    <div class="wordmark"><h1>Incline Crew Tour</h1><span>Before you run the hoist</span></div>
+    <nav class="tools" aria-label="Tour options">
+      <button class="chip" id="b-help" type="button">How to play</button>
+      <button class="chip" id="b-list" type="button">My questions</button>
+      <button class="chip" id="b-sound" type="button" aria-pressed="true">Sound: on</button>
+      <a class="chip" href="../">Skip to the game</a>
+    </nav>
+  </header>
+
+  <div class="frame">
+    <canvas id="cv" width="960" height="540" aria-label="Tour scene. Use the arrow keys or the on-screen pad to move."></canvas>
+    <div class="hud"><span class="plate" id="hud-stop">Map</span><span style="display:flex;gap:6px"><button class="chip" id="b-hint" type="button" hidden>Hint</button><button class="chip" id="b-exit" type="button" hidden>Back to map</button></span></div>
+  </div>
+
+  <div class="shelf">
+    <section class="box" aria-label="Eye-spy list"><h2 id="finds-h">Eye-spy list</h2><div class="finds" id="finds"><span class="note" style="color:var(--muted)">Walk to a stop on the map. Doors have brass numbers.</span></div></section>
+    <section class="box" aria-label="Badges"><h2>Badges</h2><div class="badges" id="badges"></div></section>
+  </div>
+
+  <section class="box" id="demo" aria-label="Counterbalance demo">
+    <div><label for="r-pos">Move the cars</label><br><input type="range" id="r-pos" min="0" max="100" value="30"></div>
+    <div class="ld"><label>Car 1 riders</label><button type="button" id="l1m" aria-label="Fewer riders in car 1">-</button><b id="l1">20</b><button type="button" id="l1p" aria-label="More riders in car 1">+</button></div>
+    <div class="ld"><label>Car 2 riders</label><button type="button" id="l2m" aria-label="Fewer riders in car 2">-</button><b id="l2">20</b><button type="button" id="l2p" aria-label="More riders in car 2">+</button></div>
+    <div class="effort"><label>Extra work for the motors</label><div class="ebar"><i id="ef"></i></div><span class="note" id="eft" style="color:var(--muted)">Balanced. The motors only fight friction.</span></div>
+  </section>
+
+  <div class="pad" id="pad">
+    <div class="dpad" id="pad-over"><button class="pb u" data-k="up" type="button">Up</button><button class="pb l" data-k="left" type="button">Left</button><button class="pb d" data-k="down" type="button">Down</button><button class="pb r" data-k="right" type="button">Right</button></div>
+    <div class="grp" id="pad-room" hidden><button class="pb" data-k="left" type="button">Left</button><button class="pb" data-k="right" type="button">Right</button></div>
+    <div class="grp" id="pad-room2" hidden><button class="pb alt" data-k="talk" type="button">Talk</button><button class="pb" data-k="jump" type="button">Jump</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ov-start">
+  <div class="card" role="dialog" aria-labelledby="t-start">
+    <div class="hd"><small>Welcome aboard</small><h2 id="t-start">Tour the Incline</h2></div>
+    <div class="bd">
+      <p>Before you run the hoist, meet the crew and see how the Incline works. You will visit four stops, spot hidden parts, and ask each crew member questions.</p>
+      <p class="label">Your first stop</p>
+      <p>Walk up to the Bottom Station door marked with a brass <b>1</b>. After that, visit stops 2, 3, and 4 in any order.</p>
+      <p class="label">Controls</p>
+      <ul>
+        <li><b>On the map:</b> <kbd>Arrow keys</kbd> or <kbd>W A S D</kbd>. Step onto a door to go in.</li>
+        <li><b>In a room:</b> <kbd>Left</kbd> and <kbd>Right</kbd> to walk, <kbd>Up</kbd> or <kbd>Space</kbd> to jump, <kbd>E</kbd> to talk. You can also tap a part to spot it.</li>
+        <li><b>Touch:</b> use the green buttons under the picture.</li>
+      </ul>
+      <p class="note">Illustrated tour inspired by the Lookout Mountain Incline Railway. The crew characters are game characters. Facts show their sources, and Incline staff have not reviewed this tour.</p>
+    </div>
+    <div class="actions"><button class="btn" id="b-go" type="button">Start the tour</button><button class="btn ghost" id="b-cont" type="button" hidden>Continue my tour</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ov-card" hidden>
+  <div class="card" role="dialog" aria-labelledby="c-title">
+    <div class="hd"><small id="c-small"></small><h2 id="c-title"></h2></div>
+    <div class="bd" id="c-body"></div>
+    <div class="actions" id="c-actions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var SAVE='caa-incline-tour-v1';
+var cv=$('cv'),ctx=cv.getContext('2d'),VW=960,VH=540,GY=450;
+
+/* ---------- save ---------- */
+var save={found:{},asked:{},saved:[],sound:true,badges:{},seenDone:false};
+try{var raw=localStorage.getItem(SAVE);if(raw){var s=JSON.parse(raw);if(s&&typeof s==='object')for(var k in save)if(k in s)save[k]=s[k]}}catch(e){}
+function persist(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
+
+/* ---------- audio ---------- */
+var AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function beep(f,d,t,v){if(!save.sound)return;var c=ac();if(!c)return;try{var o=c.createOscillator(),g=c.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.stop(c.currentTime+d)}catch(e){}}
+function ding(){beep(660,.1,'sine',.06);setTimeout(function(){beep(990,.18,'sine',.06)},110)}
+function fanfare(){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.2,'triangle',.07)},i*130)})}
+function speak(t){try{if(!window.speechSynthesis)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=.95;window.speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- content ---------- */
+var STOPS=['station','cars','loop','engine'];
+var ROOMTITLE={station:'Stop 1: Bottom Station',cars:'Stop 2: Counterbalance Lab',loop:'Stop 3: Passing Loop',engine:'Stop 4: Engine Room'};
+var BADGE={station:'S',cars:'C',loop:'P',engine:'E'};
+var BADGENAME={station:'Station',cars:'Balance',loop:'Pass',engine:'Engine'};
+var FINDS={
+ station:[
+  {id:'car',clue:'Find what carries riders up the mountain.',name:'The car',fact:'Each car carries up to 42 riders. A ride takes about 10 minutes, at just under 10 miles per hour.',src:'ridetheincline.com FAQ'},
+  {id:'radio',clue:'Find the box that lets crew talk to the other station.',name:'The radio',fact:'Two-way radio lets the crew at the two stations talk to each other.',src:'ASME landmark record (radio listed there)'},
+  {id:'cable',clue:'Find the thick steel rope that pulls the car.',name:'The cable',fact:'Both cars hang from one long cable. At the top, the cable winds around drums turned by electric motors.',src:'ASME landmark record'}],
+ cars:[
+  {id:'car1',clue:'Find the car that is going up.',name:'Car 1',fact:'While one car climbs, the other car comes down. The two cars balance each other.',src:'ASME landmark record: two counterbalanced cars'},
+  {id:'car2',clue:'Find the car that is coming down.',name:'Car 2',fact:'The car coming down helps pull the car going up. That teamwork is called counterbalance.',src:'ASME landmark record'},
+  {id:'cable2',clue:'Find the line that ties the two cars together.',name:'The cable and drum',fact:'One cable joins both cars. It passes over a drum at the top, so one car going down pulls the other up.',src:'ASME landmark record'}],
+ loop:[
+  {id:'switch',clue:'Find the place where the track splits in two.',name:'The switch',fact:'The Incline has one track with a passing loop in the middle. The switches there work by themselves, so nobody has to move them.',src:'ASME landmark record: self-acting switches'},
+  {id:'meet',clue:'Find the gap where the two cars slide past each other.',name:'The passing point',fact:'The two cars pass each other about halfway through every trip, in the passing loop.',src:'ASME landmark record: midpoint passing loop'},
+  {id:'trestle',clue:'Find a tall wooden frame that holds up the track.',name:'A trestle',fact:'The track crosses 6 trestles. Every year an engineer inspects those bridges, about a mile of track, 2 stations, and both cars.',src:'ASME landmark record; CSR Engineering inspection page'}],
+ engine:[
+  {id:'motors',clue:'Find the two big green machines that supply the power.',name:'The motors',fact:'Two electric motors, 100 horsepower each, have turned the drums since 1911.',src:'ASME landmark record'},
+  {id:'drum',clue:'Find the giant wheel that winds the cable.',name:'The drum',fact:'The drum winds the cable in and lets it out as the cars move. The motors turn it.',src:'ASME landmark record; Flickr engine room photo caption'},
+  {id:'governor',clue:'Find the spinning safety device that watches speed.',name:'The governor',fact:'A centrifugal governor reacts when speed gets too high. The ASME record also lists a safety brake for a broken or stretched cable.',src:'ASME landmark record'}]
+};
+var CREW={
+ station:{name:'Car operator',tag:'Game character',intro:'Hi! I help riders get on and off. What would you like to know?',qs:[
+  {q:'How long is a ride?',a:'About 10 minutes, at just under 10 miles per hour. Cars leave about every 20 minutes.',src:'ridetheincline.com FAQ'},
+  {q:'How many people fit in a car?',a:'Up to 42 riders in each car.',src:'ridetheincline.com FAQ'},
+  {q:'How do the two stations talk?',a:'The ASME record lists two-way radio between the stations. Exactly how today\'s crew uses it is a good question for the real crew.',src:'ASME landmark record'},
+  {q:'What is the first thing you check each morning?',mys:1}]},
+ cars:{name:'Engineer',tag:'Game character',intro:'Welcome to the Counterbalance Lab. Try the sliders under the picture, then ask me anything.',qs:[
+  {q:'What is counterbalance?',a:'Two cars hang on one cable. When one goes up, the other comes down. Their weights cancel out, so the motors do not lift a whole car alone.',src:'ASME landmark record: two counterbalanced cars'},
+  {q:'What if one car has more riders?',a:'Then that car pulls harder. The motors must make up the difference. Try the rider buttons and watch the effort bar.',src:'Game demo of the counterbalance idea'},
+  {q:'How steep is the track?',a:'The track is 4,972 feet long and climbs 1,450 feet. The steepest part is a 72.7% grade, about 73 feet up for every 100 feet across.',src:'ASME landmark record'},
+  {q:'What gets inspected every year?',a:'An engineer inspects about 1 mile of track, 6 bridges, 2 stations, and both cars.',src:'CSR Engineering, Lookout Mountain Incline page'},
+  {q:'How do you check how heavy each car is?',mys:1}]},
+ loop:{name:'Track crew',tag:'Game character',intro:'This is the passing loop. I keep the track in shape. Ask away!',qs:[
+  {q:'How do two cars pass on one track?',a:'Halfway up, the track splits into a loop. Each car takes its own side. The switches work by themselves, so no one has to move them.',src:'ASME landmark record'},
+  {q:'What is the winter shutdown?',a:'The Incline closes for repairs in winter 2027 (planned for Jan 4 to Feb 28). A contractor will replace 35 crossties, add shim plates under crossties and stringers, and install about 1,120 feet of brake timber. It happens every other year.',src:'CARTA board meeting, Dec 2026; Local 3 news'},
+  {q:'What is a crosstie?',a:'A crosstie is a beam under the two rails. It holds the rails the right distance apart and spreads the weight into the ground.',src:'General railroad knowledge'},
+  {q:'How do you walk a track this steep safely?',mys:1}]},
+ engine:{name:'Hoist operator',tag:'Game character',intro:'You made it to the engine room. This is where the cars get their pull.',qs:[
+  {q:'What does a hoist operator do in the game?',a:'In the Hoist Console game, you move a lever to control the speed of both cars, answer radio calls, and stop the car at the platform. The real job has more parts than the game shows.',src:'Game description'},
+  {q:'What do the motors do?',a:'Two 100 horsepower electric motors turn the drums, and the drums move the cable that pulls the cars.',src:'ASME landmark record'},
+  {q:'What is a governor?',a:'A centrifugal governor is a safety device. It reacts if the speed gets too high.',src:'ASME landmark record'},
+  {q:'What if the cable breaks or stretches?',a:'The ASME record says a safety brake works if the cable breaks or stretches.',src:'ASME landmark record'},
+  {q:'What is the hardest part of stopping at the platform?',mys:1}]}
+};
+
+/* ---------- state ---------- */
+var S={mode:'start',room:null,paused:true,t:0,fade:0,hintT:0,cp:0.3,l1:20,l2:20};
+var K={};var jumpQ=false;
+function countFound(r){var n=0;FINDS[r].forEach(function(f){if(save.found[r+'.'+f.id])n++});return n}
+function earned(r){return !!save.badges[r]}
+function nbadges(){return STOPS.filter(earned).length}
+
+/* ---------- overworld ---------- */
+var T=60,ROWS=34,COLS=16;
+var DOORS={station:{r:31,c:8,ret:[32,8]},cars:{r:24,c:2,ret:[24,3]},loop:{r:16,c:14,ret:[16,13]},engine:{r:4,c:3,ret:[5,3]}};
+var BLD=[{r0:29,r1:31,c0:5,c1:11,k:'station'},{r0:21,r1:24,c0:0,c1:2,k:'cars'},{r0:13,r1:16,c0:14,c1:15,k:'loop'},{r0:1,r1:4,c0:3,c1:12,k:'engine'}];
+function hash(r,c){var h=(r*73856093)^(c*19349663);h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)%100}
+function doorAt(r,c){for(var k in DOORS)if(DOORS[k].r===r&&DOORS[k].c===c)return k;return null}
+function blocked(r,c){
+  if(r<0||c<0||r>=ROWS||c>=COLS)return true;
+  if(doorAt(r,c))return false;
+  for(var i=0;i<BLD.length;i++){var b=BLD[i];if(r>=b.r0&&r<=b.r1&&c>=b.c0&&c<=b.c1)return true}
+  if(r>=5&&r<=28&&c>=5&&c<=11)return true;
+  if(r>=0&&r<=33&&(c<=1||c>=14)&&hash(r,c)<45)return true;
+  if(r<=12&&c>=13&&hash(r,c)<30)return true;
+  return false;
+}
+function isPath(r,c){return (r>=29&&c>=2&&c<=13)||(r>=5&&r<=28&&((c>=3&&c<=4)||(c>=12&&c<=13)))||(r===5&&c>=3&&c<=13)}
+var P={r:33,c:8,fr:33,fc:8,face:'up',mv:0,from:null,to:null};
+var ret={station:null};
+function stepOver(dr,dc,face){
+  if(P.mv>0)return;
+  P.face=face;var nr=P.r+dr,nc=P.c+dc;
+  if(blocked(nr,nc))return;
+  P.from={r:P.r,c:P.c};P.to={r:nr,c:nc};P.mv=.001;
+}
+function updateOver(dt){
+  if(P.mv>0){
+    P.mv+=dt/.17;
+    var u=Math.min(1,P.mv);P.fr=P.from.r+(P.to.r-P.from.r)*u;P.fc=P.from.c+(P.to.c-P.from.c)*u;
+    if(P.mv>=1){P.r=P.to.r;P.c=P.to.c;P.fr=P.r;P.fc=P.c;P.mv=0;var d=doorAt(P.r,P.c);if(d){enterRoom(d);return}}
+  }
+  if(P.mv===0){
+    if(K.up)stepOver(-1,0,'up');else if(K.down)stepOver(1,0,'down');else if(K.left)stepOver(0,-1,'left');else if(K.right)stepOver(0,1,'right');
+  }
+}
+function carPhase(t){var c=(t%48)/48;if(c<.45)return sm(c/.45);if(c<.5)return 1;if(c<.95)return 1-sm((c-.5)/.45);return 0}
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function railX(row,side){var m=sm((row-13)/1)*(1-sm((row-19)/1));var d=m*(side==='L'?-1:1);return (8.5+d)*T}
+function drawOver(){
+  var camY=Math.max(0,Math.min(ROWS*T-VH,P.fr*T+T/2-VH/2));
+  ctx.save();ctx.translate(0,-camY);
+  var r0=Math.floor(camY/T),r1=Math.min(ROWS-1,r0+10),r,c;
+  for(r=r0;r<=r1;r++)for(c=0;c<COLS;c++){
+    var x=c*T,y=r*T,h=hash(r,c);
+    ctx.fillStyle=isPath(r,c)?(h%2?'#CDBB90':'#C5B284'):(h%3===0?'#4f7a3d':(h%3===1?'#4a7339':'#538043'));
+    ctx.fillRect(x,y,T,T);
+    if(!isPath(r,c)&&h%7===0){ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x+12,y+30,3,8);ctx.fillRect(x+40,y+14,3,8)}
+  }
+  /* corridor */
+  ctx.fillStyle='#6b6458';ctx.fillRect(5*T,5*T,7*T,24*T);
+  ctx.fillStyle='#7d766a';for(r=5;r<29;r++)for(c=5;c<12;c++)if(hash(r,c)<40)ctx.fillRect(c*T+hash(c,r)%40,r*T+hash(r+3,c)%40,8,6);
+  ctx.fillStyle='#5a3c1f';ctx.fillRect(5*T,5*T,6,24*T);ctx.fillRect(12*T-6,5*T,6,24*T);
+  /* ties and rails */
+  function rails(side){
+    var y;
+    ctx.strokeStyle='#4a3216';ctx.lineWidth=5;
+    for(y=5*T+8;y<29*T;y+=16){var cx=railX(y/T,side);ctx.beginPath();ctx.moveTo(cx-18,y);ctx.lineTo(cx+18,y);ctx.stroke()}
+    ctx.strokeStyle='#cfd5d9';ctx.lineWidth=3;
+    [-12,12].forEach(function(o){ctx.beginPath();for(y=5*T;y<=29*T;y+=6){var cx=railX(y/T,side)+o;if(y===5*T)ctx.moveTo(cx,y);else ctx.lineTo(cx,y)}ctx.stroke()});
+  }
+  rails('L');rails('R');
+  /* cars */
+  var a=carPhase(S.t);
+  function ovcar(s,side,num,col){
+    var row=28.4-s*(28.4-6.2),cx=railX(row,side),cy=row*T;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(cx-23,cy-44,50,92);
+    ctx.fillStyle=col;ctx.fillRect(cx-26,cy-48,50,92);
+    ctx.fillStyle='#e0cfa4';ctx.fillRect(cx-21,cy-43,40,82);
+    ctx.fillStyle='#3a2d0d';ctx.fillRect(cx-21,cy-20,40,3);ctx.fillRect(cx-21,cy+2,40,3);ctx.fillRect(cx-21,cy+24,40,3);
+    ctx.fillStyle='#1B2430';ctx.font='700 16px JetBrains Mono, monospace';ctx.textAlign='center';ctx.fillText(num,cx-1,cy-26);
+  }
+  ovcar(a,'L','1','#B9772E');ovcar(1-a,'R','2','#8C5A2B');
+  /* trestle marks */
+  [7,10.5,23,26].forEach(function(rr){ctx.fillStyle='rgba(60,40,20,.5)';ctx.fillRect(5*T+10,rr*T,12,10);ctx.fillRect(12*T-22,rr*T,12,10)});
+  /* loop label */
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='700 15px Barlow Condensed, sans-serif';ctx.textAlign='center';ctx.fillText('PASSING LOOP',8.5*T,12.55*T);
+  /* trees */
+  for(r=r0;r<=r1;r++)for(c=0;c<COLS;c++){
+    if(!blocked(r,c)||doorAt(r,c))continue;
+    var inb=false;BLD.forEach(function(b){if(r>=b.r0&&r<=b.r1&&c>=b.c0&&c<=b.c1)inb=true});
+    if(inb||(r>=5&&r<=28&&c>=5&&c<=11))continue;
+    var tx=c*T+T/2,ty=r*T+T/2;
+    ctx.fillStyle='#5b3c1c';ctx.fillRect(tx-4,ty+8,8,18);
+    ctx.fillStyle='#2f5a2c';ctx.beginPath();ctx.arc(tx,ty-2,24,0,7);ctx.fill();
+    ctx.fillStyle='#3a6a35';ctx.beginPath();ctx.arc(tx-6,ty-8,13,0,7);ctx.fill();
+  }
+  /* buildings */
+  BLD.forEach(function(b){
+    var x=b.c0*T,y=b.r0*T,w=(b.c1-b.c0+1)*T,h=(b.r1-b.r0+1)*T,roofH=h-T;
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x+8,y+8,w,h);
+    ctx.fillStyle='#8a6038';ctx.fillRect(x,y+roofH,w,T);
+    ctx.fillStyle='#6d4a28';for(var i=0;i<w;i+=14)ctx.fillRect(x+i,y+roofH,2,T);
+    ctx.fillStyle=b.k==='engine'?'#4b4a45':'#9A2F29';ctx.fillRect(x-6,y,w+12,roofH);
+    ctx.fillStyle='rgba(0,0,0,.18)';for(var j=0;j<roofH;j+=12)ctx.fillRect(x-6,y+j,w+12,3);
+    ctx.fillStyle='#FFE9A8';
+    for(var wx=x+20;wx<x+w-40;wx+=T*1.4){ctx.fillRect(wx,y+roofH+12,22,22);ctx.strokeStyle='#3a2d0d';ctx.lineWidth=2;ctx.strokeRect(wx,y+roofH+12,22,22)}
+  });
+  /* doors and labels */
+  var next=null;for(var q=0;q<STOPS.length;q++)if(!earned(STOPS[q])){next=STOPS[q];break}
+  STOPS.forEach(function(k,i){
+    var d=DOORS[k],dx=d.c*T,dy=d.r*T;
+    ctx.fillStyle='#3a2410';ctx.fillRect(dx+8,dy+6,T-16,T-6);
+    ctx.fillStyle='#E8CE86';ctx.fillRect(dx+T-22,dy+T/2,4,4);
+    var bd=null;BLD.forEach(function(b){if(b.k===k)bd=b});
+    var lx=(bd.c0+bd.c1+1)*T/2,ly=bd.r0*T-8;
+    var txt=(i+1)+'  '+({station:'Bottom Station',cars:'Counterbalance Lab',loop:'Passing Loop Lookout',engine:'Top Station: Engine Room'}[k]);
+    ctx.font='700 17px Barlow Condensed, sans-serif';var tw=ctx.measureText(txt).width+26;
+    ctx.fillStyle=earned(k)?'#19C37D':'#E8CE86';ctx.fillRect(lx-tw/2,ly-22,tw,24);ctx.strokeStyle='#3a2d0d';ctx.lineWidth=2;ctx.strokeRect(lx-tw/2,ly-22,tw,24);
+    ctx.fillStyle='#2b2108';ctx.textAlign='center';ctx.fillText(txt+(earned(k)?'  \u2713':''),lx,ly-5);
+    if(k===next){var bob=Math.sin(S.t*5)*5;ctx.fillStyle='#FFB400';ctx.strokeStyle='#3a2d0d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(dx+T/2,dy-4+bob);ctx.lineTo(dx+T/2-12,dy-24+bob);ctx.lineTo(dx+T/2+12,dy-24+bob);ctx.closePath();ctx.fill();ctx.stroke()}
+  });
+  /* player */
+  var px=P.fc*T+T/2,py=P.fr*T+T/2,bob2=P.mv>0?Math.sin(P.mv*Math.PI*2)*2:0;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px,py+22,15,6,0,0,7);ctx.fill();
+  var fc=P.face;
+  if(fc==='up'){ctx.fillStyle='#C9A24B';ctx.fillRect(px-11,py-8+bob2,22,22)}
+  ctx.fillStyle='#0B1F3A';ctx.fillRect(px-12,py-6+bob2,24,26);
+  ctx.fillStyle='#19C37D';ctx.fillRect(px-12,py+8+bob2,24,5);
+  if(fc!=='up'){ctx.fillStyle='#C9A24B';var bx=fc==='left'?px+9:(fc==='right'?px-17:px-9);ctx.fillRect(bx,py-2+bob2,fc==='down'?18:8,20)}
+  ctx.fillStyle='#E7B98E';ctx.beginPath();ctx.arc(px,py-14+bob2,11,0,7);ctx.fill();
+  ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.arc(px,py-17+bob2,11,Math.PI,0);ctx.fill();
+  if(fc==='down'){ctx.fillStyle='#1B2430';ctx.fillRect(px-5,py-14+bob2,2,3);ctx.fillRect(px+3,py-14+bob2,2,3)}
+  if(fc==='left'||fc==='right'){ctx.fillStyle='#1B2430';ctx.fillRect(px+(fc==='left'?-7:5),py-14+bob2,2,3)}
+  ctx.restore();
+}
+
+/* ---------- rooms ---------- */
+function mkPlat(x,y,w){return {x:x,y:y,w:w}}
+var ROOMS={
+ station:{maxX:560,plats:[mkPlat(470,395,70),mkPlat(300,345,130)],npc:{x:210},
+  objs:function(){return {car:{x:600,y:290,w:340,h:165},radio:{x:325,y:215,w:70,h:60},cable:{x:860,y:215,w:100,h:110}}}},
+ cars:{maxX:930,plats:[mkPlat(60,390,110),mkPlat(210,335,110),mkPlat(360,280,110)],npc:{x:640},
+  objs:function(){var p1=cpos(S.cp,0),p2=cpos(1-S.cp,1);return {car1:{x:p1.x-55,y:p1.y-58,w:110,h:70},car2:{x:p2.x-55,y:p2.y-58,w:110,h:70},cable2:{x:830,y:110,w:120,h:150}}}},
+ loop:{maxX:930,plats:[mkPlat(130,395,90),mkPlat(230,340,90),mkPlat(560,395,90)],npc:{x:560},
+  objs:function(){return {'switch':{x:230,y:310,w:120,h:110},meet:{x:420,y:215,w:130,h:170},trestle:{x:700,y:290,w:90,h:160}}}},
+ engine:{maxX:940,plats:[mkPlat(330,395,110),mkPlat(480,340,110),mkPlat(780,385,110)],npc:{x:430},
+  objs:function(){return {motors:{x:90,y:335,w:230,h:120},drum:{x:570,y:130,w:230,h:210},governor:{x:830,y:285,w:100,h:110}}}}
+};
+var pl={x:80,y:GY,vx:0,vy:0,on:true,face:1,anim:0};
+function cpos(s,lane){var x=80+800*s,y=440-290*s;return {x:x,y:y-(lane?-0:0)+(lane?72:0),a:Math.atan2(-290,800)}}
+function enterRoom(k){
+  S.mode='room';S.room=k;S.fade=.35;
+  pl.x=100;pl.y=GY;pl.vx=0;pl.vy=0;pl.on=true;pl.face=1;
+  $('hud-stop').textContent=ROOMTITLE[k];
+  $('b-exit').hidden=false;$('b-hint').hidden=false;
+  $('pad-over').hidden=true;$('pad-room').hidden=false;$('pad-room2').hidden=false;
+  $('demo').classList.toggle('on',k==='cars');
+  renderFinds();
+  for(var i in K)K[i]=false;
+  beep(300,.12,'triangle',.05);
+}
+function exitRoom(){
+  var k=S.room;S.mode='over';S.room=null;S.fade=.3;
+  var d=DOORS[k];P.r=d.ret[0];P.c=d.ret[1];P.fr=P.r;P.fc=P.c;P.mv=0;
+  P.face=({station:'down',cars:'right',loop:'left',engine:'down'})[k];
+  $('hud-stop').textContent='Map';$('b-exit').hidden=true;$('b-hint').hidden=true;
+  $('pad-over').hidden=false;$('pad-room').hidden=true;$('pad-room2').hidden=true;$('demo').classList.remove('on');
+  for(var i in K)K[i]=false;
+  renderFinds();
+}
+function updateRoom(dt){
+  var R=ROOMS[S.room],ax=(K.left?-1:0)+(K.right?1:0);
+  pl.vx=ax*235;if(ax)pl.face=ax;pl.anim+=Math.abs(ax)*dt*10;
+  if((jumpQ||K.up)&&pl.on){pl.vy=-640;pl.on=false;beep(420,.08,'triangle',.04)}jumpQ=false;
+  pl.x=Math.max(34,Math.min(R.maxX,pl.x+pl.vx*dt));
+  var prev=pl.y;pl.vy+=1800*dt;pl.y+=pl.vy*dt;pl.on=false;
+  var plats=R.plats.concat([{x:-50,y:GY,w:1100}]);
+  if(pl.vy>=0)for(var i=0;i<plats.length;i++){var p=plats[i];if(prev<=p.y+2&&pl.y>=p.y&&pl.x>=p.x-8&&pl.x<=p.x+p.w+8){pl.y=p.y;pl.vy=0;pl.on=true}}
+}
+function near(rect){var cx=Math.max(rect.x,Math.min(pl.x,rect.x+rect.w)),cy=Math.max(rect.y,Math.min(pl.y-22,rect.y+rect.h));return Math.hypot(pl.x-cx,pl.y-22-cy)}
+function npcRect(){var R=ROOMS[S.room];return {x:R.npc.x-24,y:GY-92,w:48,h:92}}
+function talk(){
+  if(S.mode!=='room'||S.paused)return;
+  var O=ROOMS[S.room].objs(),best=null,bd=75,id;
+  for(id in O){if(save.found[S.room+'.'+id])continue;var d=near(O[id]);if(d<bd){bd=d;best=['obj',id]}}
+  var dn=near(npcRect());if(dn<bd+8){best=['npc'];bd=dn}
+  if(pl.x<110&&near({x:20,y:GY-100,w:70,h:100})<80&&!best)best=['exit'];
+  if(!best){return}
+  if(best[0]==='obj')foundObj(best[1]);else if(best[0]==='npc')openNpc();else exitRoom();
+}
+function hitTest(x,y){
+  var O=ROOMS[S.room].objs(),id;
+  var n=npcRect();if(x>=n.x-10&&x<=n.x+n.w+10&&y>=n.y-10&&y<=n.y+n.h+10)return ['npc'];
+  for(id in O){var o=O[id];if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h)return ['obj',id]}
+  if(x<100&&y>GY-120&&y<GY+10)return ['exit'];
+  return null;
+}
+cv.addEventListener('pointerdown',function(e){
+  if(S.mode!=='room'||S.paused)return;
+  var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*VW/r.width,y=(e.clientY-r.top)*VH/r.height,h=hitTest(x,y);
+  if(!h)return;
+  if(h[0]==='obj'){if(!save.found[S.room+'.'+h[1]])foundObj(h[1]);else showFact(h[1])}else if(h[0]==='npc')openNpc();else exitRoom();
+});
+
+/* ---------- finds, cards, badges ---------- */
+function renderFinds(){
+  var el=$('finds');
+  if(!S.room){$('finds-h').textContent='Eye-spy list';el.innerHTML='<span class="note" style="color:var(--muted)">Walk to a stop on the map. Doors have brass numbers.</span>';}
+  else{
+    $('finds-h').textContent='Eye-spy: '+ROOMTITLE[S.room]+'  ('+countFound(S.room)+' of 3)';
+    el.innerHTML='';
+    FINDS[S.room].forEach(function(f){var d=document.createElement('div');var on=save.found[S.room+'.'+f.id];d.className='find'+(on?' on':'');d.innerHTML='<i></i><span></span>';d.lastChild.textContent=on?f.name+': '+f.clue.replace(/^Find /,'Found '):f.clue;el.appendChild(d)});
+  }
+  var b=$('badges');b.innerHTML='';
+  STOPS.forEach(function(k){var d=document.createElement('div');d.className='badge'+(earned(k)?' on':'');d.innerHTML='<b></b><span></span>';d.firstChild.textContent=BADGE[k];d.lastChild.textContent=BADGENAME[k];b.appendChild(d)});
+}
+function openCard(small,title,body,actions){
+  S.paused=true;$('c-small').textContent=small;$('c-title').textContent=title;
+  var b=$('c-body');b.innerHTML='';if(typeof body==='string'){b.innerHTML=body}else b.appendChild(body);
+  var a=$('c-actions');a.innerHTML='';actions.forEach(function(x){var e=document.createElement(x.href?'a':'button');e.className='btn'+(x.ghost?' ghost':'');e.textContent=x.t;if(x.href)e.href=x.href;else{e.type='button';e.addEventListener('click',x.f)}a.appendChild(e)});
+  $('ov-card').hidden=false;
+}
+function closeCard(){$('ov-card').hidden=true;S.paused=false;for(var i in K)K[i]=false}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function factBody(f){var d=el('div');d.className='bd';d.style.padding='0';d.appendChild(el('p','',f.fact));d.appendChild(el('p','src','Source: '+f.src));return d}
+function foundObj(id){
+  var k=S.room;save.found[k+'.'+id]=true;persist();ding();renderFinds();
+  var f=FINDS[k].filter(function(x){return x.id===id})[0];
+  var n=countFound(k),acts=[{t:'Keep exploring',f:function(){closeCard();checkBadge(k)}},{t:'Listen',ghost:1,f:function(){speak(f.fact)}}];
+  openCard('You spotted it  ('+n+' of 3)',f.name,factBody(f),acts);
+}
+function showFact(id){var k=S.room,f=FINDS[k].filter(function(x){return x.id===id})[0];openCard('Already spotted',f.name,factBody(f),[{t:'Close',f:closeCard},{t:'Listen',ghost:1,f:function(){speak(f.fact)}}])}
+function checkBadge(k){
+  if(countFound(k)===3&&!earned(k)){save.badges[k]=true;persist();fanfare();renderFinds();
+    var b=el('div');b.appendChild(el('div','big-badge',BADGE[k]));b.appendChild(el('p','','You spotted all three parts at this stop and earned the '+BADGENAME[k]+' badge. Ask the crew member a question or head to the next stop.'));
+    var left=STOPS.filter(function(x){return !earned(x)}).length;
+    openCard('Badge earned',BADGENAME[k]+' badge',b,[{t:left?'Keep going':'See my tour badge',f:function(){closeCard();if(!left)showFinal()}}]);
+  }
+}
+function openNpc(){
+  var k=S.room,c=CREW[k];
+  function menu(){
+    var body=el('div');body.className='bd';body.style.padding='0';
+    body.appendChild(el('p','say',c.intro));
+    body.appendChild(el('p','label','Pick a question'));
+    var qs=el('div','qs');
+    c.qs.forEach(function(q,i){var b=el('button',(save.asked[k+'.'+i]?'asked':'')+(q.mys?' mys':''),q.q);b.type='button';b.addEventListener('click',function(){answer(i)});qs.appendChild(b)});
+    body.appendChild(qs);
+    body.appendChild(el('p','note','Dashed questions have no known answer yet. They save to your list for the real crew.'));
+    openCard(c.tag+' \u00b7 '+ROOMTITLE[k],c.name,body,[{t:'Done talking',f:closeCard},{t:'Listen',ghost:1,f:function(){speak(c.intro)}}]);
+  }
+  function answer(i){
+    var q=c.qs[i];save.asked[k+'.'+i]=true;
+    var body=el('div');body.className='bd';body.style.padding='0';
+    body.appendChild(el('p','label','You asked'));body.appendChild(el('p','',q.q));
+    if(q.mys){
+      var key=c.name+': '+q.q;if(save.saved.indexOf(key)<0)save.saved.push(key);
+      body.appendChild(el('p','say','Great question! We do not know the real answer yet. It is saved on your list, so you can ask a real Incline crew member.'));
+    }else{body.appendChild(el('p','say',q.a));body.appendChild(el('p','src','Source: '+q.src))}
+    persist();ding();
+    openCard(c.tag+' \u00b7 '+c.name,q.mys?'Saved for the real crew':'Answer',body,[{t:'Ask another',f:menu},{t:'Done talking',ghost:1,f:closeCard},{t:'Listen',ghost:1,f:function(){speak(q.mys?'Great question. We do not know the real answer yet. It is saved on your list.':q.a)}}]);
+  }
+  menu();
+}
+function showList(){
+  var body=el('div');body.className='bd';body.style.padding='0';
+  if(!save.saved.length)body.appendChild(el('p','','Your list is empty. Pick the dashed questions when you talk to the crew, and they will land here.'));
+  else{body.appendChild(el('p','','Bring these questions to a real Incline crew member:'));var u=el('ul');save.saved.forEach(function(q){u.appendChild(el('li','',q))});body.appendChild(u)}
+  openCard('Questions for the real crew','My questions',body,[{t:'Close',f:closeCard}]);
+}
+function showFinal(){
+  save.seenDone=true;persist();
+  var b=el('div');b.appendChild(el('div','big-badge','4'));
+  b.appendChild(el('p','','You toured all four stops and spotted all twelve parts. You are ready to run the hoist.'));
+  b.appendChild(el('p','note','Tour bonus: your first trip in the Hoist Console shows a guide dot to follow.'));
+  openCard('Tour complete','Ready for the hoist',b,[{t:'Play the Hoist Console',href:'../'},{t:'My questions',ghost:1,f:showList},{t:'Back to the map',ghost:1,f:function(){closeCard();if(S.mode==='room')exitRoom()}}]);
+}
+
+/* ---------- room drawing ---------- */
+function rr(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function carSide(x,y,w,h,ang,num,col,lbl){
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+  rr(-w/2,-h,w,h,col);ctx.strokeStyle='#2b1a0b';ctx.lineWidth=3;ctx.strokeRect(-w/2,-h,w,h);
+  var n=3,ww=(w-24)/n;for(var i=0;i<n;i++){rr(-w/2+12+i*ww+4,-h+10,ww-8,h*.38,'#FFE9A8');ctx.strokeRect(-w/2+12+i*ww+4,-h+10,ww-8,h*.38)}
+  rr(-w/2,-h*.28,w,5,'#3a2d0d');
+  ctx.fillStyle='#1b1a12';ctx.beginPath();ctx.arc(-w/2+16,2,7,0,7);ctx.arc(w/2-16,2,7,0,7);ctx.fill();
+  ctx.fillStyle='#1B2430';ctx.font='700 15px JetBrains Mono, monospace';ctx.textAlign='center';ctx.fillText(lbl||('CAR '+num),0,-h+h*.38+34);
+  ctx.restore();
+}
+function sky(a,b){var g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,VW,GY)}
+function floor(c1,c2){rr(0,GY,VW,VH-GY,c1);for(var x=0;x<VW;x+=60)rr(x,GY,2,VH-GY,c2);rr(0,GY,VW,6,c2)}
+function mount(){ctx.fillStyle='#7D9AA8';ctx.beginPath();ctx.moveTo(0,330);for(var x=0;x<=VW;x+=40)ctx.lineTo(x,300+Math.sin(x/90)*30+Math.sin(x/37)*12);ctx.lineTo(VW,GY);ctx.lineTo(0,GY);ctx.fill();ctx.fillStyle='#5E8068';ctx.beginPath();ctx.moveTo(0,390);for(x=0;x<=VW;x+=40)ctx.lineTo(x,370+Math.sin(x/70+1)*20);ctx.lineTo(VW,GY);ctx.lineTo(0,GY);ctx.fill()}
+function drawPlats(R){R.plats.forEach(function(p){rr(p.x,p.y,p.w,12,'#7a5230');rr(p.x,p.y,p.w,4,'#a77a45');rr(p.x+6,p.y+12,6,GY-p.y-12,'#5b3c1c');rr(p.x+p.w-12,p.y+12,6,GY-p.y-12,'#5b3c1c')})}
+function npcDraw(R,col,hat){
+  var x=R.npc.x,y=GY;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+2,22,6,0,0,7);ctx.fill();
+  rr(x-14,y-52,28,40,col);rr(x-14,y-14,11,14,'#1B2430');rr(x+3,y-14,11,14,'#1B2430');
+  ctx.fillStyle='#D9A77C';ctx.beginPath();ctx.arc(x,y-64,14,0,7);ctx.fill();
+  ctx.fillStyle=hat;ctx.fillRect(x-16,y-76,32,9);ctx.fillRect(x-10,y-84,20,10);
+  ctx.fillStyle='#1B2430';ctx.fillRect(x+4,y-66,3,3);
+  var bob=Math.sin(S.t*3)*3;ctx.fillStyle='#FFB400';ctx.strokeStyle='#3a2d0d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-102+bob,10,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#3a2d0d';ctx.font='700 14px Barlow Condensed, sans-serif';ctx.textAlign='center';ctx.fillText('?',x,y-97+bob);
+}
+function playerDraw(){
+  var x=pl.x,y=pl.y,f=pl.face,leg=pl.on?Math.sin(pl.anim)*6:0;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+2,16,5,0,0,7);ctx.fill();
+  rr(x-9+leg,y-12,8,12,'#1B2430');rr(x+1-leg,y-12,8,12,'#1B2430');
+  rr(x-f*13-6,y-40,12,26,'#C9A24B');
+  rr(x-10,y-42,20,32,'#0B1F3A');rr(x-10,y-18,20,5,'#19C37D');
+  ctx.fillStyle='#E7B98E';ctx.beginPath();ctx.arc(x,y-52,10,0,7);ctx.fill();
+  ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.arc(x,y-55,10,Math.PI,0);ctx.fill();ctx.fillRect(x-f*10-(f>0?0:3),y-56,3,8);
+  ctx.fillStyle='#1B2430';ctx.fillRect(x+f*4-1,y-54,2,3);
+}
+function foundMark(o,id){
+  if(!save.found[S.room+'.'+id])return;
+  var x=o.x+o.w-6,y=o.y+6;ctx.fillStyle='#19C37D';ctx.strokeStyle='#04271a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#04271a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-6,y);ctx.lineTo(x-1,y+5);ctx.lineTo(x+7,y-5);ctx.stroke();
+}
+function hintRing(o,id){
+  if(S.hintT<=0||save.found[S.room+'.'+id]||S.hintId!==id)return;
+  ctx.strokeStyle='#FFB400';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.lineDashOffset=-S.t*30;ctx.strokeRect(o.x-6,o.y-6,o.w+12,o.h+12);ctx.setLineDash([]);
+}
+function exitDoor(){rr(24,GY-104,56,104,'#3a2410');ctx.strokeStyle='#E8CE86';ctx.lineWidth=3;ctx.strokeRect(24,GY-104,56,104);rr(66,GY-52,5,5,'#E8CE86');ctx.fillStyle='#E8CE86';ctx.font='700 14px Barlow Condensed, sans-serif';ctx.textAlign='center';ctx.fillText('MAP',52,GY-112)}
+function drawRoom(){
+  var k=S.room,R=ROOMS[k],O=R.objs(),t=S.t,id,x,y,i;
+  if(k==='station'){
+    rr(0,0,VW,GY,'#5b3c1c');for(x=0;x<VW;x+=48)rr(x,0,3,GY,'#4a3016');
+    rr(120,70,160,170,'#9fc7de');
+    ctx.save();ctx.beginPath();ctx.rect(120,70,160,170);ctx.clip();ctx.fillStyle='#4d6e7a';ctx.beginPath();ctx.moveTo(120,240);ctx.lineTo(160,170);ctx.lineTo(210,210);ctx.lineTo(250,150);ctx.lineTo(280,240);ctx.fill();ctx.restore();
+    ctx.strokeStyle='#2b1a0b';ctx.lineWidth=8;ctx.strokeRect(120,70,160,170);rr(197,70,6,170,'#2b1a0b');rr(120,152,160,6,'#2b1a0b');
+    /* repaint wall/floor */
+    floor('#3a2a18','#2b1a0b');
+    rr(560,GY-60,6,60,'#2b1a0b');rr(560,GY-60,70,6,'#2b1a0b');
+    /* rails */
+    rr(590,GY-4,370,4,'#cfd5d9');rr(590,GY+14,370,4,'#cfd5d9');for(x=600;x<VW;x+=34)rr(x,GY-6,14,28,'#4a3216');
+    carSide(780,GY-6,340,150,0,1,'#B9772E','CAR 1');
+    ctx.strokeStyle='#2b2b2b';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(900,300);ctx.lineTo(960,230);ctx.stroke();ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(900,300);ctx.lineTo(960,230);ctx.stroke();
+    rr(325,215,70,60,'#2b2b26');rr(331,221,58,34,'#1b1a12');ctx.fillStyle='#FFB400';ctx.fillRect(338,262,10,6);ctx.fillStyle='#19C37D';ctx.fillRect(356,262,10,6);ctx.strokeStyle='#8A6B22';ctx.lineWidth=2;for(i=0;i<4;i++){ctx.beginPath();ctx.moveTo(338,229+i*7);ctx.lineTo(380,229+i*7);ctx.stroke()}
+    ctx.fillStyle='#E8CE86';ctx.font='700 20px Alfa Slab One, serif';ctx.textAlign='left';ctx.fillText('BOTTOM STATION',420,90);
+    rr(470,395,70,12,'#7a5230');rr(476,407,58,43,'#5b3c1c');
+  }
+  if(k==='cars'){
+    sky('#B7D7EA','#E8F1F5');mount();
+    ctx.fillStyle='#4C6B3F';ctx.beginPath();ctx.moveTo(0,GY);ctx.lineTo(60,450);ctx.lineTo(80,440);ctx.lineTo(880,150);ctx.lineTo(960,140);ctx.lineTo(960,GY);ctx.fill();
+    ctx.fillStyle='#3d5c33';ctx.beginPath();ctx.moveTo(80,440);ctx.lineTo(880,150);ctx.lineTo(960,140);ctx.lineTo(960,GY);ctx.lineTo(80,GY);ctx.fill();
+    floor('#33472f','#26371f');
+    var A=cpos(0,0),B=cpos(1,0);
+    [0,1].forEach(function(l){ctx.strokeStyle='#3a2a15';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(A.x,A.y+(l?72:0));ctx.lineTo(B.x,B.y+(l?72:0));ctx.stroke();ctx.strokeStyle='#cfd5d9';ctx.lineWidth=3;ctx.setLineDash([10,6]);ctx.stroke();ctx.setLineDash([])});
+    /* cable */
+    var c1=cpos(S.cp,0),c2=cpos(1-S.cp,1);
+    ctx.strokeStyle='#202020';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(c1.x,c1.y-30);ctx.lineTo(880,120);ctx.arc(905,146,26,-Math.PI*.55,Math.PI*.55);ctx.lineTo(c2.x,c2.y-30);ctx.stroke();
+    ctx.fillStyle='#8A6B22';ctx.beginPath();ctx.arc(905,146,26,0,7);ctx.fill();ctx.strokeStyle='#3a2d0d';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#E8CE86';ctx.beginPath();ctx.arc(905,146,8,0,7);ctx.fill();
+    ctx.fillStyle='#3a2d0d';ctx.font='700 14px Barlow Condensed, sans-serif';ctx.textAlign='center';ctx.fillText('DRUM',905,100);
+    carSide(c1.x,c1.y,110,66,c1.a,1,'#B9772E');carSide(c2.x,c2.y,110,66,c2.a,2,'#8C5A2B');
+    ctx.fillStyle='#fff';ctx.font='700 18px Alfa Slab One, serif';ctx.textAlign='left';ctx.fillText('COUNTERBALANCE LAB',24,60);
+  }
+  if(k==='loop'){
+    sky('#9CC3DE','#F7D6A0');mount();floor('#33472f','#26371f');
+    function cy(x){return 430-0.25*x}
+    function off(x){return sm((x-250)/80)*(1-sm((x-630)/80))}
+    function lane(l,x){return cy(x)+(l?50:-50)*off(x)}
+    for(x=0;x<=960;x+=40){if(x%80===40||x<0)continue;var yy=cy(x)+60;if(x>150&&x<820&&x%80===0){ctx.strokeStyle='#5b3c1c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-22,GY);ctx.lineTo(x-8,yy);ctx.moveTo(x+22,GY);ctx.lineTo(x+8,yy);ctx.moveTo(x-18,GY-40);ctx.lineTo(x+18,GY-90);ctx.stroke()}}
+    /* trestle drawn at 700 */
+    ctx.strokeStyle='#5b3c1c';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(690,GY);ctx.lineTo(715,cy(715)+14);ctx.moveTo(770,GY);ctx.lineTo(745,cy(745)+14);ctx.moveTo(700,GY-60);ctx.lineTo(760,GY-60);ctx.moveTo(694,GY-10);ctx.lineTo(758,GY-110);ctx.moveTo(766,GY-10);ctx.lineTo(702,GY-110);ctx.stroke();
+    [0,1].forEach(function(l){ctx.strokeStyle='#3a2a15';ctx.lineWidth=9;ctx.beginPath();for(x=0;x<=960;x+=10)ctx.lineTo(x,lane(l,x)+14);ctx.stroke();ctx.strokeStyle='#cfd5d9';ctx.lineWidth=3;ctx.setLineDash([10,6]);ctx.stroke();ctx.setLineDash([])});
+    var a=carPhase(t*3);
+    var ax=60+840*a,bx=900-840*a;
+    function ang(l,x){return Math.atan2(lane(l,x+4)-lane(l,x-4),8)}
+    carSide(ax,lane(0,ax)+8,110,48,ang(0,ax),1,'#B9772E');carSide(bx,lane(1,bx)+8,110,48,ang(1,bx),2,'#8C5A2B');
+    ctx.fillStyle='#fff';ctx.font='700 18px Alfa Slab One, serif';ctx.textAlign='left';ctx.fillText('PASSING LOOP',24,60);
+    S._lane=lane;
+  }
+  if(k==='engine'){
+    rr(0,0,VW,GY,'#2b2824');for(y=0;y<GY;y+=36)for(x=((y/36)%2)*40;x<VW;x+=80){rr(x+2,y+2,76,32,'#35312c')}
+    for(x=60;x<VW;x+=200){rr(x,70,70,130,'#10100e');ctx.fillStyle='#6f8aa0';ctx.beginPath();ctx.arc(x+35,70,35,Math.PI,0);ctx.fill();ctx.fillRect(x,70,70,130);rr(x,70,70,130,'rgba(111,138,160,.55)')}
+    rr(0,0,VW,30,'#4a3216');for(x=0;x<VW;x+=160)rr(x,0,14,60,'#3a2810');
+    floor('#3a352e','#26231f');
+    var g=ctx.createRadialGradient(480,40,10,480,40,420);g.addColorStop(0,'rgba(255,220,140,.22)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,GY);
+    /* motors */
+    [0,1].forEach(function(m){var mx=90+m*120;rr(mx,345,100,105,'#1E4A3A');rr(mx,345,100,10,'#143328');rr(mx+8,370,84,34,'#143328');rr(mx+20,376,60,22,'#C9A24B');ctx.fillStyle='#3a2d0d';ctx.font='700 13px JetBrains Mono, monospace';ctx.textAlign='center';ctx.fillText('100 HP',mx+50,392);rr(mx-8,436,116,14,'#2b2824')});
+    rr(320,380,260,16,'#26231f');
+    /* shaft to drum */
+    rr(200,305,430,16,'#8a8f94');
+    /* drum */
+    ctx.save();ctx.translate(680,235);ctx.fillStyle='#4a3216';ctx.beginPath();ctx.arc(0,0,105,0,7);ctx.fill();ctx.strokeStyle='#2b1a0b';ctx.lineWidth=5;ctx.stroke();
+    ctx.rotate(t*0.4);for(i=0;i<8;i++){ctx.rotate(Math.PI/4);rr(-5,-98,10,98,'#7a5230')}
+    ctx.restore();
+    ctx.strokeStyle='#202020';ctx.lineWidth=3;for(i=0;i<5;i++){ctx.beginPath();ctx.arc(680,235,104-i*7,0,7);ctx.stroke()}
+    ctx.fillStyle='#E8CE86';ctx.beginPath();ctx.arc(680,235,14,0,7);ctx.fill();ctx.strokeStyle='#3a2d0d';ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle='#202020';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(780,260);ctx.lineTo(960,330);ctx.stroke();
+    rr(800,296,12,150,'#3a352e');
+    /* governor */
+    rr(872,330,12,120,'#8a8f94');rr(858,445,40,8,'#555');
+    var sp=t*6,sw=18+10*Math.abs(Math.sin(sp*.2));
+    ctx.strokeStyle='#8a8f94';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(878,330);ctx.lineTo(878-sw,300);ctx.moveTo(878,330);ctx.lineTo(878+sw,300);ctx.stroke();
+    ctx.fillStyle='#C9A24B';ctx.beginPath();ctx.arc(878-sw,298,10,0,7);ctx.arc(878+sw,298,10,0,7);ctx.fill();
+    /* desk */
+    rr(380,408,100,42,'#5b3c1c');rr(380,408,100,5,'#a77a45');rr(430,386,6,24,'#C9A24B');ctx.fillStyle='#C9A24B';ctx.beginPath();ctx.arc(433,384,6,0,7);ctx.fill();
+    ctx.fillStyle='#E8CE86';ctx.font='700 20px Alfa Slab One, serif';ctx.textAlign='left';ctx.fillText('ENGINE ROOM',24,60);
+  }
+  exitDoor();drawPlats(R);
+  for(id in O){foundMark(O[id],id);hintRing(O[id],id)}
+  var col={station:'#1E4A3A',cars:'#9A2F29',loop:'#B9772E',engine:'#1E4A3A'}[k],hat={station:'#C9A24B',cars:'#F2F5F9',loop:'#FFB400',engine:'#C9A24B'}[k];
+  npcDraw(R,col,hat);
+  playerDraw();
+  if(near(npcRect())<80){ctx.fillStyle='rgba(17,23,21,.85)';ctx.fillRect(R.npc.x-70,GY-150,140,26);ctx.fillStyle='#E8CE86';ctx.font='700 15px Barlow Condensed, sans-serif';ctx.textAlign='center';ctx.fillText('Press E or tap to talk',R.npc.x,GY-132)}
+}
+
+/* ---------- loop ---------- */
+var last=0;
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000||0);last=now;S.t+=dt;
+  if(S.hintT>0)S.hintT-=dt;
+  if(!S.paused){if(S.mode==='over')updateOver(dt);else if(S.mode==='room'){if(S.room==='cars')S.cp=$('r-pos').value/100;updateRoom(dt)}}
+  if(S.mode==='room'||S.mode==='over'||S.mode==='start'){ctx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);ctx.clearRect(0,0,VW,VH);
+    if(S.mode==='room')drawRoom();else drawOver();
+    if(S.fade>0){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,S.fade/.3)+')';ctx.fillRect(0,0,VW,VH);S.fade-=dt}}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+var map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right',W:'up',S:'down',A:'left',D:'right'};
+document.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(t==='INPUT'&&e.target.type==='text')return;
+  if(e.key==='Escape'&&!$('ov-card').hidden){closeCard();return}
+  if(S.paused)return;
+  var k=map[e.key];
+  if(S.mode==='room'&&(e.key===' '||e.key==='Spacebar')){e.preventDefault();if(!e.repeat)jumpQ=true;return}
+  if(k){if(S.mode==='room'&&k==='down')return;K[k]=true;e.preventDefault();return}
+  if(S.mode==='room'&&(e.key==='e'||e.key==='E'||e.key==='Enter')){if(!e.repeat)talk();e.preventDefault()}
+});
+document.addEventListener('keyup',function(e){var k=map[e.key];if(k)K[k]=false});
+Array.prototype.forEach.call(document.querySelectorAll('.pb'),function(b){
+  var k=b.getAttribute('data-k');
+  function dn(e){e.preventDefault();ac();b.classList.add('dn');if(k==='jump')jumpQ=true;else if(k==='talk')talk();else K[k]=true}
+  function up(){b.classList.remove('dn');if(k!=='jump'&&k!=='talk')K[k]=false}
+  b.addEventListener('pointerdown',dn);['pointerup','pointerleave','pointercancel'].forEach(function(v){b.addEventListener(v,up)});
+});
+
+/* ---------- buttons ---------- */
+function syncSound(){$('b-sound').textContent='Sound: '+(save.sound?'on':'off');$('b-sound').setAttribute('aria-pressed',save.sound?'true':'false')}
+$('b-sound').addEventListener('click',function(){save.sound=!save.sound;persist();syncSound();if(save.sound)ding()});
+$('b-exit').addEventListener('click',function(){if(S.mode==='room'&&!S.paused)exitRoom()});
+$('b-list').addEventListener('click',function(){if(S.paused&&!$('ov-start').hidden)return;showList()});
+$('b-hint').addEventListener('click',function(){
+  if(S.mode!=='room'||S.paused)return;
+  var left=FINDS[S.room].filter(function(f){return !save.found[S.room+'.'+f.id]});
+  if(!left.length){return}S.hintId=left[0].id;S.hintT=4;
+});
+$('b-help').addEventListener('click',function(){
+  var b=el('div');b.className='bd';b.style.padding='0';
+  var u=el('ul');['On the map, walk to a numbered door. Step onto it to go in.','In a room, find three hidden parts. Read the clue list under the picture, then walk up and press E, or tap the part.','Talk to the crew member (the one with the question mark) and pick questions. Dashed questions are saved for the real crew.','Finish all four stops to earn four badges and a bonus for the Hoist Console game.','Stuck? Press the Hint button in a room.'].forEach(function(t){u.appendChild(el('li','',t))});b.appendChild(u);
+  openCard('Field guide','How to play',b,[{t:'Back to the tour',f:function(){closeCard();if(S.mode==='start')$('ov-start').hidden=false}}]);
+});
+function startTour(cont){ac();$('ov-start').hidden=true;S.mode='over';S.paused=false;renderFinds()}
+$('b-go').addEventListener('click',function(){startTour(false)});
+$('b-cont').addEventListener('click',function(){startTour(true)});
+/* counterbalance demo */
+function effort(){
+  var d=Math.abs(S.l1-S.l2),pct=Math.round(d/42*100);
+  $('l1').textContent=S.l1;$('l2').textContent=S.l2;$('ef').style.width=pct+'%';$('ef').style.background=pct<25?'#19C37D':(pct<60?'#FFB400':'#FF6B5E');
+  $('eft').textContent=d===0?'Balanced. The motors only fight friction.':('The motors must make up the weight of about '+d+' riders.');
+}
+function ld(id,k,dv){$(id).addEventListener('click',function(){S[k]=Math.max(0,Math.min(42,S[k]+dv));effort()})}
+ld('l1m','l1',-6);ld('l1p','l1',6);ld('l2m','l2',-6);ld('l2p','l2',6);effort();
+
+/* ---------- boot ---------- */
+syncSound();renderFinds();
+var anyProg=Object.keys(save.found).length>0;
+$('b-cont').hidden=!anyProg;
+window.TourDebug={S:S,P:P,pl:pl,save:save,enterRoom:enterRoom,exitRoom:exitRoom,talk:talk,foundObj:foundObj,openNpc:openNpc,ROOMS:ROOMS,FINDS:FINDS,STOPS:STOPS,checkBadge:checkBadge,hit:function(x,y){return hitTest(x,y)},closeCard:closeCard};
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

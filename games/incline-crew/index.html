@@ -318,11 +318,13 @@ button{cursor:pointer}
         <li><b>Touch:</b> drag the lever up and down. Tap the big red STOP button to stop fast.</li>
         <li><b>Keyboard:</b> <kbd>Up</kbd> and <kbd>Down</kbd> (or <kbd>W</kbd> and <kbd>S</kbd>) move the lever. <kbd>Space</kbd> is STOP. <kbd>Enter</kbd> dispatches.</li>
       </ul>
+      <p class="note" id="tour-note">New here? Take the tour first to meet the crew and see how the Incline works. Finish it and your first trip shows a guide dot.</p>
       <p class="note">Prototype inspired by the Lookout Mountain Incline Railway. Simplified for learning. Not an official CARTA game.</p>
     </div>
     <div class="actions">
       <button class="btn" id="b-new" type="button">Start my shift</button>
       <button class="btn ghost paperbtn" id="b-cont" type="button" hidden>Continue my shift</button>
+      <a class="btn ghost paperbtn" id="b-tour" href="tour/" style="text-decoration:none;display:inline-block">Take the tour first</a>
       <button class="btn ghost paperbtn" id="b-easy" type="button" aria-pressed="false">Easy mode: off</button>
     </div>
   </div>
@@ -413,7 +415,7 @@ button{cursor:pointer}
   var FACTS=[
     'The Incline track is almost a mile long and climbs about 1,450 feet. Its steepest grade is 72.7%. (ASME landmark record)',
     'Two cars share one cable. The car going down helps pull the car going up. (ridetheincline.com)',
-    'Two 100 horsepower electric motors turn the drums that move the cable. They replaced steam engines in 1911. (ASME landmark record)',
+    'Two 100 horsepower electric motors turn the drums that move the cable. They have turned the drums since 1911. (ASME landmark record)',
     'A real trip takes about 10 minutes at just under 10 mph, and each car holds 42 riders. (ridetheincline.com FAQ)',
     'Every year an engineer inspects about a mile of track, 6 bridges, 2 stations, and both cars. (CSR Engineering)'
   ];
@@ -422,6 +424,9 @@ button{cursor:pointer}
   var save={stars:[0,0,0],next:0,easy:false,sound:true,voice:false,caption:''};
   try{var raw=localStorage.getItem(SAVE); if(raw){var s=JSON.parse(raw); if(s&&typeof s==='object')for(var k in save)if(k in s)save[k]=s[k]}}catch(e){}
   function persist(){try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}}
+  var tourDone=false;
+  try{var tj=JSON.parse(localStorage.getItem('caa-incline-tour-v1')||'{}');tourDone=!!(tj.badges&&['station','cars','loop','engine'].every(function(k){return tj.badges[k]}))}catch(e){}
+  function hintOn(){return save.easy||(tourDone&&G.trip===0)}
 
   /* ---------- state ---------- */
   var G={screen:'start',trip:0,phase:'idle',p:0,v:0,u:0,t:0,lock:0,estop:false,inT:0,totT:0,trail:[],ev:null,late:false,overrun:false,shortMsg:false,estopAt:-99,comfort:100,streak:0,bestStreak:0,clack:0,prevV:0,kind:''};
@@ -626,7 +631,7 @@ button{cursor:pointer}
     var pr=Math.max(0,Math.min(1,G.p));
     c.fillStyle='#C9A24B';c.strokeStyle='#1B2430';c.lineWidth=2;c.beginPath();c.arc(X(pr),Y(G.v),7,0,Math.PI*2);c.fill();c.stroke();
     c.fillStyle='#1B2430';c.beginPath();c.arc(X(pr),Y(G.v),2.2,0,Math.PI*2);c.fill();
-    if(save.easy&&G.phase==='run'){c.fillStyle='#14935f';c.beginPath();c.arc(X(pr),Y(targetSpeed(pr)),3.5,0,Math.PI*2);c.fill()}
+    if(hintOn()&&G.phase==='run'){c.fillStyle='#14935f';c.beginPath();c.arc(X(pr),Y(targetSpeed(pr)),3.5,0,Math.PI*2);c.fill()}
   }
 
   /* ---------- lever ---------- */
@@ -643,7 +648,7 @@ button{cursor:pointer}
     $('lnum').textContent='Lever '+G.u.toFixed(1)+' mph'+((G.t<G.lock&&G.phase==='run')?' (locked)':'');
     q.setAttribute('aria-valuenow',G.u.toFixed(1));
     var tk=$('gtick');
-    if(save.easy&&G.phase==='run'){tk.style.display='block';tk.style.top=(20+(H-40)*(1-targetSpeed(G.p)/MAXV)-1)+'px'}else tk.style.display='none';
+    if(hintOn()&&G.phase==='run'){tk.style.display='block';tk.style.top=(20+(H-40)*(1-targetSpeed(G.p)/MAXV)-1)+'px'}else tk.style.display='none';
   }
   function fromPointer(e){var r=q.getBoundingClientRect(),f=(e.clientY-r.top-20)/(r.height-40);setLever((1-Math.max(0,Math.min(1,f)))*MAXV)}
   var drag=false;
@@ -871,7 +876,7 @@ button{cursor:pointer}
   window.addEventListener('resize',relayout);
   window.InclineDebug={G:G,targetSpeed:targetSpeed,setLever:setLever,start:startTrip,estop:emergencyStop,save:save};
 
-  syncToggles();toStart();
+  syncToggles();if(tourDone){$('tour-note').textContent='Tour complete! Your first trip shows a guide dot to follow.'}toStart();
   relayout();resetTrip();G.screen='start';openOnly('ov-start');
   var sum0=save.stars[0]+save.stars[1]+save.stars[2];$('b-cont').hidden=!(sum0>0&&sum0<9&&save.stars.indexOf(0)>-1);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){relayout()});
