@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Missing Gingerbread Mystery</title>
+  <style>
+    :root {
+      --wood-dark: #231610;
+      --wood-mid: #3a2419;
+      --wood-light: #5c3a28;
+      --lamp-glow: rgba(255, 224, 130, 0.34);
+      --cream: #fff8ea;
+      --paper: #fcf3de;
+      --ink: #2c1e16;
+      --red: #c93b3b;
+      --red-dark: #992626;
+      --green: #2d7a4f;
+      --green-dark: #1e5737;
+      --gold: #f0b942;
+      --sky-night: #122138;
+      --sky-frost: #213a5e;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #2e1d15 0%, #160e0a 100%);
+      color: var(--cream);
+      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Cozy falling snow background */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(35, 22, 16, 0.92);
+      border: 2px solid #755038;
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--red), #e85d5d);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 3px 0 var(--red-dark);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: #e6d5bc;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .music-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #2b1a12;
+      border: 2px solid #6b4731;
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--cream);
+    }
+
+    .music-picker select {
+      background: transparent;
+      color: var(--cream);
+      border: none;
+      outline: none;
+      font-weight: 700;
+      padding: 3px 2px;
+    }
+
+    .music-picker option {
+      background: #2b1a12;
+      color: var(--cream);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #df4b4b, var(--red));
+      color: #fff;
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #3da068, var(--green));
+      color: #fff;
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd166, var(--gold));
+      color: #2d1b0e;
+      box-shadow: 0 4px 0 #b88418;
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #6e4630, #4d2f20);
+      color: var(--cream);
+      box-shadow: 0 4px 0 #2b1910;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Opening Card */
+    .intro-card {
+      background: linear-gradient(180deg, #1b2f4d 0%, #2c1d16 62%, #3a2419 100%);
+      border: 3px solid #8a6244;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .intro-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .intro-copy h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+      color: var(--gold);
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .intro-copy p {
+      line-height: 1.55;
+      color: #f8ecd5;
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .starla-bubble {
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 12px 14px;
+      border: 3px solid #e0a8c2;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .starla-bubble strong {
+      color: #a82d6b;
+    }
+
+    .intro-art {
+      background: linear-gradient(180deg, #102036, #1d3557);
+      border-radius: 20px;
+      border: 3px solid #755038;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    /* Suspect Lineup Strip */
+    .lineup-bar {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      background: rgba(35, 22, 16, 0.9);
+      border: 2px solid #704b33;
+      border-radius: 16px;
+      padding: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .lineup-bar {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .suspect-pill {
+      background: #2f1e15;
+      border: 2px solid #6b4731;
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      color: var(--cream);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      position: relative;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .suspect-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .suspect-pill.active {
+      background: #57351e;
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(240, 185, 66, 0.45);
+    }
+
+    .suspect-pill.eliminated {
+      opacity: 0.48;
+      text-decoration: line-through;
+    }
+
+    .suspect-pill .clue-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #50d287;
+      box-shadow: 0 0 6px #50d287;
+      display: none;
+    }
+
+    .suspect-pill.has-clue .clue-dot {
+      display: block;
+    }
+
+    .pill-emoji {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+
+    /* Main Interrogation Layout */
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-card {
+      background: linear-gradient(180deg, #2b1b13 0%, #3d261a 100%);
+      border: 3px solid #7d563c;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    /* Interrogation Room SVG Stage */
+    .room-scene {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8.5;
+      background: linear-gradient(180deg, #1b110d 0%, #2d1c14 68%, #472c1e 68%, #2c1a12 100%);
+      overflow: hidden;
+    }
+
+    .room-scene svg.bg-room {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lamp-cone {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 34% 62% at 64% 48%, rgba(255, 228, 145, 0.36) 0%, rgba(255, 210, 90, 0.14) 42%, rgba(0, 0, 0, 0.35) 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    .character-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .detective-wrap {
+      position: absolute;
+      left: 5%;
+      bottom: 14%;
+      width: 28%;
+      max-width: 205px;
+      z-index: 4;
+    }
+
+    .carrots-wrap {
+      position: absolute;
+      left: 27%;
+      bottom: 18%;
+      width: 15%;
+      max-width: 112px;
+      z-index: 5;
+      animation: carrotsBob 3.6s ease-in-out infinite;
+    }
+
+    @keyframes carrotsBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .suspect-wrap {
+      position: absolute;
+      right: 12%;
+      bottom: 17%;
+      width: 32%;
+      max-width: 230px;
+      z-index: 4;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .suspect-wrap.entering {
+      transform: translateX(130%);
+      opacity: 0;
+    }
+
+    .suspect-nameplate {
+      position: absolute;
+      right: 14%;
+      bottom: 5%;
+      background: #1f140e;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      z-index: 6;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    }
+
+    /* Dialogue & Input Area */
+    .dialogue-area {
+      padding: 12px 14px 14px;
+      background: #271811;
+      border-top: 3px solid #6b4731;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-log {
+      background: #1c110c;
+      border: 2px solid #593b28;
+      border-radius: 14px;
+      padding: 10px 12px;
+      max-height: 180px;
+      min-height: 112px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg {
+      padding: 8px 11px;
+      border-radius: 13px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      max-width: 92%;
+    }
+
+    .msg.detective {
+      align-self: flex-end;
+      background: #365a44;
+      color: #f4fff8;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.suspect {
+      align-self: flex-start;
+      background: var(--cream);
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.system {
+      align-self: center;
+      background: rgba(240, 185, 66, 0.16);
+      border: 1px dashed var(--gold);
+      color: #ffe39e;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: #422b1e;
+      color: #ffe8b8;
+      border: 1px solid #8a6244;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .chip:hover {
+      background: #5c3a28;
+    }
+
+    .ask-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ask-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 2px solid #825a40;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .ask-form input:focus {
+      border-color: var(--gold);
+    }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Notebook Side Panel */
+    .notebook {
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 20px;
+      border: 4px solid #754e34;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .notebook-header {
+      background: linear-gradient(90deg, var(--red), #a82e2e);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+    }
+
+    .notebook-list {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 495px;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      background: #fffdf6;
+      border: 2px solid #e2d1b2;
+      border-left: 5px solid #c99a4a;
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .note-item.unlocked {
+      border-left-color: var(--green);
+      background: #f4fbf6;
+    }
+
+    .note-item.eliminated {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .note-title {
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    /* Elimination / Solve Screen */
+    .solve-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .suspect-card {
+      background: var(--paper);
+      color: var(--ink);
+      border: 3px solid #754e34;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .suspect-card.eliminated {
+      opacity: 0.45;
+      background: #e5dccb;
+      transform: scale(0.97);
+    }
+
+    .suspect-card .card-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .suspect-card .card-clue {
+      background: #fff;
+      border: 2px dashed #d6c3a1;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      min-height: 58px;
+    }
+
+    .hint-banner {
+      background: #fff6db;
+      color: #4f3107;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .hint-banner.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* Ending Celebration Screen */
+    .celebration-card {
+      background: linear-gradient(180deg, #173052 0%, #244a75 48%, #3c2619 48%, #281810 100%);
+      border: 4px solid var(--gold);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .celebration-card h2 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .celebration-card p {
+      max-width: 720px;
+      margin: 0 auto 14px;
+      line-height: 1.55;
+      color: #fff6e5;
+      font-size: 1.03rem;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      top: -20px;
+      animation: confettiFall linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(620px) rotate(540deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Navigation & Music Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">🕵️</div>
+        <div>
+          <h1>The Missing Gingerbread Mystery</h1>
+          <p>Designed by Mia • Starring Detective Gnomes &amp; Carrots</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="music-picker" title="Choose quiet Christmas music">
+          <span>🎵</span>
+          <select id="music-select" aria-label="Christmas music selector">
+            <option value="off">Music: Off</option>
+            <option value="silent">Silent Night</option>
+            <option value="jingle">Jingle Bells (Box)</option>
+            <option value="wish">We Wish You a Merry</option>
+          </select>
+        </div>
+        <button class="btn btn-gold" id="btn-go-solve" style="display:none;">
+          🔍 Solve / Eliminate
+        </button>
+        <button class="btn btn-wood" id="btn-go-room" style="display:none;">
+          💡 Back to Room
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: OPENING / INTRO -->
+    <section id="screen-intro" class="screen active">
+      <div class="intro-card">
+        <div class="intro-copy">
+          <h2>Who Ate the Gingerbread Village?</h2>
+          <div class="starla-bubble">
+            <strong>Starla Sugarplum:</strong> "Oh no, <strong>Detective Gnomes</strong>! Someone living next door has been sneaking in and eating the gingerbread houses with the red and green frosting! Bring your rabbit sidekick <strong>Carrots</strong>, shine your desk lamp on all <strong>8 suspects</strong>, type your own questions, and save Gingerbread Village!"
+          </div>
+          <p>
+            Every suspect has a clue—and one of them is being <em>very</em> sneaky. Interview them under the lamp, check Detective Gnomes' Notebook, and eliminate the 7 innocent treats until only the culprit is left!
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button class="btn btn-green" id="btn-start-game" style="font-size:1.05rem; padding:12px 20px;">
+              🚪 Open the Interrogation Room!
+            </button>
+            <span style="font-size:0.84rem; color:#e5d2b5;">Tip: Pick quiet Christmas music in the top bar anytime!</span>
+          </div>
+        </div>
+
+        <div class="intro-art">
+          <svg viewBox="0 0 420 280" width="100%" height="auto" aria-label="Snowy Gingerbread Village">
+            <rect width="420" height="280" fill="#102036"/>
+            <circle cx="350" cy="52" r="24" fill="#fff3c4"/>
+            <circle cx="360" cy="46" r="20" fill="#102036"/>
+            <!-- Stars -->
+            <g fill="#fff8d6">
+              <circle cx="48" cy="36" r="2.2"/><circle cx="110" cy="68" r="1.8"/>
+              <circle cx="190" cy="28" r="2.5"/><circle cx="275" cy="55" r="2"/>
+              <circle cx="310" cy="110" r="1.6"/><circle cx="70" cy="120" r="1.8"/>
+            </g>
+            <!-- Snowy hills -->
+            <path d="M0 195 Q110 155 220 190 T420 182 L420 280 L0 280 Z" fill="#dcebf7"/>
+            <path d="M0 225 Q140 195 270 225 T420 212 L420 280 L0 280 Z" fill="#ffffff"/>
+            <!-- Left Gingerbread House -->
+            <g transform="translate(38,125)">
+              <rect x="0" y="38" width="96" height="72" rx="6" fill="#9c5a2b" stroke="#693918" stroke-width="3"/>
+              <polygon points="-10,42 48,-4 106,42" fill="#7a3e19" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+              <!-- Red & green frosting dots -->
+              <circle cx="18" cy="42" r="5" fill="#d93b3b"/><circle cx="38" cy="42" r="5" fill="#2d9359"/>
+              <circle cx="58" cy="42" r="5" fill="#d93b3b"/><circle cx="78" cy="42" r="5" fill="#2d9359"/>
+              <rect x="36" y="70" width="24" height="40" rx="10" fill="#5e2d10" stroke="#fff" stroke-width="3"/>
+              <circle cx="18" cy="70" r="10" fill="#ffd966" stroke="#fff" stroke-width="3"/>
+              <circle cx="78" cy="70" r="10" fill="#ffd966" stroke="#fff" stroke-width="3"/>
+            </g>
+            <!-- Right Gingerbread House (with bite!) -->
+            <g transform="translate(225,112)">
+              <rect x="0" y="42" width="118" height="84" rx="6" fill="#a86432" stroke="#693918" stroke-width="3"/>
+              <polygon points="-12,46 59,-8 130,46" fill="#7a3e19" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+              <!-- Frosting trim -->
+              <circle cx="15" cy="46" r="5.5" fill="#2d9359"/><circle cx="38" cy="46" r="5.5" fill="#d93b3b"/>
+              <circle cx="60" cy="46" r="5.5" fill="#2d9359"/><circle cx="82" cy="46" r="5.5" fill="#d93b3b"/>
+              <circle cx="104" cy="46" r="5.5" fill="#2d9359"/>
+              <rect x="44" y="80" width="30" height="46" rx="12" fill="#5e2d10" stroke="#fff" stroke-width="3"/>
+              <circle cx="24" cy="78" r="11" fill="#ffd966" stroke="#fff" stroke-width="3"/>
+              <!-- Bite taken out! -->
+              <circle cx="116" cy="24" r="16" fill="#102036"/>
+              <circle cx="122" cy="46" r="14" fill="#102036"/>
+              <circle cx="112" cy="64" r="12" fill="#102036"/>
+            </g>
+            <!-- Pine trees -->
+            <g transform="translate(168,158)">
+              <rect x="11" y="42" width="8" height="14" fill="#5a3418"/>
+              <polygon points="15,0 0,24 30,24" fill="#246e45"/>
+              <polygon points="15,14 -3,44 33,44" fill="#2d8755"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: INTERROGATION ROOM -->
+    <section id="screen-room" class="screen">
+      <!-- Suspect Lineup Strip -->
+      <div class="lineup-bar" id="lineup-bar"></div>
+
+      <div class="game-grid">
+        <!-- Left: Lamp-lit Room + Live Typing -->
+        <div class="stage-card">
+          <div class="room-scene">
+            <!-- Cozy background wall + snowy frosted window + lamp -->
+            <svg class="bg-room" viewBox="0 0 800 425" preserveAspectRatio="xMidYMid slice">
+              <!-- Wood paneling -->
+              <rect width="800" height="295" fill="#2b1b13"/>
+              <g stroke="#3c261b" stroke-width="3" opacity="0.7">
+                <line x1="80" y1="0" x2="80" y2="295"/><line x1="160" y1="0" x2="160" y2="295"/>
+                <line x1="240" y1="0" x2="240" y2="295"/><line x1="560" y1="0" x2="560" y2="295"/>
+                <line x1="640" y1="0" x2="640" y2="295"/><line x1="720" y1="0" x2="720" y2="295"/>
+              </g>
+              <!-- Frosted Window showing snowy village -->
+              <g transform="translate(275,28)">
+                <rect width="248" height="162" rx="10" fill="#142945" stroke="#6c4830" stroke-width="10"/>
+                <circle cx="205" cy="36" r="14" fill="#fff2b8"/>
+                <path d="M5 130 Q75 106 140 128 T243 122 L243 157 L5 157 Z" fill="#e6f2fc"/>
+                <!-- Mini Gingerbread houses outside -->
+                <rect x="34" y="102" width="44" height="32" fill="#9c5a2b"/>
+                <polygon points="28,104 56,82 84,104" fill="#703615" stroke="#fff" stroke-width="3"/>
+                <circle cx="42" cy="104" r="3" fill="#d93b3b"/><circle cx="56" cy="104" r="3" fill="#2d9359"/><circle cx="70" cy="104" r="3" fill="#d93b3b"/>
+                <rect x="132" y="96" width="52" height="36" fill="#a86432"/>
+                <polygon points="124,98 158,72 192,98" fill="#703615" stroke="#fff" stroke-width="3"/>
+                <circle cx="140" cy="98" r="3" fill="#2d9359"/><circle cx="158" cy="98" r="3" fill="#d93b3b"/><circle cx="176" cy="98" r="3" fill="#2d9359"/>
+                <!-- Window panes -->
+                <line x1="124" y1="0" x2="124" y2="162" stroke="#6c4830" stroke-width="6"/>
+                <line x1="0" y1="82" x2="248" y2="82" stroke="#6c4830" stroke-width="6"/>
+              </g>
+              <!-- Interrogation wooden table -->
+              <rect x="0" y="295" width="800" height="130" fill="#593622"/>
+              <rect x="0" y="290" width="800" height="16" fill="#7a4c31"/>
+              <!-- Desk Lamp on left-center shining toward suspect -->
+              <g transform="translate(310,205)">
+                <ellipse cx="18" cy="92" rx="34" ry="10" fill="#2e2018"/>
+                <path d="M18 92 L8 35 L46 22" stroke="#c99c38" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <polygon points="36,2 84,32 54,54 24,26" fill="#2d6e47" stroke="#f0b942" stroke-width="3"/>
+                <ellipse cx="70" cy="43" rx="14" ry="18" transform="rotate(-35 70 43)" fill="#fff4b5"/>
+              </g>
+            </svg>
+
+            <div class="lamp-cone"></div>
+
+            <!-- Characters Layer -->
+            <div class="character-layer">
+              <!-- Detective Gnomes -->
+              <div class="detective-wrap" id="detective-svg"></div>
+              <!-- Carrots (Pet Rabbit with Gnome Face!) -->
+              <div class="carrots-wrap" id="carrots-svg" title="Carrots — the pet rabbit with a gnome face!"></div>
+              <!-- Active Suspect -->
+              <div class="suspect-wrap" id="suspect-svg"></div>
+              <div class="suspect-nameplate" id="suspect-nameplate">Donut</div>
+            </div>
+          </div>
+
+          <!-- Dialogue + Live Typing -->
+          <div class="dialogue-area">
+            <div class="chat-log" id="chat-log"></div>
+
+            <div class="quick-chips">
+              <button type="button" class="chip" data-q="Where were you last night?">Where were you?</button>
+              <button type="button" class="chip" data-q="Why couldn't it be you?">Why couldn't it be you?</button>
+              <button type="button" class="chip" data-q="Did you eat the gingerbread houses?">Did you eat it?</button>
+            </div>
+
+            <form class="ask-form" id="ask-form">
+              <input
+                type="text"
+                id="question-input"
+                placeholder="Type what Detective Gnomes says..."
+                autocomplete="off"
+                maxlength="160"
+              />
+              <button type="submit" class="btn btn-green">Ask</button>
+            </form>
+
+            <div class="stage-footer">
+              <button type="button" class="btn btn-wood" id="btn-prev-suspect">⬅ Previous</button>
+              <span id="clues-counter" style="font-size:0.86rem; color:#ffe39e; font-weight:700;">Clues recorded: 0 / 8</span>
+              <button type="button" class="btn btn-gold" id="btn-next-suspect">Next Suspect, Please! ➡</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Detective Gnomes' Notebook -->
+        <aside class="notebook">
+          <div class="notebook-header">
+            <span>📓 Detective Gnomes' Notes</span>
+            <span id="nb-count">0/8</span>
+          </div>
+          <div class="notebook-list" id="notebook-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: ELIMINATE SUSPECTS / SOLVE -->
+    <section id="screen-solve" class="screen">
+      <div class="intro-card" style="grid-template-columns:1fr; padding:16px 18px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <h2 style="margin:0; font-size:1.5rem; color:var(--gold);">Solve the Mystery!</h2>
+            <p style="margin:4px 0 0; font-size:0.95rem;">
+              Read Detective Gnomes' clues and click <strong>Eliminate (Innocent)</strong> on the 7 innocent suspects until only the culprit remains!
+            </p>
+          </div>
+          <div id="remaining-badge" style="background:#2f1e15; border:2px solid var(--gold); color:var(--gold); border-radius:999px; padding:6px 14px; font-weight:800;">
+            Remaining: 8 suspects
+          </div>
+        </div>
+        <div class="hint-banner" id="solve-hint"></div>
+      </div>
+
+      <div class="solve-grid" id="solve-grid"></div>
+    </section>
+
+    <!-- SCREEN 4: ENDING CELEBRATION -->
+    <section id="screen-win" class="screen">
+      <div class="celebration-card" id="celebration-card">
+        <h2>🎉 Mystery Solved! It Was Cake!</h2>
+        <p>
+          <strong>Cake</strong> blushes and laughs: <em>"Okay, okay! I said I didn't need any gingerbread... because I was already full of it!"</em>
+        </p>
+        <p>
+          To make it right, all of <strong>Cake Town</strong> rolls in with icing ladders and frosting bricks to help rebuild the red-and-green-frosted Gingerbread Village! Then <strong>Starla Sugarplum</strong>, <strong>Detective Gnomes</strong>, <strong>Carrots</strong>, and all the gingerbread people throw a giant snowy <strong>Christmas Party</strong>!
+        </p>
+
+        <div style="max-width:680px; margin:14px auto 18px; background:rgba(16,32,54,0.6); border:3px solid #f0b942; border-radius:18px; padding:12px;">
+          <svg viewBox="0 0 640 210" width="100%" height="auto" aria-label="Christmas party celebration">
+            <rect width="640" height="210" rx="12" fill="#173052"/>
+            <!-- Garland -->
+            <path d="M0 24 Q160 64 320 24 T640 24" stroke="#2d8755" stroke-width="8" fill="none"/>
+            <circle cx="90" cy="40" r="7" fill="#ffd166"/><circle cx="190" cy="42" r="7" fill="#e04848"/>
+            <circle cx="320" cy="26" r="7" fill="#ffd166"/><circle cx="450" cy="42" r="7" fill="#e04848"/>
+            <circle cx="550" cy="40" r="7" fill="#ffd166"/>
+            <!-- Snowy ground -->
+            <rect x="0" y="150" width="640" height="60" fill="#eef7ff"/>
+            <!-- Rebuilt Gingerbread House -->
+            <g transform="translate(245,62)">
+              <rect x="0" y="42" width="150" height="72" rx="6" fill="#a86432" stroke="#693918" stroke-width="3"/>
+              <polygon points="-14,46 75,-4 164,46" fill="#7a3e19" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+              <circle cx="20" cy="46" r="5" fill="#d93b3b"/><circle cx="48" cy="46" r="5" fill="#2d9359"/>
+              <circle cx="75" cy="46" r="5" fill="#d93b3b"/><circle cx="102" cy="46" r="5" fill="#2d9359"/><circle cx="130" cy="46" r="5" fill="#d93b3b"/>
+              <rect x="58" y="72" width="34" height="42" rx="14" fill="#5e2d10" stroke="#fff" stroke-width="3"/>
+              <text x="75" y="14" text-anchor="middle" fill="#ffd166" font-size="14" font-weight="bold">REBUILT!</text>
+            </g>
+            <!-- Party Emoji Crew -->
+            <text x="68" y="156" font-size="42">🧙‍♂️</text>
+            <text x="122" y="160" font-size="34">🐰</text>
+            <text x="180" y="156" font-size="38">🧚‍♀️</text>
+            <text x="440" y="156" font-size="38">🧁</text>
+            <text x="498" y="156" font-size="40">🍪</text>
+            <text x="556" y="156" font-size="40">🎄</text>
+            <text x="320" y="192" text-anchor="middle" fill="#992626" font-size="16" font-weight="bold">Merry Christmas from Detective Gnomes, Carrots &amp; Starla Sugarplum!</text>
+          </svg>
+        </div>
+
+        <button class="btn btn-gold" id="btn-play-again" style="font-size:1.05rem; padding:12px 24px;">
+          🔁 Play Again
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================
+       1. GAME DATA (EXACT SUSPECTS & CLUES)
+       ========================================= */
+    const SUSPECTS = [
+      {
+        id: "donut",
+        name: "Donut",
+        emoji: "🍩",
+        clueShort: "Lives farthest away — someone would have seen him in other places on the way.",
+        intro: "Hey there, Detective Gnomes! Sweet sprinkles—why am I under this super bright lamp?",
+        innocentReply: "I live the farthest away from Gingerbread Village! If I tried to roll over there, someone would have spotted me in other places on the way!",
+        extraReplies: [
+          "Whoa, easy there, Carrots! My strawberry frosting is way too flashy to sneak past anyone.",
+          "I was polishing my sprinkles miles away. You can't miss a bright pink Donut rolling down the street!"
+        ]
+      },
+      {
+        id: "cookies",
+        name: "Cookies",
+        emoji: "🍪",
+        clueShort: "Their crumbs would be everywhere, like in Cookie Town.",
+        intro: "Hi Detective Gnomes! Hi Carrots! I swear I didn't touch a single frosting brick.",
+        innocentReply: "It couldn't be us! If Cookies snuck into Gingerbread Village, our crumbs would be everywhere—just like in Cookie Town!",
+        extraReplies: [
+          "Look at the snowy floor—zero chocolate chips, zero crumbs! Definitely not Cookies.",
+          "Ask anyone from Cookie Town! We leave crumbs wherever we walk."
+        ]
+      },
+      {
+        id: "cocoa",
+        name: "Hot Cocoa",
+        emoji: "☕",
+        clueShort: "A gingerbread man would have heard the cocoa sloshing around in the cup.",
+        intro: "Careful, Detective Gnomes, I'm steaming hot! What do you want to know?",
+        innocentReply: "No way it was me! If I tried to sneak around, a gingerbread man would have heard the cocoa sloshing around in my cup!",
+        extraReplies: [
+          "Slosh, slosh, slosh! I'm basically the loudest drink in the whole snowy village.",
+          "Even my little marshmallows bounce around when I walk—total giveaway!"
+        ]
+      },
+      {
+        id: "cake",
+        name: "Cake",
+        emoji: "🎂",
+        isCulprit: true,
+        clueShort: "Claims he 'didn't need any gingerbread' (a sneaky, defensive excuse!).",
+        intro: "Hmph. I'm a very fancy Cake, Detective Gnomes. Make this quick—I've got icing to protect.",
+        innocentReply: "Why are you looking at me?! I didn't need any gingerbread! I'm already Cake!",
+        extraReplies: [
+          "Stop staring at me like that, Carrots! I told you, I didn't need any gingerbread!",
+          "Okay fine, I live next door in Cake Town, and gingerbread smells delicious—but I didn't need any gingerbread!"
+        ]
+      },
+      {
+        id: "candycane",
+        name: "Candy Cane",
+        emoji: "🍬",
+        clueShort: "Too tall compared to the gingerbread — would be very easily seen.",
+        intro: "Ho ho—whoa, that lamp is bright! Go ahead and ask me anything, Detective Gnomes.",
+        innocentReply: "Are you kidding? I'm way too tall compared to the gingerbread! Everyone would have spotted my red-and-white stripes right away!",
+        extraReplies: [
+          "I literally tower over the chimneys. Hiding isn't really my thing!",
+          "Even crouched down, my hook top sticks right up past the gingerbread roofs."
+        ]
+      },
+      {
+        id: "snowman",
+        name: "Snowman",
+        emoji: "☃️",
+        clueShort: "Too warm near the gingerbread ovens — he would melt!",
+        intro: "Brrr—good evening, Detective Gnomes! Nice cozy chair you've got here, just don't turn that lamp up too hot!",
+        innocentReply: "It couldn't be me! It's way too warm near the gingerbread ovens—I would melt into a puddle!",
+        extraReplies: [
+          "I already feel my carrot nose getting a little drippy just thinking about ovens!",
+          "Hey Carrots! Nice nose—uh, nice beard! Definitely wasn't me near those hot ovens."
+        ]
+      },
+      {
+        id: "elves",
+        name: "Elves",
+        emoji: "🧝",
+        clueShort: "Really busy at Santa's workshop and shouldn't even be here.",
+        intro: "*Tap-tap-tap!* Oh, Detective Gnomes, we really don't have time for this!",
+        innocentReply: "We're really busy at Santa's workshop! We have a mountain of toys to wrap and shouldn't even be here!",
+        extraReplies: [
+          "Do you know how many sleigh bells need polishing before Christmas? Billions!",
+          "If we're late getting back to the workshop, Santa is going to wonder where we went!"
+        ]
+      },
+      {
+        id: "chocolate",
+        name: "Chocolate Bars",
+        emoji: "🍫",
+        clueShort: "Lives right next to Cookie Town — also too far away.",
+        intro: "Hey Detective Gnomes. Don't shine that lamp too close or my wrapper will shine right back!",
+        innocentReply: "I live right next to Cookie Town, so I'm also way too far away to sneak over to Gingerbread Village!",
+        extraReplies: [
+          "You can ask Cookies—we're neighbors way out by Cookie Town!",
+          "Hiking all that way in the snow? No chance, Detective!"
+        ]
+      }
+    ];
+
+    /* =========================================
+       2. CUSTOM STORYBOOK SVG ART
+       ========================================= */
+    function getDetectiveSVG() {
+      return `
+        <svg viewBox="0 0 180 210" width="100%" height="auto" aria-label="Detective Gnomes">
+          <!-- Coat body -->
+          <path d="M40 120 Q90 95 140 120 L152 198 L28 198 Z" fill="#5c4632" stroke="#2e2116" stroke-width="4"/>
+          <rect x="76" y="132" width="28" height="66" fill="#463424"/>
+          <!-- Detective Badge -->
+          <polygon points="116,144 120,152 129,153 122,159 124,168 116,163 108,168 110,159 103,153 112,152" fill="#f0b942" stroke="#8a5e10" stroke-width="2"/>
+          <!-- Fluffy White Beard -->
+          <path d="M48 106 Q90 176 132 106 Z" fill="#ffffff" stroke="#d4d4d4" stroke-width="3"/>
+          <!-- Face & big gnome nose -->
+          <circle cx="90" cy="94" r="30" fill="#f5c6a5"/>
+          <circle cx="78" cy="88" r="4" fill="#2b1b13"/>
+          <circle cx="102" cy="88" r="4" fill="#2b1b13"/>
+          <circle cx="90" cy="100" r="11" fill="#e8a484"/>
+          <!-- Red Pointed Gnome Hat -->
+          <path d="M36 82 Q90 -6 144 82 Z" fill="#c93b3b" stroke="#7d1f1f" stroke-width="4"/>
+          <rect x="34" y="72" width="112" height="14" rx="7" fill="#fff5e6" stroke="#d4c4b0" stroke-width="2"/>
+          <!-- Magnifying Glass -->
+          <line x1="140" y1="156" x2="162" y2="178" stroke="#3c2618" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="130" cy="144" r="16" fill="rgba(210,240,255,0.55)" stroke="#f0b942" stroke-width="5"/>
+        </svg>
+      `;
+    }
+
+    function getCarrotsSVG() {
+      return `
+        <svg viewBox="0 0 130 155" width="100%" height="auto" aria-label="Carrots the pet rabbit with a gnome face">
+          <!-- Long Bunny Ears -->
+          <ellipse cx="44" cy="34" rx="12" ry="30" transform="rotate(-12 44 34)" fill="#f0e6d8" stroke="#9e8c78" stroke-width="3"/>
+          <ellipse cx="44" cy="34" rx="6" ry="20" transform="rotate(-12 44 34)" fill="#f2b8c6"/>
+          <ellipse cx="86" cy="34" rx="12" ry="30" transform="rotate(12 86 34)" fill="#f0e6d8" stroke="#9e8c78" stroke-width="3"/>
+          <ellipse cx="86" cy="34" rx="6" ry="20" transform="rotate(12 86 34)" fill="#f2b8c6"/>
+          <!-- Tiny rabbit body -->
+          <ellipse cx="65" cy="122" rx="34" ry="26" fill="#f0e6d8" stroke="#9e8c78" stroke-width="3"/>
+          <!-- Little Orange Carrot badge -->
+          <polygon points="88,128 112,118 96,140" fill="#f2842b"/>
+          <path d="M108,118 L116,110 M111,121 L120,120" stroke="#2d8755" stroke-width="3" stroke-linecap="round"/>
+          <!-- Gnome Face on Rabbit! -->
+          <circle cx="65" cy="82" r="28" fill="#f0e6d8" stroke="#9e8c78" stroke-width="3"/>
+          <!-- Fluffy gnome beard & mustache -->
+          <path d="M38 88 Q65 130 92 88 Z" fill="#ffffff" stroke="#d1d1d1" stroke-width="2"/>
+          <circle cx="53" cy="76" r="3.8" fill="#2b1b13"/>
+          <circle cx="77" cy="76" r="3.8" fill="#2b1b13"/>
+          <!-- Round Gnome Nose -->
+          <circle cx="65" cy="84" r="9" fill="#e59a7d"/>
+          <circle cx="62" cy="81" r="2.5" fill="#ffd9c9"/>
+        </svg>
+      `;
+    }
+
+    function getSuspectSVG(id) {
+      const commonFace = (y = 95, color = "#2b1b13") => `
+        <circle cx="76" cy="${y}" r="5" fill="${color}"/>
+        <circle cx="104" cy="${y}" r="5" fill="${color}"/>
+        <path d="M78 ${y+14} Q90 ${y+22} 102 ${y+14}" stroke="${color}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      `;
+
+      switch (id) {
+        case "donut":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <circle cx="90" cy="105" r="68" fill="#d99a5b" stroke="#8a5223" stroke-width="5"/>
+            <path d="M26 98 Q40 44 90 40 Q140 44 154 98 Q140 120 120 105 Q100 125 80 105 Q60 122 26 98 Z" fill="#ff7aa8"/>
+            <circle cx="90" cy="105" r="22" fill="#2b1b13" stroke="#8a5223" stroke-width="4"/>
+            <g stroke-width="5" stroke-linecap="round">
+              <line x1="56" y1="68" x2="66" y2="72" stroke="#ffe066"/>
+              <line x1="115" y1="62" x2="124" y2="70" stroke="#6ee7b7"/>
+              <line x1="88" y1="54" x2="98" y2="58" stroke="#93c5fd"/>
+              <line x1="48" y1="90" x2="54" y2="96" stroke="#fff"/>
+            </g>
+            ${commonFace(86)}
+          </svg>`;
+        case "cookies":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <circle cx="118" cy="118" r="46" fill="#b87a42" stroke="#6e421d" stroke-width="4"/>
+            <circle cx="72" cy="106" r="56" fill="#d49557" stroke="#7d4c23" stroke-width="5"/>
+            <g fill="#4a2810">
+              <circle cx="48" cy="78" r="6"/><circle cx="94" cy="76" r="7"/>
+              <circle cx="52" cy="126" r="7"/><circle cx="92" cy="130" r="6"/>
+              <circle cx="132" cy="96" r="6"/><circle cx="128" cy="134" r="6"/>
+            </g>
+            <circle cx="60" cy="98" r="4.5" fill="#2b1b13"/>
+            <circle cx="84" cy="98" r="4.5" fill="#2b1b13"/>
+            <path d="M62 112 Q72 120 82 112" stroke="#2b1b13" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>`;
+        case "cocoa":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <path d="M132 95 Q162 95 162 122 Q162 146 132 146" fill="none" stroke="#c93b3b" stroke-width="12" stroke-linecap="round"/>
+            <rect x="44" y="72" width="90" height="96" rx="14" fill="#c93b3b" stroke="#7a1c1c" stroke-width="4"/>
+            <ellipse cx="89" cy="72" rx="45" ry="14" fill="#5e3018" stroke="#fff" stroke-width="4"/>
+            <rect x="64" y="60" width="18" height="14" rx="4" fill="#fff"/>
+            <rect x="92" y="62" width="16" height="12" rx="4" fill="#fff"/>
+            ${commonFace(112, "#fff8e7")}
+          </svg>`;
+        case "cake":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <rect x="34" y="102" width="112" height="66" rx="10" fill="#f5d5a7" stroke="#9e7442" stroke-width="4"/>
+            <rect x="34" y="128" width="112" height="12" fill="#e0567a"/>
+            <path d="M32 102 Q50 82 90 82 Q130 82 148 102 Q132 118 112 102 Q90 120 68 102 Q48 118 32 102 Z" fill="#fff5f8" stroke="#e0c2cc" stroke-width="3"/>
+            <circle cx="90" cy="74" r="10" fill="#d92b4b"/>
+            <path d="M90 64 Q102 48 112 54" stroke="#2d7a4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Sneaky raised eyebrows -->
+            <line x1="66" y1="112" x2="82" y2="117" stroke="#2b1b13" stroke-width="4" stroke-linecap="round"/>
+            <line x1="114" y1="112" x2="98" y2="117" stroke="#2b1b13" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="76" cy="124" r="4.5" fill="#2b1b13"/>
+            <circle cx="104" cy="124" r="4.5" fill="#2b1b13"/>
+            <path d="M78 144 Q92 138 106 146" stroke="#2b1b13" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>`;
+        case "candycane":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <path d="M108 176 L108 58 Q108 20 76 20 Q46 20 46 58" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+            <path d="M108 176 L108 58 Q108 20 76 20 Q46 20 46 58" fill="none" stroke="#d93b3b" stroke-width="30" stroke-dasharray="16 20" stroke-linecap="butt"/>
+            <circle cx="99" cy="108" r="4.5" fill="#2b1b13"/>
+            <circle cx="117" cy="108" r="4.5" fill="#2b1b13"/>
+            <path d="M100 124 Q108 132 116 124" stroke="#2b1b13" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+        case "snowman":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <circle cx="90" cy="142" r="42" fill="#ffffff" stroke="#bdd4e7" stroke-width="4"/>
+            <circle cx="90" cy="84" r="30" fill="#ffffff" stroke="#bdd4e7" stroke-width="4"/>
+            <!-- Top Hat -->
+            <rect x="66" y="28" width="48" height="32" rx="4" fill="#2b2626"/>
+            <rect x="52" y="54" width="76" height="8" rx="4" fill="#2b2626"/>
+            <rect x="66" y="46" width="48" height="8" fill="#c93b3b"/>
+            <!-- Scarf -->
+            <rect x="64" y="106" width="52" height="14" rx="6" fill="#c93b3b"/>
+            <circle cx="79" cy="80" r="4" fill="#2b1b13"/>
+            <circle cx="101" cy="80" r="4" fill="#2b1b13"/>
+            <polygon points="90,86 116,92 90,98" fill="#f2842b"/>
+          </svg>`;
+        case "elves":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <path d="M52 122 L128 122 L140 176 L40 176 Z" fill="#2d7a4f" stroke="#1b4d31" stroke-width="4"/>
+            <circle cx="90" cy="94" r="28" fill="#f5c6a5"/>
+            <polygon points="56,74 90,14 124,74" fill="#2d7a4f" stroke="#1b4d31" stroke-width="4"/>
+            <circle cx="90" cy="14" r="8" fill="#ffd166"/>
+            <rect x="54" y="68" width="72" height="12" rx="6" fill="#c93b3b"/>
+            ${commonFace(92)}
+          </svg>`;
+        case "chocolate":
+          return `<svg viewBox="0 0 180 190" width="100%" height="auto">
+            <rect x="46" y="34" width="88" height="136" rx="10" fill="#59321b" stroke="#361c0d" stroke-width="4"/>
+            <g fill="#734224" stroke="#361c0d" stroke-width="2">
+              <rect x="56" y="44" width="30" height="24" rx="4"/>
+              <rect x="94" y="44" width="30" height="24" rx="4"/>
+              <rect x="56" y="76" width="30" height="24" rx="4"/>
+              <rect x="94" y="76" width="30" height="24" rx="4"/>
+            </g>
+            <!-- Wrapper -->
+            <rect x="42" y="106" width="96" height="66" rx="8" fill="#c93b3b" stroke="#f0b942" stroke-width="4"/>
+            ${commonFace(132, "#fff5e6")}
+          </svg>`;
+      }
+    }
+
+    /* =========================================
+       3. WEB AUDIO API: QUIET CHRISTMAS MUSIC & SFX
+       ========================================= */
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicNoteIdx = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.25, type = "sine", vol = 0.04) {
+      if (!audioCtx || freq <= 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration + 0.02);
+    }
+
+    // Door swinging open + wooden thump SFX
+    function playDoorSFX() {
+      ensureAudio();
+      if (!audioCtx) return;
+      // Soft creak sweep
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(340, audioCtx.currentTime + 0.16);
+      osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.34);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.055, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.36);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.38);
+
+      // Door close thump
+      setTimeout(() => {
+        playTone(92, 0.14, "sine", 0.09);
+      }, 360);
+    }
+
+    // Cute talking blip/mumble SFX
+    function playTalkBlips(count = 5) {
+      ensureAudio();
+      if (!audioCtx) return;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const base = 260 + Math.random() * 190;
+          playTone(base, 0.06, "triangle", 0.032);
+        }, i * 68);
+      }
+    }
+
+    // Quiet music box melodies
+    const MELODIES = {
+      silent: [
+        [392, 420], [440, 220], [392, 220], [330, 560],
+        [392, 420], [440, 220], [392, 220], [330, 560],
+        [587, 420], [587, 220], [494, 560],
+        [523, 420], [523, 220], [392, 560]
+      ],
+      jingle: [
+        [330, 240], [330, 240], [330, 440],
+        [330, 240], [330, 240], [330, 440],
+        [330, 240], [392, 240], [262, 300], [294, 180], [330, 520],
+        [349, 240], [349, 240], [349, 280], [349, 200], [349, 240], [330, 240], [330, 240]
+      ],
+      wish: [
+        [262, 260], [349, 260], [349, 160], [392, 160], [349, 160], [330, 160],
+        [294, 260], [294, 260], [294, 260], [392, 260], [392, 160], [440, 160],
+        [392, 160], [349, 160], [330, 260], [262, 260]
+      ]
+    };
+
+    function stopMusic() {
+      if (musicTimer) {
+        clearTimeout(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    function startMusic(track) {
+      stopMusic();
+      if (track === "off" || !MELODIES[track]) return;
+      ensureAudio();
+      const notes = MELODIES[track];
+      musicNoteIdx = 0;
+
+      const step = () => {
+        if (document.getElementById("music-select").value !== track) return;
+        const [freq, dur] = notes[musicNoteIdx % notes.length];
+        playTone(freq, dur / 1000 * 1.15, "sine", 0.028);
+        musicNoteIdx++;
+        musicTimer = setTimeout(step, dur + 70);
+      };
+      step();
+    }
+
+    /* =========================================
+       4. STATE & UI HELPERS
+       ========================================= */
+    let currentIdx = 0;
+    const discoveredClues = new Set();
+    const eliminatedIds = new Set();
+    const chatHistories = {};
+    SUSPECTS.forEach(s => {
+      chatHistories[s.id] = [
+        { role: "system", text: `🚪 The door swings open... ${s.name} walks into the bright lamp light!` },
+        { role: "suspect", text: s.intro }
+      ];
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+
+      const btnSolve = document.getElementById("btn-go-solve");
+      const btnRoom = document.getElementById("btn-go-room");
+      btnSolve.style.display = id === "screen-room" ? "inline-flex" : "none";
+      btnRoom.style.display = id === "screen-solve" ? "inline-flex" : "none";
+
+      if (id === "screen-solve") renderSolveGrid();
+      if (id === "screen-win") launchConfetti();
+    }
+
+    function renderLineup() {
+      const bar = document.getElementById("lineup-bar");
+      bar.innerHTML = "";
+      SUSPECTS.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suspect-pill" +
+          (idx === currentIdx ? " active" : "") +
+          (discoveredClues.has(s.id) ? " has-clue" : "") +
+          (eliminatedIds.has(s.id) ? " eliminated" : "");
+        btn.innerHTML = `<span class="clue-dot"></span><span class="pill-emoji">${s.emoji}</span>${s.name}`;
+        btn.addEventListener("click", () => selectSuspect(idx));
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderNotebook() {
+      const list = document.getElementById("notebook-list");
+      list.innerHTML = "";
+      SUSPECTS.forEach(s => {
+        const has = discoveredClues.has(s.id);
+        const div = document.createElement("div");
+        div.className = "note-item" + (has ? " unlocked" : "") + (eliminatedIds.has(s.id) ? " eliminated" : "");
+        div.innerHTML = `
+          <div class="note-title">
+            <span>${s.emoji} ${s.name}</span>
+            <span>${has ? "✅ Clue" : "❓"}</span>
+          </div>
+          <div>${has ? s.clueShort : "<em>Ask this suspect a question to record their clue!</em>"}</div>
+        `;
+        list.appendChild(div);
+      });
+      document.getElementById("nb-count").textContent = `${discoveredClues.size}/8`;
+      document.getElementById("clues-counter").textContent = `Clues recorded: ${discoveredClues.size} / 8`;
+    }
+
+    function renderChat() {
+      const s = SUSPECTS[currentIdx];
+      const log = document.getElementById("chat-log");
+      log.innerHTML = "";
+      chatHistories[s.id].forEach(m => {
+        const d = document.createElement("div");
+        d.className = "msg " + m.role;
+        d.textContent = m.text;
+        log.appendChild(d);
+      });
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function selectSuspect(idx, withSound = true) {
+      currentIdx = (idx + SUSPECTS.length) % SUSPECTS.length;
+      const s = SUSPECTS[currentIdx];
+
+      const wrap = document.getElementById("suspect-svg");
+      wrap.classList.add("entering");
+      wrap.innerHTML = getSuspectSVG(s.id);
+      document.getElementById("suspect-nameplate").textContent = `${s.emoji} ${s.name}`;
+
+      if (withSound) playDoorSFX();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => wrap.classList.remove("entering"), 40);
+      });
+
+      renderLineup();
+      renderChat();
+      renderNotebook();
+    }
+
+    /* =========================================
+       5. SMART KEYWORD DIALOGUE ENGINE
+       ========================================= */
+    function generateReply(suspect, rawText) {
+      const q = rawText.toLowerCase();
+      let reply = "";
+      let revealsClue = false;
+
+      if (q.includes("carrot") || q.includes("rabbit") || q.includes("bunny")) {
+        reply = `Aww, Carrots is such a cute rabbit with a gnome face! Now, about the mystery: ${suspect.innocentReply}`;
+        revealsClue = true;
+      } else if (q.includes("hi") || q.includes("hello") || q.includes("hey")) {
+        reply = `Hello, Detective Gnomes! ${suspect.innocentReply}`;
+        revealsClue = true;
+      } else if (
+        q.includes("where") || q.includes("why") || q.includes("did you") ||
+        q.includes("eat") || q.includes("gingerbread") || q.includes("alibi") ||
+        q.includes("innocent") || q.includes("clue") || q.includes("what happened")
+      ) {
+        reply = suspect.innocentReply;
+        revealsClue = true;
+      } else if (q.includes("who") || q.includes("culprit") || q.includes("see")) {
+        reply = `${suspect.extraReplies[0]} All I know for sure is: ${suspect.innocentReply}`;
+        revealsClue = true;
+      } else {
+        reply = `${suspect.extraReplies[Math.floor(Math.random() * suspect.extraReplies.length)]} (${suspect.innocentReply})`;
+        revealsClue = true;
+      }
+
+      return { reply, revealsClue };
+    }
+
+    function handleAsk(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return;
+      const s = SUSPECTS[currentIdx];
+
+      chatHistories[s.id].push({ role: "detective", text: `Detective Gnomes: "${cleaned}"` });
+      const { reply, revealsClue } = generateReply(s, cleaned);
+      chatHistories[s.id].push({ role: "suspect", text: `${s.name}: "${reply}"` });
+
+      if (revealsClue && !discoveredClues.has(s.id)) {
+        discoveredClues.add(s.id);
+        chatHistories[s.id].push({ role: "system", text: `📓 Clue saved to Detective Gnomes' Notebook!` });
+      }
+
+      playTalkBlips(6);
+      renderChat();
+      renderNotebook();
+      renderLineup();
+    }
+
+    /* =========================================
+       6. ELIMINATION & SOLVE PHASE
+       ========================================= */
+    function renderSolveGrid() {
+      const grid = document.getElementById("solve-grid");
+      grid.innerHTML = "";
+      const remainingCount = SUSPECTS.length - eliminatedIds.size;
+      document.getElementById("remaining-badge").textContent = `Remaining: ${remainingCount} suspect${remainingCount === 1 ? "" : "s"}`;
+
+      SUSPECTS.forEach((s, idx) => {
+        const isElim = eliminatedIds.has(s.id);
+        const hasClue = discoveredClues.has(s.id);
+        const card = document.createElement("div");
+        card.className = "suspect-card" + (isElim ? " eliminated" : "");
+        card.innerHTML = `
+          <div>
+            <div class="card-head"><span>${s.emoji}</span><span>${s.name}</span></div>
+            <div class="card-clue">${hasClue ? s.clueShort : "Not interviewed yet — visit them in the room for their clue!"}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${isElim
+              ? `<span style="font-size:0.84rem; font-weight:800; color:#2d7a4f;">✅ Eliminated (Innocent)</span>`
+              : remainingCount === 1 && s.isCulprit
+                ? `<button class="btn btn-red" data-accuse="${s.id}" style="width:100%;">🚨 Accuse ${s.name}!</button>`
+                : `<button class="btn btn-wood" data-elim="${s.id}" style="flex:1;">Eliminate (Innocent)</button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-elim]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-elim");
+          const s = SUSPECTS.find(x => x.id === id);
+          const hint = document.getElementById("solve-hint");
+
+          if (s.isCulprit) {
+            hint.textContent = "🐰 Carrots twitches his ears and squeaks: 'Wait a second, Detective Gnomes! Cake's excuse sounds super sneaky—he only said he didn't need any gingerbread! Double-check your notes!'";
+            hint.classList.add("show");
+            playTalkBlips(4);
+            return;
+          }
+
+          hint.classList.remove("show");
+          eliminatedIds.add(id);
+          playTone(520, 0.14, "sine", 0.05);
+          renderSolveGrid();
+          renderLineup();
+          renderNotebook();
+        });
+      });
+
+      grid.querySelectorAll("[data-accuse]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone(523, 0.16, "triangle", 0.07);
+          setTimeout(() => playTone(659, 0.16, "triangle", 0.07), 120);
+          setTimeout(() => playTone(784, 0.28, "triangle", 0.08), 240);
+          showScreen("screen-win");
+        });
+      });
+    }
+
+    function launchConfetti() {
+      const card = document.getElementById("celebration-card");
+      card.querySelectorAll(".confetti-piece").forEach(e => e.remove());
+      const colors = ["#ffd166", "#df4b4b", "#3da068", "#fff5e6", "#7cc6fe", "#ff8fab"];
+      for (let i = 0; i < 34; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDuration = (2.8 + Math.random() * 2.5) + "s";
+        piece.style.animationDelay = (Math.random() * 1.4) + "s";
+        card.appendChild(piece);
+      }
+    }
+
+    /* =========================================
+       7. FALLING SNOW CANVAS
+       ========================================= */
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      flakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: 1.5 + Math.random() * 2.8,
+        speed: 0.4 + Math.random() * 1.1,
+        drift: (Math.random() - 0.5) * 0.5
+      }));
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCtx.fillStyle = "rgba(255,255,255,0.78)";
+      flakes.forEach(f => {
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fill();
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    /* =========================================
+       8. EVENT WIRING & INIT
+       ========================================= */
+    window.addEventListener("load", () => {
+      document.getElementById("detective-svg").innerHTML = getDetectiveSVG();
+      document.getElementById("carrots-svg").innerHTML = getCarrotsSVG();
+      resizeSnow();
+      animateSnow();
+      window.addEventListener("resize", resizeSnow);
+
+      document.getElementById("music-select").addEventListener("change", (e) => {
+        startMusic(e.target.value);
+      });
+
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        ensureAudio();
+        showScreen("screen-room");
+        selectSuspect(0, true);
+      });
+
+      document.getElementById("btn-go-solve").addEventListener("click", () => showScreen("screen-solve"));
+      document.getElementById("btn-go-room").addEventListener("click", () => showScreen("screen-room"));
+
+      document.getElementById("btn-next-suspect").addEventListener("click", () => selectSuspect(currentIdx + 1, true));
+      document.getElementById("btn-prev-suspect").addEventListener("click", () => selectSuspect(currentIdx - 1, true));
+
+      document.getElementById("ask-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("question-input");
+        handleAsk(input.value);
+        input.value = "";
+        input.focus();
+      });
+
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => handleAsk(chip.getAttribute("data-q")));
+      });
+
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        discoveredClues.clear();
+        eliminatedIds.clear();
+        SUSPECTS.forEach(s => {
+          chatHistories[s.id] = [
+            { role: "system", text: `🚪 The door swings open... ${s.name} walks into the bright lamp light!` },
+            { role: "suspect", text: s.intro }
+          ];
+        });
+        document.getElementById("solve-hint").classList.remove("show");
+        showScreen("screen-room");
+        selectSuspect(0, true);
+      });
+    });
+  </script>
+</body>
+</html>
