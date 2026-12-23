@@ -62,3 +62,40 @@ body{touch-action:manipulation}
 #pad button{font-size:19px;min-height:46px;touch-action:manipulation}
 #pad button:last-child{background:#12664b}
 @media(max-height:520px) and (min-width:620px){#quiz{width:95vw;padding-right:47%;min-height:275px}#pad{position:absolute;right:3%;top:12px;width:43%}}
+#caseNotes{position:sticky;top:0;z-index:3;padding:10px;background:#142341;color:#ffe18b;font-size:15px;line-height:1.35}
+#chart .chartGrid{min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:12px}
+#chart .suspect{text-align:center;border-radius:6px;overflow-wrap:anywhere}
+#chart .suspect p{font-size:13px}
+#chart .suspect.cleared{outline:0;background:#15473b}
+#chartPanel .stamp{font-size:12px}
+#verdict{display:block;background:#a42646;color:white;border:3px dashed #ffc887;animation:stamp .4s;padding:12px;font-size:20px}
+#choices{max-height:88dvh;overflow-y:auto}
+#choices .pixelBtn{max-width:95%}
+#dialogue{left:5%;right:auto;bottom:7%;width:min(82%,590px);border-radius:22px;border:4px solid #3f2850;background:#fff7dc;color:#312344;box-shadow:0 6px #36245455}
+#dialogue.reply{left:auto;right:5%;background:#d6f6ff}
+#dialogue::after{content:"";position:absolute;left:18%;bottom:-12px;border:10px solid transparent;border-top:12px solid #fff7dc;border-bottom:0;transform:skew(-24deg)}
+#dialogue.reply::after{left:80%;border-top-color:#d6f6ff}
+#dialogue #speaker{color:#923358}
+#dialogue #speech{color:#312344}
+@media(max-width:700px){#dialogue,#dialogue.reply{width:94%;left:3%;right:auto;bottom:10%;max-height:80dvh;padding:10px}#dialogue .portrait{font-size:26px;min-width:30px}#dialogue .dialogueText{overflow:auto}}
+
+/* village strip: where am I, tap to travel */
+#miniMap{margin:8px auto 0;max-width:100%}
+#mmTrack{position:relative;height:6px;background:#2a3b6b;border-radius:3px;margin:0 6px 6px}
+#mmDot{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid #e8434e;box-shadow:0 0 0 2px #ffe46a;transition:left .15s}
+#mmAreas{display:flex;gap:6px}
+.mmArea{flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px;border:3px solid #10183a;background:#25407a;color:#fff6d5;font:bold 13px "Courier New",monospace;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px #0b1230;touch-action:manipulation}
+.mmArea span{font-size:16px}
+.mmArea.here{background:#f2c84b;color:#171d3c}
+@media(orientation:landscape) and (max-height:520px){#miniMap{display:none}}
+@media(max-width:600px){.mmArea{font-size:11px;padding:2px 3px}.mmArea span{display:block;font-size:18px}}
+/* tablets held sideways: fit the game to the screen height, controls sit in the game's lower corners */
+@media (orientation:landscape) and (pointer:coarse) and (min-height:521px){
+ #gameShell{padding:6px 10px}
+ header{margin-bottom:6px}
+ #gameWrap{width:min(100%,calc((100dvh - 150px) * 16 / 9));margin:0 auto}
+ #miniMap{width:min(100%,calc((100dvh - 150px) * 16 / 9))}
+ #touchControls{position:fixed;left:0;right:0;bottom:var(--gameBottom,86px);padding:0 max(18px,calc((100vw - (100dvh - 150px) * 16 / 9) / 2 + 16px));pointer-events:none;z-index:5}
+ #touchControls button{pointer-events:auto;opacity:.82}
+ footer{display:none}
+}

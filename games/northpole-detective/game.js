@@ -1,7 +1,7 @@
 (() => {
 const c=document.getElementById("game"),x=c.getContext("2d"); x.imageSmoothingEnabled=false;
 const W=c.width,H=c.height,T=32;
-const VW=1930; // the outdoor village is wider than one screen: the elf break area is on the right
+const VW=7640; // the outdoor village is wider than one screen: the elf break area is on the right
 const $=s=>document.querySelector(s);
 const SAVE_KEY="northpole-detective-save-v1";
 const state={started:false,clues:[],cleared:new Set(),highlighter:false,dialogue:false,final:false,scene:"village"};
@@ -23,6 +23,39 @@ const clues=[
  {id:"fabric",name:"Green Fabric",detail:"A little piece of green dress fabric was left in the library.",at:"Library",scene:"Library",x:660,y:455},
  {id:"hair",name:"Yellow Hair",detail:"A strand of yellow hair was found near the lockers.",at:"Lockers",scene:"Lockers",x:860,y:440}
 ];
+// Each profile has a distinct hat, hair, dress and shoe combination.
+const newNames=["Peppermint Patty","Licorice Aurora","Cinnamon Starling","Cocoa Snowdrop","Pippin Pinecone","Maple Mittens","Toffee Twinkle","Clementine Frost","Sprinkle Moon","Nutmeg Noel"];
+const keyOf=s=>[s.hat,s.hair,s.fabric,s.bell].join("/");
+for(const hat of ["Blue","Red","Green"])for(const hair of ["Yellow","Brown"])for(const fabric of ["Green","Red"])for(const bell of ["Yes","No"]){
+ const profile={hat,hair,fabric,bell};
+ if(newNames.length&&!suspects.some(s=>keyOf(s)===keyOf(profile)))suspects.push({...profile,name:newNames.shift()});
+}
+let culprit=-1,deck=[];
+const required=suspects.length-1;
+function assignCase(i){
+ culprit=i;
+ const s=suspects[i];
+ const descriptions={hat:s.hat+" hat",fabric:s.fabric+" dress fabric",hair:s.hair+" hair",bell:s.bell==="Yes"?"Shoe with a bell":"Shoe without a bell"};
+ for(const q of clues){q.name=descriptions[q.id];q.detail="Found in the "+q.at+"."}
+}
+function nextCase(){
+ if(!deck.length){
+  deck=suspects.map((_,i)=>i);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  if(deck.at(-1)===culprit)deck.unshift(deck.pop())
+ }
+ assignCase(deck.pop())
+}
+function replay(){
+ stopPark();
+ pauseWalk();nextCase();
+ Object.assign(state,{started:false,final:false,clues:[],cleared:new Set(),highlighter:false,scene:"village",returnTo:null});
+ Object.assign(player,SPAWN);Object.assign(pivot,{x:player.x-30,y:player.y});
+ $("#endingPanel").classList.add("hidden");$("#clueCount").textContent="0/4";
+ $("#mission").textContent="New case! Talk to Cupcake near Santa’s Workshop.";
+ save();renderChart();renderBag();toast("New mystery! Your stars and shops are safe.")
+}
+
 const buildings=[
  {name:"Christmas Kitchen",x:1600,y:78,w:240,h:170,roof:"#b83257",body:"#914528",doorX:1703,enter:true},
  {name:"Bedchamber",x:70,y:65,w:210,h:145,roof:"#d44b56",body:"#9a552f",doorX:160,enter:true},
@@ -62,7 +95,7 @@ const interiors={
 };
 function bedSolids(){let s=[];for(let r=0;r<2;r++)for(let i=0;i<5;i++)s.push({x:50+i*100,y:210+r*120,w:64,h:38});s.push({x:620,y:190,w:130,h:84},{x:790,y:190,w:130,h:84});return s}
 function villageSolids(){return buildings.map(b=>({x:b.x,y:b.y+35,w:b.w,h:b.h-35})).concat(...trees.map(treeSolids),baskets,hoopSolids)}
-function solids(){return state.scene==="village"?villageSolids():interiors[state.scene].solids}
+function solids(){return state.scene==="village"?outdoorObstacles:interiors[state.scene].solids}
 function bounds(){
  if(state.scene==="village")return{x1:20,x2:VW-20,y1:150,y2:H-25};
  const onMat=player.x>EXIT.x&&player.x<EXIT.x+EXIT.w;
@@ -74,12 +107,16 @@ function blocked(px,py){const f=feet(px,py);return solids().some(s=>hit(f,s))}
 const worldW=()=>state.scene==="village"?VW:W;
 
 function openRoom(b){
+ stopPark();
+ riding=0;
  state.scene=b.name;state.returnTo={x:b.doorX+17,y:b.y+b.h+12};
  player.x=480;player.y=488;pivot.x=450;pivot.y=500;
  toast(`Inside ${b.name.startsWith("Santa")?"":"the "}${b.name}. Gingerbread tiles: no more floating!`);
  save();
 }
 function exitBuilding(){
+ keyboardPlot=false;
+ riding=0;
  const r=state.returnTo||SPAWN;
  state.scene="village";player.x=r.x;player.y=r.y;pivot.x=r.x-30;pivot.y=r.y+12;save();
 }
@@ -92,20 +129,42 @@ const now=()=>performance.now();
 const floating=()=>state.scene==="village"; // magical snow floats you; gingerbread tiles stop it
 
 function drawSky(){
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#101d58");g.addColorStop(.55,"#193b75");g.addColorStop(1,"#a9d8ec");x.fillStyle=g;x.fillRect(0,0,VW,H);
- x.globalAlpha=.35;x.strokeStyle="#52f0c0";x.lineWidth=12;x.beginPath();x.moveTo(0,40);x.bezierCurveTo(250,120,350,0,600,60);x.bezierCurveTo(760,100,850,30,960,70);x.stroke();
- x.strokeStyle="#ff70c8";x.lineWidth=7;x.beginPath();x.moveTo(0,80);x.bezierCurveTo(230,10,420,120,650,35);x.stroke();
- x.strokeStyle="#52f0c0";x.lineWidth=10;x.beginPath();x.moveTo(960,70);x.bezierCurveTo(1150,10,1300,110,1560,40);x.stroke();x.globalAlpha=1;
+ const t=now()/1000,left=Math.floor(cam.x),width=W+8;
+ const dusk=x.createLinearGradient(0,0,0,155);
+ ["#100e40","#302171","#824698","#f7a8c7"].forEach((c,i)=>dusk.addColorStop(i/3,c));
+ rect(left,0,width,155,dusk);
+ x.save();
+ for(let j=0;j<3;j++){
+  const tint=["#429cff","#ff72ce","#9ae6ff"][j];
+  for(let pass=0;pass<3;pass++){
+   x.globalAlpha=[.10,.22,.62][pass];x.lineWidth=[36,15,2][pass];x.strokeStyle=tint;
+   x.beginPath();
+   for(let a=left-30;a<left+width+30;a+=6){
+    const u=(a-cam.x*.65)/104+j*1.76;
+    const b=58+j*9+29*Math.sin(u+t*.29)+15*Math.sin(1.9*u-t*.36)+6*Math.cos(3*u+t*.4);
+    x.lineTo(a,b+pass*2)
+   }
+   x.stroke()
+  }
+ }
+ for(let i=0;i<100;i++){
+  const a=left+((i*379+12000-left*.24)%1000)-15,b=5+(i*73%135),k=.5+.5*Math.cos(t*(1.2+i%4*.37)+i*9);
+  x.globalAlpha=.3+.7*k;
+  rect(a,b,2,2,"#fff");
+  if(i%5===0){let d=2+4*k;rect(a-d,b,2*d,1,cream);rect(a,b-d,1,2*d,cream)}
+ }
+ x.restore()
 }
 function drawGround(){rect(0,150,VW,H-150,"#dff4ff"); for(let i=0;i<16;i++){rect(445+i*8,220+i*14,18,18,i%3===0?"#e94458":i%3===1?"#5ecf76":"#f6db54")}}
 function drawBuilding(b){
+ if(b.mall&&!free(b)&&!owned.includes(b.name))x.globalAlpha=.63;
  if(b.name===kitchen){
  rect(1780,55,26,60,"#92382f");rect(1776,52,34,8,"white");
  for(let i=0;i<5;i++){let p=(now()/55+i*10)%50;x.globalAlpha=.6-p/90;dot(1793+Math.sin(p/10)*7,51-p,5+p/6,cream)}x.globalAlpha=1
  }
  rect(b.x,b.y+35,b.w,b.h-35,b.body); rect(b.x-8,b.y+25,b.w+16,18,"#fff");
  x.fillStyle=b.roof;x.beginPath();x.moveTo(b.x-15,b.y+40);x.lineTo(b.x+b.w/2,b.y-10);x.lineTo(b.x+b.w+15,b.y+40);x.fill();
- drawIcicles(b);
+ drawIcicles(b);x.globalAlpha=1;
  for(let j=8;j<b.w;j+=16)dot(b.x+j,b.y+36,3+Math.sin(now()/420+j),j%32===8?gold:"#ffc7cd");
  for(let i=0;i<4;i++){rect(b.x+20+i*48,b.y+70,25,28,"#ffd85c");rect(b.x+22+i*48,b.y+72,9,24,"#ff9f43")}
  rect(b.doorX,b.y+b.h-48,34,48,"#4a2d2b"); txt(b.name,b.x+b.w/2,b.y+58,12,"#fff6b7","center");
@@ -138,7 +197,8 @@ function drawTree(t={x:480,y:350,s:1}){
 function drawElf(px,py,col="#2fa65d",hat="#e53e51"){rect(px-8,py-12,16,20,col);rect(px-6,py-22,12,12,"#f2b78c");x.fillStyle=hat;x.beginPath();x.moveTo(px-9,py-20);x.lineTo(px,py-34);x.lineTo(px+9,py-20);x.fill();rect(px-8,py-22,16,3,"#78422a");rect(px-4,py-18,2,3,ink);rect(px+3,py-18,2,3,ink);dot(px,py-34,3,gold);dot(px+11,py-9+Math.sin(now()/200)*4,4,"#fac095");rect(px-8,py+8,6,9,"#4b2b32");rect(px+2,py+8,6,9,"#4b2b32")}
 function drawSanta(){rect(santa.x-12,santa.y-12,24,28,"#d83b46");rect(santa.x-9,santa.y-25,18,15,"#f0b58d");rect(santa.x-11,santa.y-10,22,7,"#fff");txt("SANTA",santa.x,santa.y-32,10,"#fff","center")}
 function drawPlayer(){
- let bob=floating()?Math.sin(now()/180)*1.5-3:0,px=player.x,py=player.y+bob;
+ if(riding&&car)gingerCar(player.x,player.y+12);else if(riding)dot(player.x,player.y+10,26,"#ff89ab");
+ let bob=floating()?Math.sin(now()/180)*1.5-3:0,px=player.x,py=player.y+bob-lift;
  if(floating()){x.globalAlpha=.18;rect(px-12,player.y+19,24,4,"#1a2a55");x.globalAlpha=1}
  x.fillStyle="#fff";x.beginPath();x.arc(px,py,13,0,7);x.fill();x.beginPath();x.arc(px,py-20,10,0,7);x.fill();
  rect(px-11,py-7,22,22,"#c49b73");rect(px-13,py-31,26,5,"#b9916c");rect(px-8,py-40,16,10,"#b9916c");
@@ -149,22 +209,36 @@ function drawPlayer(){
  for(let j of [-1,1]){rect(px+4*j-1,py-25,3,now()%3000<150?1:4,ink);rect(px+j*7-2,py-19,4,3,"#ff9ea0")}
  rect(px,py-21,8,3,"#ee7027");rect(px-18,py+1,13,12,"#874821");rect(px-14,py-4,4,10,gold);
  rect(px-11,py-13,5,15,berry);rect(px-11,py-6,5,3,pine);dot(px+2,py,2,ink);dot(px+2,py+7,2,ink);
- x.strokeStyle="#342c2b";x.lineWidth=3;x.beginPath();x.arc(px+17,py-12,7,0,7);x.stroke();x.beginPath();x.moveTo(px+22,py-7);x.lineTo(px+29,py);x.stroke()
+ wear(player.x,py);x.strokeStyle="#342c2b";x.lineWidth=3;x.beginPath();x.arc(px+17,py-12,7,0,7);x.stroke();x.beginPath();x.moveTo(px+22,py-7);x.lineTo(px+29,py);x.stroke()
 }
 
 function drawPivot(){
- let a=pivot.x,b=pivot.y+(floating()?-3:0)+Math.sin(now()/100)*1.5;
+ let a=pivot.x,b=pivot.y-pupLift+(floating()?-3:0)+Math.sin(now()/100)*1.5;
  if(now()<joy)b-=Math.abs(Math.sin(now()/120))*12;
  if(now()<feed)b+=4;
- const fur="#ecae60",dark="#ae632e";
- dot(a-15,b-5+Math.sin(now()/75)*5,6,fur);
- for(let j of [-7,6]){rect(a+j-3,b+4,7,10,dark);rect(a+j-3,b+10,7,4,fur)}
- dot(a,b,11,fur);rect(a-3,b,22,5,berry);dot(a+8,b+5,4,gold);
- for(let j of [-1,1]){dot(a+8+j*12,b-9,7,dark);dot(a+8+j*13,b-5,6,dark)}
- dot(a+8,b-11,13,fur);
- for(let i=0;i<5;i++)dot(a-1+i*4.5,b-19-Math.sin(i*.8)*3,5,"#ffd48a");
- for(let j of [-1,1]){dot(a+8+j*6,b-11,3,ink);dot(a+9+j*6,b-12,1,"white")}
- dot(a+8,b-5,7,cream);dot(a+8,b-7,3,ink);rect(a+6,b-2,4,4,"#f47989");
+ // Pivot: a small, fluffy golden teddy-bear Goldendoodle (curly coat, round teddy face, floppy ears)
+ const fur="#e9a94f",light="#f7cf84",shade="#bf7b34",dark="#8f5424",muzzle="#fbe3b4",t=now();
+ const curl=(cx,cy,r,col)=>{dot(cx,cy,r,col);dot(cx-r*.45,cy-r*.35,r*.42,light)};
+ // wagging fluffy tail
+ const wag=Math.sin(t/75)*5;curl(a-16,b-6+wag,5,fur);curl(a-19,b-10+wag*1.3,4,fur);
+ // short fluffy legs
+ for(const j of [-8,-1,6,12]){rect(a+j-3,b+5,6,9,shade);dot(a+j,b+14,3.5,fur)}
+ // curly round body
+ for(const [dx,dy,r] of [[-9,-1,7],[-3,-4,7],[4,-3,7],[-6,4,6],[2,4,6.5],[9,2,6]])curl(a+dx,b+dy,r,fur);
+ // red collar with gold bell (unchanged design)
+ rect(a+1,b-3,16,4,berry);dot(a+9,b+3,3.5,gold);rect(a+8,b+3,2,1,dark);
+ // floppy fluffy ears
+ for(const j of [-1,1]){curl(a+9+j*11,b-8,5,shade);curl(a+9+j*12,b-3,4.5,shade)}
+ // round teddy head with a curly top knot
+ dot(a+9,b-11,11,fur);
+ for(let i=0;i<6;i++)curl(a+1+i*3.4,b-20-Math.sin(i*1.1)*2,3.6,i%2?fur:light);
+ // fluffy muzzle, button nose, happy mouth
+ dot(a+9,b-5,6.5,muzzle);dot(a+5,b-6,3,muzzle);dot(a+13,b-6,3,muzzle);
+ rect(a+7,b-9,5,3,"#2b1a1c");rect(a+8,b-9,2,1,"#6b5056");
+ rect(a+9,b-6,1,2,"#2b1a1c");rect(a+7,b-4,5,1,"#2b1a1c");
+ if(now()<joy||now()<feed)rect(a+8,b-3,3,3,"#f47989");
+ // big shiny teddy eyes and a little blush
+ for(const j of [-1,1]){dot(a+9+j*5.5,b-13,2.6,"#21151a");dot(a+10+j*5.5,b-14,1,"white");dot(a+9+j*8.5,b-8,1.8,"#f6a39a")}
  if(fetchUntil>now())txt("✦",a+12,b+3,18,gold,"center");
  if(now()<joy){spark(a,b-20)}
  if(now()<feed){
@@ -189,7 +263,7 @@ function collarWhisper(i){
  let line;
  if(!state.started)line="Psst... talk to Cupcake Jingles first.";
  else if(missing.length){const q=missing[i%missing.length];line=`Psst... a clue is hiding ${where[q.scene]}`}
- else if([0,1,2,3].some(k=>!state.cleared.has(k)))line="Psst... use your highlighter on the suspect chart.";
+ else if(state.clues.length!==4||innocentsCleared()<required)line="Psst... use your highlighter on the suspect chart.";
  else line="Psst... take your evidence to Santa!";
  dialogue([[`${reindeer[i]}'s collar`,"*jingle jingle* "+line]]);
 }
@@ -208,7 +282,12 @@ function drawClues(){clues.forEach(q=>{if(q.scene===state.scene&&!state.clues.in
 // ---------- interiors ----------
 function drawRoomShell(room){
  rect(0,0,W,H,"#000");
- for(let r=0;150+r*T<H;r++)for(let q=0;q*T<W;q++){const tx=q*T,ty=150+r*T;rect(tx,ty,T,T,(r+q)%2?"#b8743a":"#a8652f");rect(tx+3,ty+3,T-6,2,"#f3e6d0");rect(tx+3,ty+T-5,T-6,2,"#f3e6d0")}
+ rect(0,150,W,H-150,"#a96940");
+ for(let r=0;r<6;r++)for(let j=0;j<10;j++){
+  let a=96*j,b=160+72*r;
+  rect(a,b,95,71,(r+j)%2?"#bd804f":"#b97a48");
+  rect(a+9,b+9,3,3,"#a96840");rect(a+16,b+15,3,2,"#ac7041")
+ }
  rect(0,0,W,160,room.wall);
  for(let i=0;i<W;i+=22) rect(i,152,12,8,i%44?"#fff":room.trim);
  // doormat exit
@@ -356,14 +435,17 @@ function drawWorkshopRoom(){
 
 function paintWorld(){
  if(state.scene==="village"){
-  drawSky();drawGround();
- tracks.forEach(({a,b,t},i)=>{if(now()-t<3500)rect(a+(i%2?4:-6),b+17,5,7,"#a3c6df")});drawBreakArea();label("Kitchen →",813,492);label("Kitchen →",1430,490);buildings.forEach(drawBuilding);
+  drawSky();drawGround();parkDraw();
+ if(items.includes("Aurora sky")&&!lost.includes("Aurora sky"))for(let j=0;j<100;j++){
+ x.globalAlpha=.34;rect(cam.x+10*j,30+18*Math.sin(j/9+now()/1200),10,35,rainbow[Math.floor(j/20)]);x.globalAlpha=1}
+ if(items.includes("Shooting stars")&&!lost.includes("Shooting stars"))for(let j=0;j<4;j++)txt("✦",cam.x+(now()/6+j*263)%960,12+(now()/40+j*18)%90,19,gold,"center");
+ tracks.forEach(({a,b,t},i)=>{if(now()-t<3500)rect(a+(i%2?4:-6),b+17,5,7,"#a3c6df")});drawBreakArea();drawDistrict();label("Kitchen →",813,492);label("Kitchen →",1430,490);label("Snow park →",4850,488);buildings.forEach(drawBuilding);festiveStreet();
   for(let i=0;i<7;i++){txt("∞",300+i*55,485,22,"#9a572e")}
   // draw trees, hoops, people, Pivot and the ball in depth order so walking behind a tree looks right
-  const items=[...trees.map(t=>({y:t.y+70*t.s,d:()=>drawTree(t)})),...hoops.map(h=>({y:court.y+court.h/2+20,d:()=>drawHoop(h)})),
+  const layers=[...trees.map(t=>({y:t.y+70*t.s,d:()=>drawTree(t)})),...hoops.map(h=>({y:court.y+court.h/2+20,d:()=>drawHoop(h)})),
    {y:ball.y,d:drawBall},{y:npc.y+17,d:()=>{drawElf(npc.x,npc.y);label("Cupcake",npc.x,npc.y-46)}},{y:santa.y+16,d:drawSanta},
    {y:player.y+20,d:drawPlayer},{y:pivot.y+14,d:drawPivot}];
-  items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());
+  layers.sort((a,b)=>a.y-b.y).forEach(i=>i.d());
   drawClues();
   snow.forEach(f=>{const sx=f.x+Math.sin(now()/1400+f.ph)*6;x.globalAlpha=f.a;rect(sx,f.y,f.s,f.s,"#fff");x.globalAlpha=1;f.y+=f.v;if(f.y>H){f.y=-4;f.x=Math.random()*VW}});
  } else {const room=interiors[state.scene];drawRoomShell(room);room.draw();txt(state.scene.toUpperCase(),W/2,186,14,"#fff6b7","center");
@@ -372,13 +454,16 @@ function paintWorld(){
 
 // ---------- update / input ----------
 function draw(){
- paintWorld();
+ paintWorld();chatter();
  if(state.final)for(let i=0;i<70;i++)rect(cam.x+i*73%W,cam.y+(now()/6+i*109)%H,5,9,[berry,gold,"#8cffb6"][i%3])
 }
 function nearClue(){return clues.find(q=>q.scene===state.scene&&!state.clues.includes(q.id)&&dist(q.x,q.y)<48)}
 function setPrompt(t){let p=$("#prompt");p.textContent=t;p.style.display=t?"block":"none"}
 let lastBark=0;
 function move(dx,dy){
+ if(jump||descent)return;
+ if(riding)return;
+ player.speed=state.scene==="Ice Rink"?(items.includes("Ice skates")&&!lost.includes("Ice skates")?5:3.6):state.scene==="village"&&items.includes("Sleigh")&&!lost.includes("Sleigh")?3.7:2.4;
  moving=now()+95;
  if(state.scene==="village"&&(!tracks.length||dist(tracks.at(-1).a,tracks.at(-1).b)>18)){
  tracks.push({a:player.x,b:player.y,t:now()});if(tracks.length>18)tracks.shift()
@@ -398,7 +483,7 @@ function bumped(){
 }
 // ---------- phones: zoomed camera + tap to walk ----------
 const cam={x:0,y:0};
-function zoom(){return c.clientWidth&&c.clientWidth<700?1.6:1}
+function zoom(){if(outdoor()&&player.x>=4970)return 1;if(names.indexOf(state.scene)>=8)return 1;return c.clientWidth&&c.clientWidth<700?1.6:1}
 let walkTarget=null;
 // Grid pathfinding (BFS) so tap-to-walk goes around buildings, beds and tables.
 function findPath(tx,ty){
@@ -430,6 +515,10 @@ function tapWorld(e){
 c.addEventListener("pointerdown",e=>{
  e.preventDefault();if(state.dialogue||anyModal())return;
  const p=tapWorld(e);
+ if(parkTap(p)||gridTap(p))return;
+ if(atShop()&&p.y<225){visit();return}
+ if(riding)return;
+ if(state.scene==="village"&&p.x>1890&&p.x<2510){if(p.y<255){ride();return}if(p.y>380){drive();return}}
  if(state.scene===kitchen){
  const target=stations.find(([a,b])=>Math.abs(p.x-a)<94&&p.y<b+24&&p.y>b-205);
  if(target){let [a,b]=target;walkTarget={path:findPath(a,b),stuck:0,act:true,x:a,y:b};return}
@@ -444,14 +533,49 @@ c.addEventListener("pointerdown",e=>{
  else if(p.y>H-60&&Math.abs(p.x-480)<90){tx=480;ty=H-34;extra=[{x:480,y:H}]}
  walkTarget={path:findPath(tx,ty).concat(extra),stuck:0,act,x:tx,y:ty};
 });
+// ---------- helping children find their way ----------
+// Points toward the next mystery step (Cupcake, a clue building, the chart, or Santa) when it is off screen.
+function goal(){
+ if(state.final)return null;
+ if(!state.started)return{x:npc.x,label:"Cupcake"};
+ const q=clues.find(c=>!state.clues.includes(c.id));
+ if(q){const b=buildings.find(b=>b.name===q.scene);return{x:b.doorX+17,label:"Clue: "+b.name}}
+ return{x:santa.x,label:innocentsCleared()<14?"Chart, then Santa":"Santa"};
+}
+function drawGuide(z){
+ if(state.scene!=="village"||state.dialogue||anyModal()||question)return;
+ const g=goal();if(!g)return;const sx=(g.x-cam.x)*z;
+ if(sx>-10&&sx<W+10)return;
+ const left=sx<0,bob=Math.sin(now()/220)*4,ax=left?18+bob:W-18-bob,ay=H*.5;
+ x.font='bold 15px "Courier New"';const mt=x.measureText(g.label),tw=((mt&&mt.width)||g.label.length*9)+16,bx=left?ax+16:ax-16-tw;
+ x.fillStyle="#132443ee";x.fillRect(bx,ay-14,tw,26);x.strokeStyle="#ffe46a";x.lineWidth=2;x.strokeRect(bx,ay-14,tw,26);
+ x.fillStyle="#ffe46a";x.textAlign="left";x.fillText(g.label,bx+8,ay+5);
+ x.beginPath();if(left){x.moveTo(ax-10,ay);x.lineTo(ax+8,ay-13);x.lineTo(ax+8,ay+13)}else{x.moveTo(ax+10,ay);x.lineTo(ax-8,ay-13);x.lineTo(ax-8,ay+13)}x.fill();
+}
+// Village strip under the game: shows where you are and taps travel between areas.
+const areas=[["🏠","Village",0,1000,()=>travel(SPAWN.x,SPAWN.y)],["🍪","Kitchen",1000,1890,()=>door(buildings[0])],["🍩","River",1890,2510,()=>travel(2170,270)],["🛍️","Mall",2510,4960,()=>directory()],["🎹","Snow park",4960,VW,()=>travel(5410,444)]];
+function buildMiniMap(){
+ const m=document.getElementById("miniMap"),box=m&&m.querySelector&&m.querySelector("#mmAreas");if(!box)return;
+ areas.forEach(([icon,label,a,b,go])=>{const t=document.createElement("button");t.className="mmArea";t.style.flexGrow=label==="Mall"||label==="Snow park"?1.4:1;t.innerHTML=`<span>${icon}</span> ${label}`;
+  t.onclick=()=>{if(question||state.final||state.dialogue||anyModal())return;go()};box.append(t)});
+}
+// keep tablet-landscape touch controls inside the game's lower corners
+function placeControls(){const g=document.getElementById("gameWrap");if(!g||!document.documentElement||!g.getBoundingClientRect)return;const r=g.getBoundingClientRect();document.documentElement.style.setProperty("--gameBottom",Math.max(8,Math.round(innerHeight-r.bottom+14))+"px")}
+addEventListener("resize",placeControls);addEventListener("orientationchange",()=>setTimeout(placeControls,300));
+function miniMapTick(){
+ const d=document.getElementById("mmDot");if(!d)return;
+ const px=state.scene==="village"?player.x:(state.returnTo||SPAWN).x;d.style.left=(100*px/VW).toFixed(2)+"%";
+ const btns=document.querySelectorAll(".mmArea");areas.forEach((a,i)=>btns[i]&&btns[i].classList.toggle("here",px>=a[2]&&px<a[3]));
+}
 function update(){
+ tickRide();
  for(const id of ["#mapBtn","#bagBtn","#chartBtn","#shopBtn"])$(id).disabled=state.dialogue||anyModal()||state.final;
  if(!state.dialogue&&!anyModal()){
   let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
   if(dx||dy){walkTarget=null;move(dx,dy)}
   else if(walkTarget)walkStep();
  }
- updatePivot();if(state.scene==="village")updateBall();
+ updatePivot();parkTick();if(state.scene==="village")updateBall();
  let p="";
  if(state.scene==="village"){
   if(dist(npc.x,npc.y)<55&&!state.started)p="SPACE: Talk to Cupcake Jingles";
@@ -467,26 +591,40 @@ function update(){
  if(i>=0)p="ACT • "+(i===0&&!["open","iced","ready","baking","flying"].includes(stage)||i===1&&stage==="open"||i===2&&stage==="ready"?step:stations[i][2]);
  if(!p)p=step;
  }
+ if(atShop()&&!p)p=names.indexOf(state.scene)>=8?"B • keyboard grid   |   ACT • tools":"ACT • "+state.scene;
+ if(state.scene==="village"&&player.x>1890&&player.x<2510)p=player.y<325?"ACT • Donut river":"ACT • Gingerbread cars";
+ if(atPiano())p="ACT • My song   |   Keys 1–8";
+ if(atHill())p=descent?"Wheeee!":"ACT • Sled down Candy Mountain";
+ if(atBounce())p=jump?"Boing!":"ACT • Bounce with Pivot";
  setPrompt(p);
  const z=zoom(),ww=worldW();cam.x=Math.max(0,Math.min(ww-W/z,player.x-W/z/2));cam.y=z>1?Math.max(0,Math.min(H-H/z,player.y-H/z/2)):0;
+ if(atPiano())cam.x=4930;
+ if(atHill())cam.x=5850;
+ if(atBounce())cam.x=6680;
  x.setTransform(z,0,0,z,-cam.x*z,-cam.y*z);draw();
  if(walkTarget){x.globalAlpha=.6;x.strokeStyle="#ffe75d";x.lineWidth=2;x.beginPath();x.arc(walkTarget.x,walkTarget.y+14,8,0,7);x.stroke();x.globalAlpha=1}
- x.setTransform(1,0,0,1,0,0);requestAnimationFrame(update)
+ x.setTransform(1,0,0,1,0,0);drawGuide(z);miniMapTick();requestAnimationFrame(update)
 }
 function anyModal(){return quiz.open|| $("#choices").open|| !$("#bagPanel").classList.contains("hidden")||!$("#chartPanel").classList.contains("hidden")||!$("#evidencePanel").classList.contains("hidden")||!$("#endingPanel").classList.contains("hidden")}
 const intro=[
  ["Cupcake Jingles","Detective! Someone stole our energy cookies. Without them, the elves are falling behind!"],
  ["Detective","Tell me everything you know."],
  ["Cupcake Jingles","I know the whole story... which probably sounds suspicious! Please find the real culprit."],
- ["Scarlet Sugarplum","I saw a reindeer shepherd feeding the reindeer cookies."],
- ["Santa","Hmm. Scarlet Sugarplum is our ONLY reindeer shepherd."],
- ["Detective","That story doesn't fit. Time to search for clues!"]
+ ["Santa","Fifteen elves passed through the village. Four clues will tell us who took the cookies."],
+ ["Detective","Pivot, nose to the snow! Let’s find those sparkles."]
 ];
-function dialogue(lines,done){state.dialogue=true;let i=0;const show=()=>{let [a,b]=lines[i];$("#speaker").textContent=a;$("#speech").textContent=b;$("#portrait").textContent=a.endsWith("collar")?"🔔":a==="Santa"?"🎅":a==="Detective"?"☃️":a==="Pivot"?"🐶":"🧝";$("#dialogue").classList.remove("hidden")};$("#nextDialogue").onclick=()=>{i++;if(i>=lines.length){$("#dialogue").classList.add("hidden");state.dialogue=false;done&&done()}else show()};show()}
+function dialogue(lines,done){state.dialogue=true;let i=0;const show=()=>{let [a,b]=lines[i];$("#dialogue").classList.toggle("reply",a==="Detective"||a==="Pivot");$("#speaker").textContent=a;$("#speech").textContent=b;$("#portrait").textContent=a.endsWith("collar")?"🔔":a==="Santa"?"🎅":a==="Detective"?"☃️":a==="Pivot"?"🐶":"🧝";$("#dialogue").classList.remove("hidden")};$("#nextDialogue").onclick=()=>{i++;if(i>=lines.length){$("#dialogue").classList.add("hidden");state.dialogue=false;done&&done()}else show()};show()}
 function startedMission(){$("#mission").textContent="Search inside the buildings for four sparkling clues. Pivot can detect traps."}
 function action(){
  if(state.dialogue){$("#nextDialogue").click();return}
  if(anyModal())return;
+ if(descent||jump)return;
+ if(atPiano()){pianoMenu();return}
+ if(atHill()){startSled();return}
+ if(atBounce()){bounce();return}
+ if(atShop()){visit();return}
+ if(riding)return;
+ if(state.scene==="village"&&player.x>1890&&player.x<2510){player.y<325?ride():drive();return}
  if(state.scene===kitchen&&station()>=0){cook(station());return}
  if(state.scene==="village"){
   if(dist(npc.x,npc.y)<55&&!state.started){dialogue(intro,()=>{state.started=true;startedMission();toast("Mystery started! Look for sparkles ✦ over the doors");save()});return}
@@ -499,53 +637,58 @@ function collect(q){
  if(q.id==="hat"&&dist(trap.x+trap.w/2,trap.y+trap.h/2)<140){dialogue([["Pivot","WOOF! 🔔 My collar scan sees a hidden trip wire!"],["Detective","Good catch, Pivot. We'll carefully go around it and grab the clue."]],()=>finishCollect(q));return}
  finishCollect(q)
 }
-const innocentsCleared=()=>[0,1,2,3].filter(k=>state.cleared.has(k)).length;
-function missionAfterClue(){$("#mission").textContent=state.clues.length<4?"Open the chart and clear suspects who don't match. Then find the next clue.":innocentsCleared()<4?"All clues found! Use the highlighter to clear the four other elves, then see Santa.":"Chart complete! Take the evidence to Santa."}
+const innocentsCleared=()=>suspects.filter((_,i)=>i!==culprit&&state.cleared.has(i)&&validToClear(i)).length;
+function missionAfterClue(){$("#mission").textContent=state.clues.length<4?"Open the chart and clear suspects who don't match. Then find the next clue.":innocentsCleared()<required?"All clues found! Use the highlighter to clear the 14 other elves, then see Santa.":"Chart complete! Take the evidence to Santa."}
 function finishCollect(q){joy=now()+1200;fetchUntil=joy;chime();
  state.clues.push(q.id);toast(`CLUE FOUND: ${q.name}`);$("#clueCount").textContent=`${state.clues.length}/4`;
  missionAfterClue();renderBag();renderChart();save();
 }
 function toast(t){let e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2600)}
 function renderBag(){
- $("#starCount").textContent="★ "+stars+" to spend • "+earned+" earned";
+ $("#starCount").textContent="★ "+stars+" to spend • "+earned+" puzzles solved";
  let h=state.clues.length?state.clues.map(id=>{let q=clues.find(c=>c.id===id);return `<div class="clueCard"><strong>✦ ${q.name}</strong><br>${q.detail}</div>`}).join(""):"<p>Your bag is empty. Find sparkling clues!</p>";
  $("#bagContents").innerHTML=h
 }
 function renderChart(){
- let html='<div class="chartGrid">'+suspects.map((s,i)=>`<div class="suspect ${state.cleared.has(i)?"cleared":""}" data-i="${i}"><svg width="54" height="62" viewBox="0 0 40 48" shape-rendering="crispEdges"><path fill="${s.fabric==="Green"?pine:berry}" d="M10 28h20l5 13H5Z"/><path fill="${s.hair==="Yellow"?gold:"#8b5037"}" d="M7 15h26v${13+i}H7Z"/><rect x="11" y="16" width="18" height="13" fill="#ffc693"/><path fill="${s.hat==="Green"?pine:s.hat==="Blue"?"#4a95ed":berry}" d="M4 16L${8+i*6} 1 36 16Z"/><path stroke="white" stroke-width="3" d="M5 16h30"/><path stroke="#301e2b" stroke-width="3" d="M16 20v4m8-4v4M9 44h8m6 0h8"/><circle cx="31" cy="44" r="${s.bell==="Yes"?3:0}" fill="gold"/></svg><h3>${s.name}</h3><p>Dress: ${s.fabric}</p><p>Hair: ${s.hair}</p><p>Hat: ${s.hat}</p><p>Shoe bell: ${s.bell}</p>${state.cleared.has(i)?'<div class="stamp">NOT THE CULPRIT</div>':""}</div>`).join("")+"</div>";
- $("#chart").innerHTML=html;$("#chartPanel").classList.toggle("highlightMode",state.highlighter);
+ let html='<div class="chartGrid">'+suspects.map((s,i)=>`<div class="suspect ${state.cleared.has(i)?"cleared":""}" data-i="${i}"><svg width="54" height="62" viewBox="0 0 40 48" shape-rendering="crispEdges"><path fill="${s.fabric==="Green"?pine:berry}" d="M10 28h20l5 13H5Z"/><path fill="${s.hair==="Yellow"?gold:"#8b5037"}" d="M7 15h26v${13+i%4}H7Z"/><rect x="11" y="16" width="18" height="13" fill="#ffc693"/><path fill="${s.hat==="Green"?pine:s.hat==="Blue"?"#4a95ed":berry}" d="M4 16L${8+i%5*6} 1 36 16Z"/><path stroke="white" stroke-width="3" d="M5 16h30"/><path stroke="#301e2b" stroke-width="3" d="M16 20v4m8-4v4M9 44h8m6 0h8"/><circle cx="31" cy="44" r="${s.bell==="Yes"?3:0}" fill="gold"/></svg><h3>${s.name}</h3><p>Dress: ${s.fabric}</p><p>Hair: ${s.hair}</p><p>Hat: ${s.hat}</p><p>Shoe bell: ${s.bell}</p>${state.cleared.has(i)?'<div class="stamp">NOT THE CULPRIT</div>':""}</div>`).join("")+"</div>";
+ $("#chart").innerHTML=html;
+ $("#caseNotes").textContent=innocentsCleared()+"/14 cleared • "+(clues.filter(q=>state.clues.includes(q.id)).map(q=>q.name).join(" • ")||"Look for sparkles inside buildings");
+ $("#highlighterBtn").textContent=state.highlighter?"✓ Highlighting • tap again to undo":"🖍 USE HIGHLIGHTER";$("#chartPanel").classList.toggle("highlightMode",state.highlighter);
  document.querySelectorAll(".suspect").forEach(el=>el.onclick=()=>markSuspect(+el.dataset.i))
 }
 function validToClear(i){
- let s=suspects[i],found=state.clues;
- return (found.includes("hat")&&s.hat!=="Green")||(found.includes("bell")&&s.bell!=="No")||(found.includes("fabric")&&s.fabric!=="Green")||(found.includes("hair")&&s.hair!=="Yellow");
+ return state.clues.some(k=>suspects[i][k]!==suspects[culprit][k]);
 }
 function markSuspect(i){
- if(!state.highlighter)return;
+ if(!state.highlighter){toast("Select the highlighter first.");return}
  if(state.cleared.has(i)){state.cleared.delete(i);renderChart();save();missionAfterClue();return}
- if(validToClear(i)){state.cleared.add(i);state.highlighter=false;renderChart();save();missionAfterClue();
-  toast(innocentsCleared()===4?"All four other elves cleared! Show Santa the evidence.":`${suspects[i].name}: NOT THE CULPRIT`)}
+ if(validToClear(i)){state.cleared.add(i);renderChart();save();missionAfterClue();
+  toast(innocentsCleared()===required&&state.clues.length===4?"All 14 other elves cleared! Show Santa the evidence.":`${suspects[i].name}: NOT THE CULPRIT`)}
  else toast("That elf still matches every clue you've found!")
 }
 function showEvidence(){
- const n=innocentsCleared(),ready=n===4;
+ const n=innocentsCleared(),ready=n===required&&state.clues.length===4;
  $("#evidence").innerHTML=clues.map(q=>`<div class="evidenceRow">✦ <b>${q.name}</b> — ${q.detail}</div>`).join("")+
   (ready?'<div class="evidenceRow"><b>Only one elf matches all four clues...</b></div>'
-        :`<div class="evidenceRow lockedNote"><b>Suspect chart: ${n}/4 other elves cleared.</b> Use the highlighter to mark all four NOT THE CULPRIT before you can stamp. <button id="goChartBtn" class="pixelBtn">🖍 OPEN CHART</button></div>`);
- const b=$("#accuseBtn");b.disabled=!ready;b.textContent=ready?"STAMP THE CULPRIT":`🔒 STAMP THE CULPRIT (${n}/4 cleared)`;
+        :`<div class="evidenceRow lockedNote"><b>Suspect chart: ${n}/14 other elves cleared.</b> Use the highlighter to mark all 14 NOT THE CULPRIT before you can stamp. <button id="goChartBtn" class="pixelBtn">🖍 OPEN CHART</button></div>`);
+ const b=$("#accuseBtn");b.disabled=!ready;b.textContent=ready?"STAMP THE CULPRIT":`🔒 STAMP THE CULPRIT (${n}/14 cleared)`;
  const g=$("#goChartBtn");if(g)g.onclick=()=>{$("#evidencePanel").classList.add("hidden");renderChart();$("#chartPanel").classList.remove("hidden")};
  $("#evidencePanel").classList.remove("hidden")
 }
 function finish(){
- if(innocentsCleared()<4){toast("Clear the four other elves on your chart first!");return}
+ if(state.clues.length!==4||innocentsCleared()<required){toast("Clear the 14 other elves on your chart first!");return}
  $("#evidencePanel").classList.add("hidden");toast("BWOMP BWOMP! 🔴 CULPRIT!");state.final=true;chime();
- setTimeout(()=>{let p=$("#endingPanel");p.classList.remove("hidden");if(!p.querySelector(".culpritStamp"))p.insertAdjacentHTML("afterbegin",'<div class="stamp culpritStamp" style="position:relative;inset:auto;display:inline-block;margin:5px">SCARLET SUGARPLUM — CULPRIT</div>')},800)
+ $("#confession").textContent=suspects[culprit].name+" admits taking the energy cookies and helps bake a fresh batch for everyone.";
+ setTimeout(()=>{let p=$("#endingPanel");p.classList.remove("hidden");$("#verdict").textContent=suspects[culprit].name+" • CULPRIT"},800)
 }
 
 // ---------- save / load (localStorage) ----------
-function save(){try{if(state.final)return;localStorage.setItem(SAVE_KEY,JSON.stringify({stars,decor,earned,secret,started:state.started,clues:state.clues,cleared:[...state.cleared],scene:state.scene,returnTo:state.returnTo,px:player.x,py:player.y}))}catch(e){}}
+function save(){try{if(state.final)return;localStorage.setItem(SAVE_KEY,JSON.stringify({song,blocks,garden,culprit,deck,owned,items,wardrobe,lost,music,sound,stars,decor,earned,secret,started:state.started,clues:state.clues,cleared:[...state.cleared],scene:state.scene,returnTo:state.returnTo,px:player.x,py:player.y}))}catch(e){}}
 function load(){
  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(!d)return;
+ song=d.song||[];blocks=d.blocks||{};garden=d.garden||{};owned=d.owned||[];items=d.items||[];wardrobe=d.wardrobe||{};lost=d.lost||[];music=d.music??true;sound=d.sound??true;
+ if(suspects[d.culprit]){assignCase(d.culprit);deck=d.deck||[]}
+ else if(d.started){assignCase(4);deck=suspects.map((_,i)=>i).filter(i=>i!==4)}
   stars=d.stars||0;decor=d.decor||0;earned=d.earned||0;wallet();secret=!!d.secret;state.started=!!d.started;state.clues=(d.clues||[]).filter(id=>clues.some(q=>q.id===id));state.cleared=new Set(d.cleared||[]);
   state.scene=d.scene==="village"||interiors[d.scene]?d.scene:"village";state.returnTo=d.returnTo;
   if(typeof d.px==="number"){player.x=d.px;player.y=d.py;pivot.x=d.px-30;pivot.y=d.py+12}
@@ -557,7 +700,9 @@ function load(){
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 
 const keyName=k=>k.length===1?k.toLowerCase():k;
-document.addEventListener("keydown",e=>{if(quiz.open){
+document.addEventListener("keydown",e=>{if(!state.dialogue&&!anyModal()&&atPiano()&&/^[1-8]$/.test(e.key)){
+ if(!e.repeat){pauseWalk();playback=null;strike(+e.key-1,true)}return
+ }if(plotKey(e)){e.preventDefault();return}if(quiz.open){
  if(/^\d$/.test(e.key)||["Enter","Backspace"].includes(e.key)){e.preventDefault();if(!e.repeat)solve(e.key)}
  return
  }if(e.key==="Escape"&&!$("#choices").open){document.querySelectorAll(".modal:not(#endingPanel)").forEach(m=>m.classList.add("hidden"));return}if($("#choices").open||anyModal()&&e.target.tagName==="BUTTON")return;const k=keyName(e.key);keys[k]=true;if([" ","e","Enter"].includes(k)){e.preventDefault();action()}if(k.startsWith("Arrow"))e.preventDefault()});
@@ -567,7 +712,7 @@ $("#bagBtn").onclick=()=>{renderBag();$("#bagPanel").classList.remove("hidden")}
 $("#chartBtn").onclick=()=>{renderChart();$("#chartPanel").classList.remove("hidden")};
 document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.parentElement.classList.add("hidden"));
 $("#highlighterBtn").onclick=()=>{state.highlighter=true;renderChart();toast("Highlighter ready! Tap an elf contradicted by a clue.")};
-$("#accuseBtn").onclick=finish;$("#restartBtn").onclick=()=>{clearSave();location.reload()};$("#actionBtn").addEventListener("pointerdown",e=>{e.preventDefault();const b=e.currentTarget;b.classList.add("down");setTimeout(()=>b.classList.remove("down"),150);action()});
+$("#accuseBtn").onclick=finish;$("#restartBtn").onclick=replay;$("#actionBtn").addEventListener("pointerdown",e=>{e.preventDefault();const b=e.currentTarget;b.classList.add("down");setTimeout(()=>b.classList.remove("down"),150);action()});
 document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;
  b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;walkTarget=null;b.classList.add("down");try{b.setPointerCapture(e.pointerId)}catch(_){}});
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove("down")}));
@@ -579,18 +724,185 @@ window.__npd={state,player,pivot,ball,trees,treeSolids,blocked,clues,enter:n=>en
 // The kitchen is optional. Its discoveries never count as evidence.
 const kitchen="Christmas Kitchen";
 let moving=0,tracks=[],fetchUntil=0;
-let batch="",stage="",flight=0,secret=false,feed=0,treat="",joy=0,colour="#fff",music=false,sound=true,audio;
+let batch="",stage="",flight=0,secret=false,feed=0,treat="",joy=0,colour="#fff",music=true,sound=true,audio;
 const cream="#fff4d5",berry="#c73551",pine="#167762",ink="#322238",gold="#ffd05a";
 function note(hz,delay=0,ambient=false){
  if(!(ambient?music:sound)||!window.AudioContext)return;
  audio??=new AudioContext();
  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
  o.frequency.value=hz;o.connect(g);g.connect(audio.destination);
- g.gain.setValueAtTime(ambient?.025:.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.start(t);o.stop(t+.6);
+ g.gain.setValueAtTime(ambient?.016:.048,t);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.start(t);o.stop(t+.6);
 }
 function chime(){[523,659,784,1047].forEach((f,i)=>note(f,i*.095))}
+// Snow park. Positions use the same world coordinates as the village.
+const outdoor=()=>state.scene==="village";
+const atPiano=()=>outdoor()&&player.x>=4970&&player.x<5860;
+const atHill=()=>outdoor()&&player.x>=5860&&player.x<6800;
+const atBounce=()=>outdoor()&&player.x>=6800;
+const pitches=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+const namesOfNotes=["C","D","E","F","G","A","B","C′"];
+let song=[],playback=null,lastKey=-1,lastStrike=0,lit=-1,litAt=0;
+let descent=null,jump=null,lift=0,pupLift=0;
+function stopPark(){
+ descent=null;jump=null;lift=pupLift=0;playback=null;lastKey=-1
+}
+function strike(i,record){
+ lit=i;litAt=now();
+ note(pitches[i]);note(pitches[i]*2,.015);
+ if(record){
+  song.push({key:i,wait:song.length?Math.min(1500,Math.max(120,Math.round(litAt-lastStrike))):0});
+  lastStrike=litAt;
+  if(song.length>64)song.shift();
+  save()
+ }
+}
+function pianoMenu(){
+ pauseWalk();
+ menu("Snowbell piano • "+song.length+" notes",["▶ Play my song","↶ Undo last note","Start a new song","How to play"],(_,i)=>{
+  playback=null;
+  if(i===0){if(song.length)playback={n:0,due:now()};else toast("Step on a key first!")}
+  if(i===1){song.pop();save();toast("Notes left • "+song.length)}
+  if(i===2)menu("Clear your song?",["Yes, clear the notes"],()=>{song=[];save();toast("Ready for a new song!")});
+  if(i===3)dialogue([["Detective","Walk across the keys, tap them, or press 1 to 8. I’ll remember the last 64 notes."],["Pivot","Woof! Tap Play to hear your tune."]])
+ })
+}
+function drawPiano(){
+ label("♫  SNOWBELL PIANO  ♫",5410,135);
+ rect(5027,209,768,230,"#362559");rect(5033,215,756,16,"#aa5a95");
+ for(let j=0;j<8;j++){
+  const a=5043+j*92,on=j===lit&&now()-litAt<340;
+  rect(a,240,88,182,on?rainbow[j%5]:"#bbbad8");rect(a,240,88,on?169:174,on?rainbow[j%5]:"#fffaf3");
+  rect(a+8,373,72,4,rainbow[j%5]);txt(namesOfNotes[j],a+44,367,28,ink,"center");txt(String(j+1),a+44,403,17,ink,"center");
+  if(on)txt("♫",a+44,224-(now()-litAt)/6,29,gold,"center")
+ }
+ for(let j of [1,2,4,5,6]){rect(5022+j*92,238,40,73,"#1a1632");rect(5027+j*92,242,31,56,"#413960")}
+ label(song.slice(-16).map(n=>namesOfNotes[n.key]).join("  ")||"Step on the keys!",5410,176);
+ label(playback?"♫ Playing…":"▶ My song",5410,475)
+}
+function slope(u){return 81+362*(.5-.5*Math.cos(u*Math.PI))+12*Math.sin(4*Math.PI*u)}
+function startSled(){
+ pauseWalk();descent={start:now(),hits:0,last:0};chime()
+}
+function bounce(){
+ pauseWalk();descent=null;jump={start:now(),n:0};player.x=7210;player.y=365;note(392)
+}
+function parkTap(p){
+ if(!outdoor()||p.x<4970)return false;
+ if(descent||jump)return true;
+ if(atHill()&&p.y>=460&&p.x>6690){travel(7210,470);return true}
+ if(atHill()&&p.y>=460&&p.x<6000){travel(5410,444);return true}
+ if(p.x>=5043&&p.x<5779&&p.y>=228&&p.y<=426){
+  pauseWalk();playback=null;
+  const i=Math.floor((p.x-5043)/92);
+  player.x=5087+i*92;player.y=308;lastKey=i;strike(i,true);return true
+ }
+ if(atPiano()&&Math.abs(p.x-5410)<145&&Math.abs(p.y-470)<35){pianoMenu();return true}
+ if(p.x>=5900&&p.x<6800&&p.y<460){startSled();return true}
+ if(p.x>=7000&&p.x<=7420&&p.y>295&&p.y<463){bounce();return true}
+ return false
+}
+function parkTick(){
+ const t=now();
+ if(!outdoor()){stopPark();return}
+ if(descent){
+  const u=Math.min(1,(t-descent.start)/5300),v=u*u*(1.65-.65*u);
+  player.x=5990+760*v;player.y=slope(v)-22;
+  pivot.x=player.x-29;pivot.y=player.y+5;
+  if(v>=.2*(descent.last+1)&&descent.last<4){note(pitches[descent.last+3]);descent.last++}
+  if(u>=1){descent=null;chime();toast("What a ride! ACT to sled again.")}
+  return
+ }
+ if(jump){
+  const f=(t-jump.start)/1100,n=Math.floor(f),p=f-n;
+  if(n>=4){jump=null;lift=pupLift=0;chime();toast("Soft landing!");return}
+  if(n!==jump.n){jump.n=n;note(pitches[n+2])}
+  lift=4*p*(1-p)*(130+47*n);pupLift=lift*.77;pivot.x=7150;pivot.y=374
+ }
+ if(playback&&t>=playback.due){
+  strike(song[playback.n].key,false);
+  playback.n++;
+  if(playback.n===song.length)playback=null;
+  else playback.due=t+song[playback.n].wait
+ }
+ const key=player.x>=5043&&player.x<5779&&player.y>=220&&player.y<406?Math.floor((player.x-5043)/92):-1;
+ if(key>=0&&key!==lastKey&&!playback)strike(key,true);
+ lastKey=key
+}
+function drawHill(){
+ // Melted icing, candy layers and a peppermint ridge.
+ for(let j=0;j<226;j++){
+  const u=(j*4-110)/760,b=u<0?81-300*u*3:slope(Math.min(1,u));
+  rect(5880+j*4,b,5,Math.max(0,472-b),"#a54b74");
+  for(let k=0;k<7;k++){
+   const y=b+18+k*59+11*Math.sin(j/9+k);
+   if(y<470)rect(5880+j*4,y,5,Math.min(45,470-y),["#ff95c2","#ffe097","#86d8e4","#eda1de"][k%4])
+  }
+  rect(5880+j*4,b,5,19+8*Math.sin(j/4),"#fff2fc");
+  rect(5880+j*4,b,5,5,j%8<4?berry:cream)
+ }
+ for(let j=0;j<7;j++){
+  const a=6030+j*76,b=447-(j%3)*35;
+  rect(a,b-56,6,65,cream);dot(a+3,b-58,24,rainbow[j%5]);dot(a+3,b-58,17,cream);dot(a+3,b-58,11,rainbow[j%5])
+ }
+ for(let j=1;j<=4;j++){let u=j/5;if(!descent||descent.last<j)txt("★",5990+760*u,slope(u)-42,27,gold,"center")}
+ label("Candy Mountain • tap to sled",6420,69);
+ label("← Piano",5930,497);label("Bounce →",6750,497);
+ if(descent){const a=player.x,b=player.y;rect(a-57,b+17,91,9,berry);rect(a-57,b+28,96,5,gold);rect(a+32,b+15,7,16,gold)}
+}
+function drawBounce(){
+ const squash=jump?Math.max(0,1-lift/65)*13:0;
+ label("Marshmallow trampoline",7210,122);
+ for(let j=0;j<9;j++){
+  const a=7042+j*42,b=386+squash;
+  rect(a-22,b,44,48,"#efacd4");dot(a,b+45,22,"#efacd4");dot(a,b,22,cream);
+  rect(a-15,b+10,30,33,"#ffdcec")
+ }
+ rect(7021,374+squash,378,24,cream);
+ for(let j of [-1,1]){dot(7210+42*j,411,6,ink);dot(7210+59*j,420,6,"#eb77a3")}
+ txt("⌣",7210,425,30,ink,"center");
+ if(jump)spark(player.x,player.y-lift-25)
+}
+function parkDraw(){
+ if(cam.x+W>4970&&cam.x<5860)drawPiano();
+ if(cam.x+W>5860&&cam.x<6820)drawHill();
+ if(cam.x+W>6820)drawBounce()
+}
+function talkBubble(person,words){
+ const w=words.length*9+26;
+ const a=Math.max(cam.x+4,Math.min(cam.x+W/zoom()-w-4,person.x-w/2));
+ const b=Math.max(cam.y+5,person.y-100);
+ for(let i=0;i<12;i++)rect(person.x-11+i,b+34+i,22-i*1.7,2,cream);
+ rect(a,b,w,36,ink);rect(a+3,b+3,w-6,30,cream);
+ txt(words,a+w/2,b+23,15,ink,"center")
+}
+function chatter(){
+ if(state.dialogue||anyModal()||descent||jump||riding)return;
+ const step=Math.floor(now()/3200)%6;
+ if(atPiano()&&(playback||now()-litAt<2600))return;
+ if(step>1)return;
+ const pairs=outdoor()&&dist(npc.x,npc.y)<185?[[npc,"Any tracks, Santa?"],[santa,"Try the fresh snow!"]]:
+ state.scene===kitchen?[[{x:98,y:160},"Is the dough ready?"],[{x:810,y:200},"Pass the sprinkles!"]]:
+ atPiano()?[[player,"Can you sing, Pivot?"],[pivot,"Awooooo!"]]:
+ atHill()?[[player,"Ready, Pivot?"],[pivot,"Woof! Faster!"]]:
+ atBounce()?[[player,"How high can we go?"],[pivot,"To the stars!"]]:null;
+ if(pairs&&Math.abs(pairs[step][0].x-player.x)<285)talkBubble(...pairs[step])
+}
+
 let beat=0;
-setInterval(()=>{if(music&&!document.hidden)note([392,523,659,587,523,392,440,494,523,659,784,659,587,494,440,392][beat++%16],0,true)},480);
+let pulse=0;
+function musicBeat(){
+ pulse=now();beat++;
+ if(!audio||!music||document.hidden||atPiano()||playback)return;
+ // A music-box waltz with a low bell on the first beat of each bar.
+ const tune=[7,4,2, 3,5,7, 6,4,1, 2,0,-1, 4,5,4, 3,2,1, 0,2,4, 7,-1,4,
+             5,7,5, 4,2,0, 1,3,5, 4,-1,2, 3,5,7, 6,4,1, 2,1,0, 0,-1,-1];
+ const n=tune[beat%tune.length];
+ if(n!==-1){note(pitches[n]*2,0,true);if(beat%3===0)note(pitches[n]*4,.085,true)}
+ if(beat%3===0)note(pitches[[0,3,4,0,5,3,0,0,3,0,1,4,3,4,0,0][Math.floor(beat/3)%16]]/2,0,true)
+}
+setInterval(musicBeat,480);
+function unlockAudio(){if(window.AudioContext&&(music||sound)){audio??=new AudioContext();if(audio.state==="suspended")audio.resume()}}
+document.addEventListener("pointerdown",unlockAudio);document.addEventListener("keydown",unlockAudio);
 function dot(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(Math.round(a),Math.round(b),r,0,7);x.fill()}
 function label(s,a,b){
  const w=s.length*9+22;rect(a-w/2,b-17,w,25,ink);txt(s,a,b,15,cream,"center")
@@ -655,7 +967,7 @@ function station(){return stations.findIndex(([a,b])=>dist(a,b)<68)}
 function cook(i){
  if(i===4&&secret){menu("Behind the platter",["Secret passage to Santa’s Workshop"],()=>enterBuilding(buildings.find(b=>b.name==="Santa's Workshop")));return}
  if(i===4){secret=true;save();chime();toast("You found Mimi’s Meatballs!");return}
- if(i===3){menu("Pivot’s treats",["Dog food • free","Doggy donut • shop"],(v,j)=>{if(j){shop();return}treat="Dog food";feed=now()+2600;joy=now()+900;chime()});return}
+ if(i===3){menu("Pivot’s treats",["Dog food • free","Doggy donut • shop"],(v,j)=>{if(j){buy("Doggy donut",1,()=>{treat="Doggy donut";feed=now()+2800;joy=now()+1000},true);return}treat="Dog food";feed=now()+2600;joy=now()+900;chime()});return}
  if(i===0){
  if(!stage)menu("Choose a recipe",["Cookies","Gingerbread men"],v=>{batch=v;stage="dough";toast("Dough ready! Use the table again to cut shapes.")});
  else if(stage==="dough"){stage="cut";note(550);toast("Shapes cut! Choose icing at the table.")}
@@ -671,13 +983,231 @@ function menu(title,choices,select){
  choices.forEach((v,i)=>{let b=document.createElement("button");b.className="pixelBtn";b.textContent=v;b.onclick=()=>{d.close();select(v,i)};d.append(b)});
  let close=document.createElement("button");close.textContent="Back";close.className="pixelBtn red";close.onclick=()=>d.close();d.append(close);d.showModal()
 }
-$("#mapBtn").onclick=()=>menu("Village • choose a door",["Cupcake & Santa",...buildings.map(b=>b.name),"Picnic & court","Sound effects "+(sound?"✓":"–"),"Music "+(music?"✓":"–")],(_,i)=>{
- if(i===8){sound=!sound;note(520);return}if(i===9){music=!music;return}
- walkTarget=null;state.returnTo=i===0?{x:390,y:275}:i===7?{x:1130,y:320}:{x:buildings[i-1].doorX+17,y:buildings[i-1].y+buildings[i-1].h+16};
- exitBuilding();toast("Walk up to enter • tap a door to go inside")
+let owned=[],items=[],wardrobe={},lost=[],riding=0,car=false,magic=0;
+const rainbow=["#ff6187","#ffd665","#68ebc3","#84c3ff","#d19aff"];
+const names=["Elf Outfits","Tree Treasures","Guest House","Ice Rink","Lost & Found","Grocery","Sleigh & Skate","Aurora Tower","Igloo Yard","Candy Garden"];
+const icons=["🧣","🎄","🏡","⛸️","🧳","🍎","🛷","🔭","🧊","🍬"];
+const mall=names.map((name,i)=>({name,x:2520+i*240,y:85,w:206,h:164,doorX:2606+i*240,enter:true,mall:true,roof:["#af284b","#07635d","#504888"][i%3],body:"#83432f"}));
+buildings.push(...mall);
+const outdoorObstacles=villageSolids();
+for(const [i,b] of mall.entries())interiors[b.name]={wall:["#284866","#174d49","#642d56"][i%3],trim:rainbow[i%5],solids:[],draw:()=>inside(i)};
+const free=b=>mall.indexOf(b)>=8;
+const atShop=()=>names.includes(state.scene);
+function travel(a,b){
+ stopPark();
+ pauseWalk();state.returnTo={x:a,y:b};exitBuilding()
+}
+function door(b){let y=b.y+b.h+20;while(y>b.y+b.h+6&&blocked(b.doorX+17,y))y-=2;travel(b.doorX+17,y);toast("Walk up or tap the door • "+b.name)}
+$("#mapBtn").onclick=()=>menu("North Pole • travel",["Cupcake & Santa",...buildings.slice(0,6).map(b=>b.name),"Picnic & court","Donut river","Cookie road","Christmas mall","Igloo Yard","Candy Garden","Music "+(music?"✓":"–"),"Sound "+(sound?"✓":"–"),"♫ Giant piano","🛷 Candy Mountain","Marshmallow trampoline"],(_,i)=>{
+ if(i>=15){travel(...[[5410,444],[6240,482],[7210,470]][i-15]);return}
+ if(i===13){music=!music;unlockAudio();save();return}
+ if(i===14){sound=!sound;note(660);save();return}
+ if(i===10)return directory();
+ if(i>10)return door(mall[i-3]);
+ if(i>0&&i<7)return door(buildings[i-1]);
+ travel(...({0:[390,275],7:[1130,320],8:[2170,270],9:[2170,386]})[i])
 });
+function directory(){
+ menu("Las Luces • ★ "+stars,mall.map((b,i)=>icons[i]+" "+b.name+(free(b)?" • free":owned.includes(b.name)?" ✓":" • ★ 6")),(_,i)=>offer(mall[i]))
+}
+function offer(b){
+ if(owned.includes(b.name)||free(b))return door(b);
+ const need=Math.max(0,6-stars);
+ menu(b.name+" • "+(need?need+" more stars":"★ 6"),need?["Visit the street"]:["Buy building • ★ 6","Visit the street"],(_,i)=>{
+ if(!need&&!i&&!owned.includes(b.name)&&stars>=6){owned.push(b.name);stars-=6;wallet();chime()}
+ door(b)
+ })
+}
+function shop(){
+ pauseWalk();menu("Golden stars • "+stars,["Doggy donut • ★ 1","Christmas mall • buildings","Tree decorations","Build an igloo","Grow candy canes"],(_,i)=>{
+ if(i===0)return buy("Doggy donut",1,()=>{treat="Doggy donut";feed=now()+2800;joy=now()+1200},true);
+ if(i===1)return directory();
+ if(i===2)return owned.includes(names[1])?treats():offer(mall[1]);
+ door(mall[i+5])
+ })
+}
+function buy(name,price,use,repeat=false){
+ const have=!repeat&&items.includes(name);
+ if(!have&&stars<price){toast("You need "+(price-stars)+" more stars.");return}
+ if(have&&lost.includes(name))lost.splice(lost.indexOf(name),1);
+ if(!have){stars-=price;if(!repeat)items.push(name)}
+ use();save();wallet();chime();toast(name+" ✓")
+}
+const parts=["Hat","Dress","Scarf","Bell shoes"];
+function outfits(){
+ menu("Choose an outfit for the detective",parts.concat("Detective uniform"),(p,i)=>{
+ if(i===4){wardrobe={};save();return}
+ menu(p+" • ★ 1 each",["Rose","Gold","Mint","Sky","Lilac"].map(n=>n+(items.includes(n+" "+p)?" ✓":"")),(_,j)=>{
+ const n=["Rose","Gold","Mint","Sky","Lilac"][j];buy(n+" "+p,1,()=>wardrobe[p]=rainbow[j])
+ })
+ })
+}
+function wear(a,b){
+ if(wardrobe.Hat){rect(a-9,b-42,18,10,wardrobe.Hat);dot(a,b-45,4,cream)}
+ if(wardrobe.Dress){rect(a-11,b-7,22,20,wardrobe.Dress);rect(a-14,b+9,28,5,wardrobe.Dress)}
+ if(wardrobe.Scarf)rect(a-13,b-14,26,5,wardrobe.Scarf);
+ if(wardrobe["Bell shoes"]&&!lost.includes("Bell shoes"))for(const d of [-1,1]){rect(a+d*10-6,b+14,12,7,wardrobe["Bell shoes"]);dot(a+d*15,b+15,3,gold)}
+ if(state.scene==="Ice Rink"&&items.includes("Ice skates")&&!lost.includes("Ice skates"))rect(a-14,b+21,28,3,"white");
+ if(!descent&&!jump&&state.scene==="village"&&items.includes("Sleigh")&&!lost.includes("Sleigh")){rect(a-23,b+18,46,5,berry);rect(a-26,b+25,55,3,gold)}
+}
+function visit(){
+ const i=names.indexOf(state.scene);
+ if(i>=8)return workshop(i);
+ if(i===0)return outfits();
+ if(i===1)return treats();
+ if(i===2)return menu("Visitors from far away",["Invite a penguin","Invite a polar bear"],(_,j)=>{wardrobe.guest=j?"🐻‍❄️":"🐧";save();chime()});
+ if(i===3){magic=now()+8000;chime();toast("Skate through the stars!");return}
+ if(i===4)return menu("Lost & Found • tap to store or retrieve",["Red mitten","Toy train","Snow globe",...items].map(v=>v+(lost.includes(v)?" • retrieve":" • store")),(_,j)=>{
+ const v=["Red mitten","Toy train","Snow globe",...items][j];
+ if(lost.includes(v))lost.splice(lost.indexOf(v),1);else {
+ lost.push(v);
+ for(const part of parts)if(v.endsWith(" "+part))delete wardrobe[part]
+ }save();toast(v+(lost.includes(v)?" stored":" returned"))});
+ const goods=i===5?["Hot cocoa","Gingerbread","Candy apples"]:i===6?["Sleigh","Ice skates"]:["Aurora sky","Shooting stars"];
+ menu(names[i]+" • ★ "+stars,goods.map(v=>v+(items.includes(v)?" ✓":" • ★ "+(i===5?1:2))),(_,j)=>buy(goods[j],i===5?1:2,()=>{magic=now()+7000;joy=now()+1200},i===5))
+}
+function inside(i){
+ for(let a=24;a<960;a+=48)dot(a,23+Math.sin(a)*7,5,rainbow[(a-24)/48%5]);
+ rect(180,58,600,91,"#142442");rect(194,65,572,76,"#223558");
+ for(let j=0;j<7;j++)txt([["🧣","👗","👒","👞"],["🎄","🎀","⭐"],["🛏️","🕯️"],["❄️","⛸️"],["🧳","🧤"],["🍎","🥐"],["🛷","⛸️"],["🌙","✨"],["🧊","❄️"],["🍬","🌱"]][i][j%(i===0?4:i===1?3:2)],240+80*j,119,32,cream,"center");
+ gnome(100,145,i%2);txt("⛄",860,139,68,cream,"center");
+ rect(105,220,750,210,i===3?"#a0e0f3":i===9?"#226553":"#48375b");
+ for(let j=0;j<10;j++)rect(115+j*74,226,55,3,cream);
+ if(i>=8){drawPlot(i);return}
+ if(i===2)txt(wardrobe.guest||"🧳",480,355,85,cream,"center");
+ else if(i===3){for(let j=0;j<10;j++)txt("✦",480+295*Math.cos(j+now()/2000),322+80*Math.sin(j+now()/2000),23,cream,"center")}
+ else if(i===7){for(let j=0;j<100;j++)rect(180+j*6,292+Math.sin(j/12+now()/700)*30,6,52,rainbow[Math.floor(j/20)])}
+ else {for(let j=0;j<3;j++){rect(204+j*226,335,100,48,"#ac633b");rect(197+j*226,330,114,8,gold);txt(i===4?["🧤","🚂","🔮"][j]:icons[i],254+j*226,322,46,cream,"center")}}
+ if(magic>now()){spark(player.x,player.y);if(i===5)txt("♥",player.x,player.y-58,26,berry,"center")}
+ if(i===3&&moving>now()){for(let k=0;k<5;k++)rect(player.x-18+k*7,player.y+24+k,3,3,"white")}
+ label(i>=8?"Build":"Tap the counter or press ACT",480,208)
+}
+function drawDistrict(){
+ if(cam.x+W<1840||cam.x>2530)return;
+ for(let i=0;i<60;i++){
+ let a=1900+i*10,b=170+26*Math.sin(i/8);
+ rect(a,b-55,10,115,"#67cfdf");rect(a,b-37,10,82,"#328fbf");rect(a,b+Math.sin(i+now()/450)*14,8,3,cream);
+ rect(a,394,10,115,"#332733");if(i%3===0){dot(a,445,15,"#161322");dot(a,445,10,cream)}
+ }
+ for(let j=0;j<5;j++){
+ const n=(now()/29+j*117)%580,a=1910+n,b=170+26*Math.sin(n/80);
+ dot(a,b,20,rainbow[j]);dot(a,b,10,"#328fbf");
+ const u=1955+j*103;rect(u-43,456,84,53,"#f8ebc4");rect(u-40,459,78,50,ink);gingerCar(u,483)
+ }
+ label("Donut river • tap to float",2200,88);label("Oreo Road • parking",2200,390);label("Las Luces mall →",2350,315)
+}
+function gingerCar(a,b){
+ rect(a-31,b-10,62,21,"#bc642c");rect(a-19,b-24,38,15,"#dd9047");rect(a-12,b-21,24,10,"#a7efff");rect(a-30,b-5,61,4,cream);
+ for(const d of [-1,1]){dot(a+d*18,b+11,9,ink);dot(a+d*18,b+11,4,cream)}
+}
+function ride(){pauseWalk();riding=now()||1;car=false;chime()}
+function drive(){ride();car=true}
+function tickRide(){
+ if(!riding)return;
+ let p=(now()-riding)/9000;
+ if(p>=1){riding=0;travel(2200,300);return}
+ player.x=1930+p*540;player.y=car?413:158+26*Math.sin(p*6.75)
+}
+function festiveStreet(){
+ if(cam.x+W<2500)return;
+ const t=now(),bounce=Math.max(0,1-(t-pulse)/480);
+ for(const [i,b] of mall.entries()){
+ if(b.x<cam.x-230||b.x>cam.x+W)continue;
+ const a=b.x+103;
+ for(let j=0;j<12;j++){
+ const colour=rainbow[(j+i+(j%3?beat:0))%5];
+ dot(b.x-11+j*20,36+28*Math.sin(Math.PI*j/12),6+(j%3?bounce*4:0),colour);
+ rect(b.x+j*17,150,17,14,j%2?cream:b.roof);
+ x.globalAlpha=.23;rect(b.x+j*17,302+Math.sin(j)*11,10,24,colour);x.globalAlpha=1
+ }
+ txt("★",a,69,34+bounce*11,gold,"center");
+ label(free(b)?"Free":owned.includes(b.name)?"Open":"★ 6",a,283);
+ for(let k=0;k<2;k++){let n=i*2+k,u=a-50+100*k+Math.sin(t/310+n)*14,v=390+k*36-bounce*16;
+ drawElf(u,v,rainbow[n%5],rainbow[Math.floor(n/5)]);rect(u-10,v-12,20,4,cream);dot(u+10,v-28,4,gold)}
+ }
+}
 
-// Earn one star per successful doorway challenge. A resumed room is already unlocked.
+// Building and gardening use a shared grid. The detective places blocks and Pivot fetches and waters.
+let blocks={},garden={},tool=1,helperUntil=0;
+const iceColours=["","#d0f5ff","#62b9e7","#faaaec","#ffe680"];
+const pattern=["...111...","..11211..",".1111111.","1121.1211","111...111"];
+function workshop(i){
+ if(i===8)menu("Igloo • choose a block",["Ice","Blue ice","Rose ice • "+(items.includes("Rose ice")?"✓":"★ 1"),"Golden ice • "+(items.includes("Golden ice")?"✓":"★ 1"),"Erase","Pivot • fetch next block"],(_,j)=>{
+ if(j===5){const idx=pattern.join("").split("").findIndex((v,n)=>v!=="."&&!blocks[n]);if(idx<0)return toast("All guide blocks filled!");place(8,idx,Number(pattern.join("")[idx]));return}
+ if(j===2||j===3)return buy(j===2?"Rose ice":"Golden ice",1,()=>tool=j+1);
+ tool=j===4?0:j+1;toast("Tap a square to "+(tool?"build":"erase"))
+ });
+ else menu("Candy garden",["Pivot • water the garden","Plant rainbow canes • "+(items.includes("Rainbow seeds")?"✓":"★ 1"),"Harvest ripe canes"],(_,j)=>{
+ if(j===1)return buy("Rainbow seeds",1,()=>{});
+ if(j===0){for(const n in garden)garden[n]-=5000;helperUntil=now()+1300;chime();save();toast("Pivot watered the sprouts!")}
+ else{let count=0;for(const n in garden)if(Date.now()-garden[n]>=12000){count++;delete garden[n]}reward(count)}
+ })
+}
+function reward(count){
+ if(count){stars+=count;wallet();chime();save();toast("Candy harvest • +"+count+" ★")}
+ else toast("Plant a seed or let it grow a little longer.")
+}
+function place(i,n,v=tool){
+ if(i===8){
+ if(v)blocks[n]=v;else delete blocks[n];
+ const done=pattern.join("").split("").every((ch,k)=>ch==="."||blocks[k]);
+ if(done){chime();toast("Your igloo is ready! ❄");magic=now()+3500}
+ }else if(!garden[n])garden[n]=Date.now();
+ else if(Date.now()-garden[n]>=12000){delete garden[n];reward(1)}
+ else toast("Still growing! Ask Pivot to water the garden.");
+ helperUntil=now()+750;note(430+n*8);save()
+}
+function gridTap(p){
+ const i=names.indexOf(state.scene);
+ if(i<8||p.x<156||p.x>=804||p.y<230||p.y>=430)return false;
+ pauseWalk();place(i,Math.floor((p.x-156)/72)+9*Math.floor((p.y-230)/40));return true
+}
+let cursor=22,keyboardPlot=false;
+function plotKey(e){
+ const i=names.indexOf(state.scene);
+ if(i<8||state.dialogue||anyModal())return false;
+ const k=e.key.toLowerCase();
+ if(k==="b"){keyboardPlot=!keyboardPlot;pauseWalk();return true}
+ if(!keyboardPlot)return false;
+ if(k==="enter"||k===" "){if(!e.repeat)place(i,cursor);return true}
+ const shifts={arrowup:-9,arrowdown:9,arrowleft:-1,arrowright:1};
+ if(k in shifts){cursor=(cursor+shifts[k]+45)%45;return true}
+ return false
+}
+function drawPlot(i){
+ for(let n=0;n<45;n++){
+ const a=156+n%9*72,b=230+Math.floor(n/9)*40;
+ if(i===8){
+ rect(a,b,70,38,blocks[n]?iceColours[blocks[n]]:pattern.join("")[n]==="."?"#292340":"#706e94");
+ if(blocks[n]){rect(a+4,b+3,60,4,"white");rect(a+5,b+9,4,14,"white")}
+ else if(pattern.join("")[n]!==".")txt("+",a+35,b+25,18,cream,"center")
+ }else{
+ rect(a,b,70,38,"#78402f");rect(a+4,b+3,60,3,"#aa6346");
+ if(!garden[n])txt("+",a+35,b+26,18,cream,"center");
+ else{
+ const age=Date.now()-garden[n];
+ if(age<12000)txt(age<5000?"🌱":"🌿",a+35,b+30,24,cream,"center");
+ else{for(let j=0;j<7;j++){rect(a+28,b+8+4*j,7,4,j%2?cream:items.includes("Rainbow seeds")&&!lost.includes("Rainbow seeds")?rainbow[(n+j)%5]:berry)}
+ rect(a+28,b+5,18,6,cream);rect(a+41,b+8,6,9,berry);txt("✦",a+53,b+18,14,gold,"center")}
+ }
+ }
+ }
+ if(keyboardPlot){x.strokeStyle=gold;x.lineWidth=4;x.strokeRect(156+cursor%9*72,230+Math.floor(cursor/9)*40,69,37)}
+ label(keyboardPlot?"Arrows • Space to place • B to walk":i===8?"Tap to build • ACT for blocks & Pivot":"Tap to plant or pick • ACT to water",480,208);
+ if(i===8){
+ // A tiny isometric model shows each block as the wall grows.
+ rect(264,28,432,118,"#192744");
+ for(let n=0;n<45;n++)if(blocks[n]){
+ const a=344+n%9*31,b=42+Math.floor(n/9)*18+n%9*2;
+ rect(a,b,30,17,iceColours[blocks[n]]);rect(a,b,30,3,"white");
+ for(let j=0;j<6;j++)rect(a+30+j,b-j,1,17,"#4883b1")
+ }
+ }
+ if(helperUntil>now())txt(i===8?"🧊":"💧",pivot.x,pivot.y-30,22,cream,"center");
+ if(magic>now())spark(480,270)
+}
+
+// Earn two stars per successful doorway challenge. A resumed room is already unlocked.
 let stars=0,decor=0,earned=0,question=null,entry="",lastSum="";
 const themes={
  "Christmas Kitchen":["gnomes","gingerbread cookies"],"Santa's Workshop":["elves","toy trains"],
@@ -685,7 +1215,7 @@ const themes={
  Lockers:["elves","striped candy canes"],Stable:["reindeer","silver bells"]
 };
 function problem(room){
- const [who,what]=themes[room],pick=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ const [who,what]=themes[room]||["gnomes","golden snowflakes"],pick=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
  let a,b,minus=false,missing=false,hint;
  switch(earned%8){
  case 0: a=pick(2,9)*10+pick(1,9);b=a-10*pick(1,Math.floor(a/10));minus=true;hint="The ones match. Subtract the tens first.";break;
@@ -705,11 +1235,12 @@ const quiz=$("#quiz");
 function pauseWalk(){walkTarget=null;for(const k in keys)keys[k]=false}
 function enterBuilding(b){
  if(question||state.final)return;
+ if(b.mall&&!free(b)&&!owned.includes(b.name)){pauseWalk();player.y+=16;offer(b);return}
  pauseWalk();
  let q=problem(b.name);
  for(let i=0;i<8&&q.equation===lastSum;i++)q=problem(b.name);
  lastSum=q.equation;question={...q,b};entry="";
- $("#roomName").textContent=b.name+"  •  ★ +1";
+ $("#roomName").textContent=b.name+"  •  ★ +2";
  $("#story").textContent=q.story;
  $("#feedback").textContent="Solve it to open the door.";
  showSum();quiz.showModal()
@@ -721,8 +1252,8 @@ function solve(key){
  if(/^\d$/.test(key)){if(entry.length<3)entry+=key;showSum();return}
  if(key!=="Enter"||!entry)return;
  if(Number(entry)!==question.answer){$("#feedback").textContent="Try again! "+question.hint;entry="";showSum();return}
- const b=question.b;question=null;quiz.close();pauseWalk();stars++;earned++;wallet();
- openRoom(b);joy=now()+1300;chime();toast("★ +1 golden star! Welcome to "+b.name)
+ const b=question.b;question=null;quiz.close();pauseWalk();stars+=2;earned++;wallet();
+ openRoom(b);joy=now()+1300;chime();toast("★ +2 golden stars! Welcome to "+b.name)
 }
 function backOut(){
  question=null;quiz.close();pauseWalk();
@@ -735,9 +1266,10 @@ for(const key of ["1","2","3","4","5","6","7","8","9","Backspace","0","Enter"]){
 }
 function wallet(){$("#shopBtn").textContent="★ "+stars+" SHOP"}
 const ornaments=["Wrapped sweets","Twinkling lights","Velvet bows"];
-function shop(){
+function treats(){
  pauseWalk();
  menu("Star shop • ★ "+stars,["Doggy donut • ★ 1",...ornaments.map((v,i)=>v+(decor&(1<<i)?" ✓":" • ★ 2"))],(_,i)=>{
+ if(i&&!owned.includes("Tree Treasures")){offer(mall[1]);return}
  const bit=i?1<<(i-1):0,price=i?2:1;
  if(decor&bit){toast("Already on the big tree!");return}
  if(stars<price){toast("Solve another room puzzle to earn a star!");return}
@@ -753,5 +1285,5 @@ function trimTree(a,b){
  if(decor&4)for(const d of [-1,1])txt("🎀",a+d*26,b-61,26,berry,"center")
 }
 
-load();wallet();renderBag();renderChart();update();
+buildMiniMap();placeControls();load();if(culprit<0)nextCase();save();wallet();renderBag();renderChart();update();
 })();

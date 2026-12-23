@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#11152d" />
   <title>North Pole Detective</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261223" />
 </head>
 <body>
   <main id="gameShell">
@@ -45,26 +45,27 @@
       <div id="chartPanel" class="panel modal hidden">
         <button class="close pixelBtn">X</button>
         <h2>SUSPECT CHART</h2>
-        <p class="small">Choose the highlighter, then tap an elf who does NOT match any clue. Highlight again to undo.</p>
-        <button id="highlighterBtn" class="pixelBtn green">🖍 USE HIGHLIGHTER</button>
+        <p class="small">Choose the highlighter. Tap each elf who disagrees with at least one clue. Tap again to undo.</p>
+        <div id="caseNotes"></div><button id="highlighterBtn" class="pixelBtn green">🖍 USE HIGHLIGHTER</button>
         <div id="chart"></div>
       </div>
 
       <div id="evidencePanel" class="panel modal hidden">
-        <h2>🎅 SANTA'S EVIDENCE TABLE</h2>
+        <button class="close pixelBtn">X</button><h2>🎅 SANTA'S EVIDENCE TABLE</h2>
         <div id="evidence"></div>
         <button id="accuseBtn" class="pixelBtn red">STAMP THE CULPRIT</button>
       </div>
 
       <div id="endingPanel" class="panel modal hidden">
         <h2>CHRISTMAS IS SAVED!</h2>
-        <p>Scarlet Sugarplum admits she took the energy cookies. She chooses to have no cookies and works extra hard to help put things right.</p>
+        <strong id="verdict"></strong><p id="confession"></p>
         <p>The elves bake super-speed cookies, Pivot carries giant presents, and the detective fills her pockets with tiny presents.</p>
         <p>✨ The giant tree lights up. Santa's sleigh glows. Everyone sings Christmas carols under the tree! ✨</p>
-        <button id="restartBtn" class="pixelBtn">PLAY AGAIN</button>
+        <button id="restartBtn" class="pixelBtn">NEW CASE • KEEP MY STARS</button>
       </div>
 
     </section>
+    <nav id="miniMap" aria-label="Village map"><div id="mmTrack"><span id="mmDot"></span></div><div id="mmAreas"></div></nav>
 
     <div id="touchControls" aria-label="Touch controls">
         <div class="dpad">
@@ -87,6 +88,6 @@
     <button id="backOut" class="pixelBtn red">Go back</button>
   </dialog>
   <dialog id="choices"></dialog>
-  <script src="game.js"></script>
+  <script src="game.js?v=20261223"></script>
 </body>
 </html>
